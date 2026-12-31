@@ -175,6 +175,30 @@ function doPost(e) {
       );
     }
 
+    if (Array.isArray(data.operators)) {
+      writeTableSheet_(ss, 'Operators',
+        ['Operator ID', 'Name', 'Aadhaar', 'Branch', 'PIN'],
+        data.operators.map(function (o) { return [o.id || '', o.name || '', o.aadhaar || '', o.branch || '', o.pin || '']; })
+      );
+    }
+
+    if (Array.isArray(data.deliveryBoys)) {
+      writeTableSheet_(ss, 'DeliveryBoys',
+        ['Delivery ID', 'Name', 'Mobile', 'Aadhaar', 'PIN'],
+        data.deliveryBoys.map(function (d) { return [d.id || '', d.name || '', d.phone || '', d.aadhaar || '', d.pin || '']; })
+      );
+    }
+
+    if (Array.isArray(data.catalog)) {
+      writeTableSheet_(ss, 'Catalog',
+        ['Product ID', 'Name', 'Category', 'Price', 'MRP', 'Description', 'Photo Count'],
+        data.catalog.map(function (p) {
+          var imgs = Array.isArray(p.images) ? p.images.length : (p.image ? 1 : 0);
+          return [p.id || '', p.name || '', p.category || '', Number(p.price) || 0, Number(p.mrp) || 0, p.desc || '', imgs];
+        })
+      );
+    }
+
     // Master JSON snapshot in My Drive folder for 100% lossless restore across devices
     saveRawJsonSnapshot_(folder, 'RPS_A2Z_MASTER_BACKUP.json', data);
 
