@@ -16,7 +16,8 @@
     'rps_item_photos_v1',
     'rps_site_settings_v1',
     'rps_services_override_v1',
-    'rps_website_ads_v1'
+    'rps_website_ads_v1',
+    'rps_studio_subscribers_v1'
   ];
 
   const safeLoad = (k, fb) => {
@@ -68,7 +69,8 @@
       itemPhotos: safeLoad('rps_item_photos_v1', {}),
       siteSettings: safeLoad('rps_site_settings_v1', {}),
       services: safeLoad('rps_services_override_v1', null),
-      ads: safeLoad('rps_website_ads_v1', [])
+      ads: safeLoad('rps_website_ads_v1', []),
+      studioSubscribers: safeLoad('rps_studio_subscribers_v1', [])
     };
   }
 
@@ -159,6 +161,7 @@
       if (d.siteSettings && typeof d.siteSettings === 'object') localStorage.setItem('rps_site_settings_v1', JSON.stringify(d.siteSettings));
       if (Array.isArray(d.services) && d.services.length) localStorage.setItem('rps_services_override_v1', JSON.stringify(d.services));
       if (Array.isArray(d.ads)) localStorage.setItem('rps_website_ads_v1', JSON.stringify(d.ads));
+      if (Array.isArray(d.studioSubscribers)) localStorage.setItem('rps_studio_subscribers_v1', JSON.stringify(d.studioSubscribers));
       internalWrite = false;
       return { ok: true, ordersCount: Array.isArray(d.orders) ? d.orders.length : 0 };
     } catch (err) {
