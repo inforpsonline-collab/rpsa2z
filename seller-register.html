@@ -231,6 +231,7 @@
         }
         msgEl.classList.add('hidden');
         $('sellerLoginForm').classList.add('hidden');
+        localStorage.setItem('rps_seller_session_v1', JSON.stringify({ id: found.id, name: found.name, shop: found.shop, phone: found.phone, studioAccess: Boolean(found.studioAccess), studioExpiry: found.studioExpiry || '' }));
         $('sellerDashboardView').classList.remove('hidden');
         $('sdShop').textContent = `${found.shop} (${found.id})`;
         $('sdMeta').textContent = `${found.name} · ${found.phone} · ${found.city} · Items: ${found.items}`;
