@@ -139,9 +139,9 @@ function doPost(e) {
 
     if (Array.isArray(data.customers)) {
       writeTableSheet_(ss, 'Customers',
-        ['Customer ID', 'Name', 'Mobile', 'Aadhaar', 'Email', 'Address', 'City', 'Pincode', 'Lat', 'Lng', 'Maps Link'],
+        ['Customer ID', 'Name', 'Mobile', 'Password', 'Aadhaar', 'Email', 'Address', 'City', 'Pincode', 'Lat', 'Lng', 'Maps Link'],
         data.customers.map(function (c) {
-          return [c.id || '', c.name || '', c.phone || '', c.aadhaar || '', c.email || '', c.address || '', c.city || '', c.pincode || '', c.lat || '', c.lng || '', c.mapsUrl || ''];
+          return [c.id || '', c.name || '', c.phone || '', c.pass || '', c.aadhaar || '', c.email || '', c.address || '', c.city || '', c.pincode || '', c.lat || '', c.lng || '', c.mapsUrl || ''];
         })
       );
     }
@@ -203,6 +203,15 @@ function doPost(e) {
         data.catalog.map(function (p) {
           var imgs = Array.isArray(p.images) ? p.images.length : (p.image ? 1 : 0);
           return [p.id || '', p.name || '', p.category || '', Number(p.price) || 0, Number(p.mrp) || 0, p.desc || '', imgs];
+        })
+      );
+    }
+
+    if (Array.isArray(data.ads)) {
+      writeTableSheet_(ss, 'Ads',
+        ['Ad ID', 'Title', 'Tag', 'Subtitle', 'Link', 'Has Image'],
+        data.ads.map(function (a) {
+          return [a.id || '', a.title || '', a.tag || '', a.subtitle || '', a.link || '', a.image ? 'Yes' : 'No'];
         })
       );
     }
