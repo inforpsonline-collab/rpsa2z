@@ -898,6 +898,24 @@
       if (curCat && [...catProdCatSel.options].some((op) => op.value === curCat)) catProdCatSel.value = curCat;
     }
 
+    // Premium Designer Studio Customer Access List
+    const stAccEl = $('adminStudioAccessList');
+    if (stAccEl) {
+      const custs = load('rps_customers_auth_v1', []);
+      stAccEl.innerHTML = custs.length
+        ? custs.map((c) => `
+          <div class="px-3 py-2 flex items-center justify-between gap-2 hover:bg-slate-50">
+            <div class="min-w-0">
+              <strong class="text-indigo-700">${esc(c.id)}</strong> · <strong class="text-navy">${esc(c.name)}</strong>
+              <div class="text-[10px] text-slate-500">📞 ${esc(c.phone)}</div>
+            </div>
+            <button type="button" data-toggle-studio="${esc(c.id)}" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${c.studioAccess ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}">
+              ${c.studioAccess ? '✅ Active (Paid)' : '🔒 Locked — Grant'}
+            </button>
+          </div>`).join('')
+        : `<div class="p-3 text-center text-slate-500">No customers registered yet.</div>`;
+    }
+
     // Website Ads list
     const adsEl = $('adminAdsList');
     if (adsEl) {
@@ -1421,6 +1439,21 @@
         $('subFormTitle').textContent = `✏️ Edit Option — ${it.nameEn}`;
         $('subSubmitBtn').textContent = '✓ Update Option';
         $('subCancelEditBtn').classList.remove('hidden');
+      }
+      return;
+    }
+    const togSt = e.target.closest('[data-toggle-studio]');
+    if (togSt) {
+      const cid = togSt.dataset.toggleStudio;
+      const custs = load('rps_customers_auth_v1', []);
+      const c = custs.find((x) => x.id === cid);
+      if (c) {
+        c.studioAccess = !c.studioAccess;
+        save('rps_customers_auth_v1', custs);
+        const curCSess = load('rps_customer_session_v1', null);
+        if (curCSess && curCSess.id === cid) { curCSess.studioAccess = c.studioAccess; save('rps_customer_session_v1', curCSess); }
+        renderAdminPanel();
+        toast(`${cid} Studio Access → ${c.studioAccess ? '✅ Active' : '🔒 Locked'}`);
       }
       return;
     }
