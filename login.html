@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | RPS A2Z SERVICES</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" media="print" onload="this.media='all'" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: '#0F172A', light: '#1E293B' },
+            royal: { DEFAULT: '#2563EB', dark: '#1D4ED8', light: '#EFF6FF' },
+            amber: { DEFAULT: '#F59E0B', dark: '#D97706', light: '#FEF3C7' },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif; }
+    h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif; }
+    .rainbow-bar { background: linear-gradient(90deg, #FF2E7E 0%, #00B4FF 33%, #FBBF24 66%, #10B981 100%); }
+    .page-bg {
+      background-color: #F4F7FE;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(173, 29, 107, 0.12), transparent 36%),
+        radial-gradient(circle at 86% 20%, rgba(29, 59, 139, 0.14), transparent 38%),
+        radial-gradient(circle at 75% 88%, rgba(6, 141, 62, 0.12), transparent 38%);
+    }
+  </style>
+</head>
+<body class="page-bg min-h-screen flex flex-col text-slate-900 antialiased">
+
+  <!-- Minimal Clean Header -->
+  <header class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <a href="index.html" class="leading-tight">
+        <span class="block font-display font-extrabold text-base sm:text-lg tracking-tight whitespace-nowrap">
+          <span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span>
+          <span style="color:#1D3B8B"> A2Z SERVICES</span>
+        </span>
+        <span class="block text-[10px] font-semibold text-slate-500">Lucknow · Online Store</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <a href="index.html" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">← Shop</a>
+        <a href="https://wa.me/918765951002?text=Hello%20RPS%20A2Z%20SERVICES%2C%20I%20need%20help%20with%20login." target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold">💬 Help</a>
+      </div>
+    </div>
+    <div class="h-[3px] rainbow-bar"></div>
+  </header>
+
+  <main class="flex-1 flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-md rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="h-1.5 rainbow-bar"></div>
+      <div class="p-6 sm:p-7">
+        <div class="text-center mb-5">
+          <h1 class="font-display font-extrabold text-2xl text-navy">
+            Login to <span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span> <span style="color:#1D3B8B">A2Z</span>
+          </h1>
+          <p id="loginNotice" class="text-xs text-slate-500 mt-1">Apni ID ya Mobile Number aur Password dalein</p>
+        </div>
+
+        <!-- Mode Switch: Login | New Customer -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 mb-4">
+          <button type="button" id="modeLoginBtn" class="py-2 rounded-xl bg-white text-indigo-700 shadow-sm text-xs font-extrabold transition">🔑 Login</button>
+          <button type="button" id="modeRegBtn" class="py-2 rounded-xl text-slate-600 text-xs font-bold transition">✨ New Customer</button>
+        </div>
+
+        <!-- SINGLE AUTO-DETECT LOGIN FORM (No Admin/Delivery role buttons shown!) -->
+        <form id="unifiedLoginForm" class="space-y-3.5">
+          <div>
+            <label for="loginUser" class="block text-[11px] font-bold text-slate-700 mb-1">User ID or 10-digit Mobile *</label>
+            <input id="loginUser" type="text" required autocomplete="username" placeholder="Enter your ID or Mobile Number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <label for="loginPass" class="block text-[11px] font-bold text-slate-700 mb-1">Password / PIN *</label>
+            <input id="loginPass" type="password" required autocomplete="current-password" placeholder="Enter Password / PIN" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <p id="loginErr" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-center"></p>
+
+          <button type="submit" id="loginSubmitBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:brightness-105 text-white font-extrabold text-sm shadow-lg shadow-indigo-500/20 transition">
+            Login →
+          </button>
+
+          <p class="text-[11px] text-slate-500 text-center">
+            Jiski jo ID bani hai, login karte hi automatically uske features khul jayenge.
+          </p>
+        </form>
+
+        <!-- NEW CUSTOMER REGISTRATION FORM -->
+        <form id="custRegForm" class="hidden space-y-2.5">
+          <div>
+            <label for="rName" class="block text-[11px] font-bold text-slate-700 mb-0.5">Full Name *</label>
+            <input id="rName" type="text" required placeholder="Rahul Verma" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="rPhone" class="block text-[11px] font-bold text-slate-700 mb-0.5">Mobile (10 digits) *</label>
+              <input id="rPhone" type="tel" data-digits="10" maxlength="10" minlength="10" pattern="\d{10}" inputmode="numeric" required placeholder="9876543210" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
+            </div>
+            <div>
+              <label for="rAadhaar" class="block text-[11px] font-bold text-slate-700 mb-0.5">Aadhaar (12 digits) *</label>
+              <input id="rAadhaar" type="tel" data-digits="12" maxlength="12" minlength="12" pattern="\d{12}" inputmode="numeric" required placeholder="123456789012" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
+            </div>
+          </div>
+          <div>
+            <label for="rAddr" class="block text-[11px] font-bold text-slate-700 mb-0.5">Delivery Address *</label>
+            <input id="rAddr" type="text" required placeholder="Kamta, Gomti Nagar, Lucknow" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label for="rPass" class="block text-[11px] font-bold text-slate-700 mb-0.5">Create Password (min 4) *</label>
+            <input id="rPass" type="password" minlength="4" required placeholder="Min 4 characters" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-2.5 flex items-center justify-between gap-2">
+            <label class="text-[11px] font-bold text-indigo-900 cursor-pointer">📷 Profile Photo (Optional)<input id="rPhoto" type="file" accept="image/*" class="block mt-0.5 text-[10px]" /></label>
+            <img id="rPhotoPrev" src="" alt="" class="hidden w-10 h-10 rounded-full object-cover border-2 border-indigo-300" />
+          </div>
+          <p id="regErr" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-center"></p>
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-105 text-white font-extrabold text-sm shadow-lg transition">
+            Create Customer ID &amp; Shop →
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="py-4 text-center text-[11px] text-slate-500">
+    © 2026 <strong>RPS A2Z SERVICES</strong> · Lucknow · Help: <a href="tel:+918765951002" class="text-royal font-bold">8765951002</a>
+  </footer>
+
+  <script src="google-sync.js"></script>
+  <script>
+    (() => {
+      const CUST_KEY = 'rps_customers_auth_v1';
+      const CSESS_KEY = 'rps_customer_session_v1';
+      const ASESS_KEY = 'rps_active_session_v1';
+      const ADMIN_CRED_KEY = 'rps_admin_creds_v1';
+      const OP_KEY = 'rps_operator_ids_v1';
+      const DB_KEY = 'rps_delivery_ids_v1';
+      const DB_SESS_KEY = 'rps_db_portal_session_v1';
+
+      const $ = (id) => document.getElementById(id);
+      const load = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } };
+      const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+      const params = new URLSearchParams(window.location.search);
+      const nextUrl = params.get('next') || '';
+      const modeParam = params.get('mode') || '';
+      const buyMsg = params.get('msg') || '';
+
+      if (buyMsg) {
+        $('loginNotice').textContent = buyMsg;
+        $('loginNotice').className = 'text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-1.5 mt-2';
+      }
+
+      // Live 10/12 digit sanitizer
+      document.addEventListener('input', (e) => {
+        const d = e.target?.dataset?.digits;
+        if (d) {
+          const c = e.target.value.replace(/\D/g, '').slice(0, Number(d));
+          if (e.target.value !== c) e.target.value = c;
+        }
+      });
+
+      function setMode(mode) {
+        const isReg = mode === 'register';
+        $('unifiedLoginForm').classList.toggle('hidden', isReg);
+        $('custRegForm').classList.toggle('hidden', !isReg);
+        $('modeLoginBtn').className = !isReg
+          ? 'py-2 rounded-xl bg-white text-indigo-700 shadow-sm text-xs font-extrabold transition'
+          : 'py-2 rounded-xl text-slate-600 text-xs font-bold transition';
+        $('modeRegBtn').className = isReg
+          ? 'py-2 rounded-xl bg-white text-emerald-700 shadow-sm text-xs font-extrabold transition'
+          : 'py-2 rounded-xl text-slate-600 text-xs font-bold transition';
+      }
+
+      function safeDest(fallback, allowedPrefix) {
+        if (nextUrl && /^[a-z0-9_-]+\.html(\?.*)?$/i.test(nextUrl)) {
+          if (!allowedPrefix || nextUrl.toLowerCase().startsWith(allowedPrefix)) return nextUrl;
+        }
+        return fallback;
+      }
+
+      $('modeLoginBtn').addEventListener('click', () => setMode('login'));
+      $('modeRegBtn').addEventListener('click', () => setMode('register'));
+
+      // Auto-detect account role from ID / Mobile + Password
+      $('unifiedLoginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawUser = $('loginUser').value.trim();
+        const uUp = rawUser.toUpperCase();
+        const digits = rawUser.replace(/\D/g, '');
+        const p = $('loginPass').value.trim();
+        const err = $('loginErr');
+
+        // 1. Check Admin
+        const adminCred = load(ADMIN_CRED_KEY, { id: 'ADMIN', pin: '1234' });
+        if (uUp === String(adminCred.id || 'ADMIN').toUpperCase() && p === String(adminCred.pin || '1234')) {
+          save(ASESS_KEY, { role: 'admin', id: 'ADMIN', name: 'Admin' });
+          window.location.href = safeDest('orders.html?tab=dashboard', 'orders.html');
+          return;
+        }
+
+        // 2. Check Operator / Staff
+        const ops = load(OP_KEY, [{ id: 'OP-101', name: 'Admin', pin: '1234', branch: 'Kamta, Gomti Nagar' }]);
+        const foundOp = ops.find((o) => String(o.id).toUpperCase() === uUp && String(o.pin) === p);
+        if (foundOp) {
+          save(ASESS_KEY, { role: 'operator', id: foundOp.id, name: foundOp.name });
+          window.location.href = safeDest('orders.html?tab=dashboard', 'orders.html');
+          return;
+        }
+
+        // 3. Check Delivery Boy
+        const dbs = load(DB_KEY, [{ id: 'DB-201', name: 'Delivery Boy 1', phone: '8765951002', pin: '1234' }]);
+        const foundDb = dbs.find((d) => (String(d.id).toUpperCase() === uUp || (digits.length === 10 && String(d.phone) === digits)) && String(d.pin) === p);
+        if (foundDb) {
+          save(DB_SESS_KEY, { id: foundDb.id, name: foundDb.name, phone: foundDb.phone });
+          save(ASESS_KEY, { role: 'delivery', id: foundDb.id, name: foundDb.name });
+          window.location.href = 'delivery.html';
+          return;
+        }
+
+        // 4. Check Customer (CST ID or 10-digit Mobile)
+        const custs = load(CUST_KEY, []);
+        const foundCust = custs.find((c) => (String(c.id).toUpperCase() === uUp || (digits.length === 10 && String(c.phone) === digits)) && String(c.pass) === p);
+        if (foundCust) {
+          save(CSESS_KEY, { id: foundCust.id, name: foundCust.name, phone: foundCust.phone, address: foundCust.address, photo: foundCust.photo || '', email: foundCust.email || '', city: foundCust.city || '', pincode: foundCust.pincode || '' });
+          window.location.href = safeDest('customer.html?tab=shop', 'customer.html');
+          return;
+        }
+
+        err.textContent = 'Invalid ID / Mobile ya Password! Naye customer hain to "New Customer" tab se account banayein.';
+        err.classList.remove('hidden');
+      });
+
+      let regPhotoUrl = '';
+      $('rPhoto')?.addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const sc = Math.min(1, 240 / img.width);
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            regPhotoUrl = c.toDataURL('image/jpeg', 0.72);
+            $('rPhotoPrev').src = regPhotoUrl; $('rPhotoPrev').classList.remove('hidden');
+          };
+          img.src = String(r.result);
+        };
+        r.readAsDataURL(f);
+      });
+
+      $('custRegForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ph = $('rPhone').value.replace(/\D/g, '').slice(0, 10);
+        const aa = $('rAadhaar').value.replace(/\D/g, '').slice(0, 12);
+        const err = $('regErr');
+        if (ph.length !== 10) { err.textContent = 'Mobile number exactly 10 digits ka hona chahiye.'; err.classList.remove('hidden'); return; }
+        if (aa.length !== 12) { err.textContent = 'Aadhaar number exactly 12 digits ka hona chahiye.'; err.classList.remove('hidden'); return; }
+        const custs = load(CUST_KEY, []);
+        if (custs.some((c) => c.phone === ph)) {
+          err.textContent = 'Ye mobile number pehle se registered hai. Kripya Login karein.';
+          err.classList.remove('hidden');
+          return;
+        }
+        let max = 500;
+        custs.forEach((c) => { const m = String(c.id).match(/(\d+)$/); if (m) max = Math.max(max, Number(m[1])); });
+        const rec = {
+          id: `CST-${max + 1}`,
+          name: $('rName').value.trim(),
+          phone: ph,
+          aadhaar: aa,
+          address: $('rAddr').value.trim(),
+          photo: regPhotoUrl,
+          pass: $('rPass').value.trim()
+        };
+        custs.unshift(rec);
+        save(CUST_KEY, custs);
+        save(CSESS_KEY, { id: rec.id, name: rec.name, phone: rec.phone, address: rec.address, photo: rec.photo || '' });
+        window.location.href = safeDest('customer.html?tab=shop', 'customer.html');
+      });
+
+      if (modeParam === 'register') setMode('register');
+    })();
+  </script>
+</body>
+</html>
