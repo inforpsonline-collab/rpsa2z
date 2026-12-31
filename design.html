@@ -14,18 +14,24 @@
     .font-display { font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif; }
     .rainbow-bar { background: linear-gradient(90deg, #FF2E7E 0%, #00B4FF 33%, #FBBF24 66%, #10B981 100%); }
     .tpl-swatch { transition: transform .12s ease; }
-    .tpl-swatch:hover { transform: scale(1.05); }
+    .tpl-swatch:hover { transform: scale(1.06); }
+    .drag-item { cursor: grab; user-select: none; touch-action: none; }
+    .drag-item:active { cursor: grabbing; outline: 1.5px dashed #4F46E5; border-radius: 6px; }
+    .drag-item .rm-chip { opacity: 0; transition: opacity .12s; }
+    .drag-item:hover .rm-chip { opacity: 1; }
+    .id-hd { image-rendering: -webkit-optimize-contrast; filter: contrast(1.08) saturate(1.06) brightness(1.02); }
     @media print {
       body * { visibility: hidden !important; }
       .print-target, .print-target * { visibility: visible !important; }
-      .print-target { position: fixed !important; left: 0; top: 0; margin: 0 !important; box-shadow: none !important; }
-      @page { size: auto; margin: 4mm; }
+      .print-target { position: fixed !important; left: 0; top: 0; margin: 0 !important; box-shadow: none !important; border: none !important; }
+      .no-print { display: none !important; }
+      @page { size: auto; margin: 3mm; }
     }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen antialiased">
 
-  <!-- ACCESS LOCK SCREEN (Shown if logged out OR Customer does not have Admin-assigned paid access) -->
+  <!-- ACCESS LOCK SCREEN (₹75 / 3 Months — Admin assigns months; without assignment only Admin opens!) -->
   <section id="studioLockScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-[#1D3B8B] to-[#AD1D6B]">
     <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden text-center">
       <div class="h-1.5 rainbow-bar"></div>
@@ -44,21 +50,21 @@
           <div>👶 50+ Mundan Cards</div>
           <div>🎂 50+ Birthday Cards</div>
           <div>🕯️ 4 Shok Sandesh</div>
-          <div>🖼️ 10 Frame Collages</div>
+          <div>🎨 Cliparts &amp; Drag Text</div>
           <div>🪪 Passport A4 Auto</div>
-          <div>🆔 Aadhaar / PAN A4</div>
+          <div>🆔 Aadhaar/PAN HD PDF</div>
           <div>☁️ Google Drive Save</div>
         </div>
         <div class="space-y-2">
           <a id="lockLoginBtn" href="index.html?open=login" class="block w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-extrabold text-sm">🔑 Login Now</a>
-          <a href="https://wa.me/918765951002?text=Hello%20RPS%20A2Z%20SERVICES%2C%20please%20activate%20Premium%20Designer%20Studio%20access%20on%20my%20Customer%20ID." target="_blank" rel="noopener" class="block w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs">💬 WhatsApp Admin (8765951002) for Access</a>
+          <a href="https://wa.me/918765951002?text=Hello%20RPS%20A2Z%20SERVICES%2C%20please%20activate%20Premium%20Designer%20Studio%20(Rs%2075%20%2F%203%20Months)%20on%20my%20ID." target="_blank" rel="noopener" class="block w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs">💬 WhatsApp Admin (8765951002) for Access</a>
           <a href="index.html" id="lockBackHome" class="block text-xs font-bold text-slate-500 hover:text-slate-800 pt-1">← Back to Storefront</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- MAIN UNIFIED STUDIO SHELL -->
+  <!-- MAIN STUDIO APP (Photo Frame removed as requested — 3 focused tools!) -->
   <div id="studioApp" class="hidden">
     <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
       <div class="h-1 rainbow-bar"></div>
@@ -69,25 +75,21 @@
             👑 <span class="text-amber-300">Premium Designer Studio</span> · <span class="hidden sm:inline text-slate-300">RPS A2Z SERVICES</span>
           </span>
         </div>
-        <!-- 4 Studio Service Tabs -->
-        <nav class="flex flex-wrap items-center gap-1 text-[11px] font-bold">
-          <button type="button" data-stab="cards" class="stab-btn px-2.5 py-1.5 rounded-lg bg-pink-600 text-white">💍 Card &amp; PDF (50+)</button>
-          <button type="button" data-stab="frames" class="stab-btn px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200">🖼️ Photo Frame (10)</button>
-          <button type="button" data-stab="passport" class="stab-btn px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200">🪪 Passport A4</button>
-          <button type="button" data-stab="idcard" class="stab-btn px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200">🆔 Aadhaar / PAN A4</button>
+        <nav class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+          <button type="button" data-stab="cards" class="stab-btn px-3 py-1.5 rounded-lg bg-pink-600 text-white">💍 Card &amp; PDF (50+)</button>
+          <button type="button" data-stab="passport" class="stab-btn px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200">🪪 Passport A4</button>
+          <button type="button" data-stab="idcard" class="stab-btn px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200">🆔 Aadhaar / PAN A4 (HD)</button>
         </nav>
       </div>
     </header>
 
     <main class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
-
-      <!-- Services Overview Strip -->
-      <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white border border-slate-200 px-4 py-2.5 text-[11px] shadow-sm">
-        <span class="font-bold text-slate-700">📂 Drive Save Folder: <strong class="text-indigo-700">My Drive / DESIGNER_STUDIO</strong></span>
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white border border-slate-200 px-4 py-2 text-[11px] shadow-sm">
+        <span class="font-bold text-slate-700">📂 Drive Folder: <strong class="text-indigo-700">My Drive / DESIGNER_STUDIO</strong></span>
         <span id="studioUserBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-extrabold">Access Active ✓</span>
       </div>
 
-      <!-- ==================== TAB 1: CARD & PDF DESIGNER (50+ DESIGNS + GOOGLE HINDI INPUT + INCH SIZE) ==================== -->
+      <!-- ==================== TAB 1: CARD & PDF DESIGNER ==================== -->
       <section id="stab-cards" class="studio-view grid lg:grid-cols-12 gap-4 items-start">
         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -98,7 +100,7 @@
             </label>
           </div>
 
-          <!-- Category Selector -->
+          <!-- Card Type Selector -->
           <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold" id="cardCatBtns">
             <button type="button" data-ccat="shadi" class="ccat-btn px-2 py-2 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-800">💍 शादी (50)</button>
             <button type="button" data-ccat="mundan" class="ccat-btn px-2 py-2 rounded-xl border-2 border-slate-200 bg-white">👶 मुंडन (50)</button>
@@ -111,44 +113,72 @@
           <!-- 50/4 Stylish Design Picker -->
           <div class="space-y-1">
             <div class="flex items-center justify-between text-[10px] font-bold text-slate-600">
-              <span>Choose Stylish Design / डिज़ाइन चुनें: <strong id="cardDesignLbl" class="text-pink-700">#1</strong></span>
+              <span>Choose Design / डिज़ाइन: <strong id="cardDesignLbl" class="text-pink-700">#1</strong></span>
               <span id="cardDesignCount">50 designs</span>
             </div>
-            <div id="cardDesignGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-1 max-h-36 overflow-y-auto p-1.5 rounded-xl bg-slate-50 border border-slate-200"></div>
+            <div id="cardDesignGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-1 max-h-32 overflow-y-auto p-1.5 rounded-xl bg-slate-50 border border-slate-200"></div>
           </div>
 
-          <!-- Inch Size Controls -->
-          <div class="rounded-xl bg-amber-50 border border-amber-200 p-2.5 space-y-1.5">
-            <div class="text-[10px] font-extrabold text-amber-900">📐 Card Size (Inches / इंच में)</div>
+          <!-- Orientation (Portrait / Landscape) + Size in Inches + Background Pattern -->
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-2.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="text-[10px] font-extrabold text-amber-900">📐 Page Size &amp; Orientation</span>
+              <div class="inline-flex rounded-lg overflow-hidden border border-amber-300 text-[10px] font-extrabold">
+                <button type="button" id="orientPortraitBtn" class="px-2 py-1 bg-amber-500 text-white">📄 Portrait</button>
+                <button type="button" id="orientLandscapeBtn" class="px-2 py-1 bg-white text-amber-900">📃 Landscape</button>
+              </div>
+            </div>
             <div class="grid grid-cols-3 gap-1.5 text-xs">
               <label class="text-[10px] font-bold">Width (in)<input id="cWidthIn" type="number" step="0.1" min="2" max="18" value="5" class="w-full mt-0.5 px-2 py-1 rounded border border-amber-300 bg-white font-bold" /></label>
               <label class="text-[10px] font-bold">Height (in)<input id="cHeightIn" type="number" step="0.1" min="2" max="24" value="7" class="w-full mt-0.5 px-2 py-1 rounded border border-amber-300 bg-white font-bold" /></label>
-              <label class="text-[10px] font-bold">Presets
-                <select id="cSizePreset" class="w-full mt-0.5 px-1.5 py-1 rounded border border-amber-300 bg-white text-[10px] font-bold">
-                  <option value="5,7">5 × 7 in</option>
-                  <option value="4,6">4 × 6 in</option>
-                  <option value="6,9">6 × 9 in</option>
-                  <option value="8.27,11.69">A4</option>
-                  <option value="8.5,11">Letter</option>
+              <label class="text-[10px] font-bold">Background
+                <select id="cBgPattern" class="w-full mt-0.5 px-1.5 py-1 rounded border border-amber-300 bg-white text-[10px] font-bold">
+                  <option value="ornate">Ornate Glow</option>
+                  <option value="dots">Classic Dots</option>
+                  <option value="stripes">Royal Stripes</option>
+                  <option value="solid">Solid Clean</option>
                 </select>
               </label>
             </div>
+            <div class="flex flex-wrap items-center gap-1 text-[10px] font-bold">
+              <select id="cSizePreset" class="px-2 py-1 rounded border border-amber-300 bg-white">
+                <option value="5,7">Preset: 5 × 7 in</option>
+                <option value="4,6">4 × 6 in</option>
+                <option value="6,9">6 × 9 in</option>
+                <option value="8.27,11.69">A4 (8.27 × 11.69 in)</option>
+                <option value="8.5,11">Letter (8.5 × 11 in)</option>
+              </select>
+              <label class="cursor-pointer px-2 py-1 rounded bg-white border border-amber-300 text-amber-900">🖼️ Upload BG<input id="cBgUpload" type="file" accept="image/*" class="hidden" /></label>
+              <button type="button" id="cBgClearBtn" class="hidden px-2 py-1 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">× BG</button>
+              <button type="button" id="cResetPosBtn" class="ml-auto px-2 py-1 rounded bg-slate-800 text-white">↺ Reset Positions</button>
+            </div>
           </div>
 
-          <!-- Fields with Google EN->HI Transliteration -->
-          <div class="space-y-2 text-xs">
-            <div class="flex justify-end">
-              <button type="button" id="translateAllHiBtn" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold">🔄 Convert All English → हिन्दी</button>
+          <!-- Matched Clip Arts for Current Card Type -->
+          <div class="rounded-xl bg-pink-50 border border-pink-200 p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold text-pink-900">🎨 Matching Clip Arts (Click to add &amp; drag on card!)</span>
+              <input id="clipSize" type="range" min="20" max="90" value="44" class="w-20 accent-pink-600" title="Clipart Size" />
+            </div>
+            <div id="clipArtBar" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Text Inputs + Add Custom Column -->
+          <div class="space-y-1.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" id="addColBtn" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold">➕ Add Text Column / बॉक्स</button>
+              <button type="button" id="translateAllHiBtn" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold">🔄 EN → हिन्दी</button>
             </div>
             <input id="dHeading" data-hi="1" type="text" placeholder="Top Heading / शीर्षक" class="w-full px-3 py-1.5 rounded-xl border border-slate-300" />
             <input id="dTitle" data-hi="1" type="text" placeholder="Main Names / मुख्य नाम" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 font-bold" />
-            <textarea id="dBody" data-hi="1" rows="3" placeholder="Message / संदेश (English type karke Space dabayein → हिन्दी)" class="w-full px-3 py-1.5 rounded-xl border border-slate-300"></textarea>
+            <textarea id="dBody" data-hi="1" rows="2" placeholder="Message / संदेश" class="w-full px-3 py-1.5 rounded-xl border border-slate-300"></textarea>
             <div class="grid grid-cols-2 gap-1.5">
-              <input id="dDate" data-hi="1" type="text" placeholder="Date & Time / दिनांक" class="px-2.5 py-1.5 rounded-xl border border-slate-300" />
+              <input id="dDate" data-hi="1" type="text" placeholder="Date / दिनांक" class="px-2.5 py-1.5 rounded-xl border border-slate-300" />
               <input id="dPhone" type="text" placeholder="Phone / संपर्क" class="px-2.5 py-1.5 rounded-xl border border-slate-300" />
             </div>
             <input id="dVenue" data-hi="1" type="text" placeholder="Venue / स्थान" class="w-full px-3 py-1.5 rounded-xl border border-slate-300" />
             <input id="dFooter" data-hi="1" type="text" placeholder="From / निवेदक" class="w-full px-3 py-1.5 rounded-xl border border-slate-300" />
+            <div id="customColsInputs" class="space-y-1"></div>
             <div>
               <label class="text-[11px] font-bold text-slate-700">Title Size / अक्षर आकार: <strong id="dSizeLbl" class="text-indigo-700">27px</strong></label>
               <input id="dSize" type="range" min="16" max="58" value="27" class="w-full accent-indigo-600" />
@@ -163,74 +193,30 @@
           </div>
         </div>
 
-        <div class="lg:col-span-7 flex flex-col items-center">
-          <div id="designCanvas" class="rounded-3xl shadow-2xl overflow-hidden text-center p-6 sm:p-9 flex flex-col justify-between transition-all" style="width:450px;min-height:630px;max-width:100%;border:8px solid #D97706;background:#FFFDF7">
-            <div id="cTopDecor" class="text-xl tracking-widest">✨ 卐 श्री गणेशाय नमः 卐 ✨</div>
-            <div class="space-y-3 my-auto">
-              <div id="cHeading" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider"></div>
-              <div id="cDivider" class="w-24 h-1 mx-auto rounded-full bg-amber-400"></div>
-              <h2 id="cTitle" class="font-display font-extrabold leading-snug" style="font-size:27px"></h2>
-              <p id="cBody" class="text-xs sm:text-sm whitespace-pre-line leading-relaxed max-w-md mx-auto"></p>
-              <div id="cInfoBox" class="rounded-2xl px-4 py-2.5 text-xs font-bold space-y-1">
-                <div id="cDate"></div>
-                <div id="cVenue"></div>
-                <div id="cPhone"></div>
-              </div>
+        <!-- Right Interactive Free-Drag Card Canvas -->
+        <div class="lg:col-span-7 flex flex-col items-center gap-2">
+          <p class="text-[11px] font-bold text-slate-500">🖱️ Tip: Card par kisi bhi <strong>Text Box</strong> ya <strong>Clipart</strong> ko drag karke kahin bhi set karein!</p>
+          <div id="designCanvas" class="relative rounded-3xl shadow-2xl overflow-hidden text-center select-none" style="width:450px;height:630px;max-width:100%;border:8px solid #D97706;background:#FFFDF7">
+            <div id="cBgOverlay" class="absolute inset-0 pointer-events-none"></div>
+            <div id="cLayerDecor" class="drag-item absolute left-0 right-0 px-4 text-xl tracking-widest" style="top:5%;z-index:10"></div>
+            <div id="cLayerHeading" class="drag-item absolute left-0 right-0 px-5 text-xs sm:text-sm font-extrabold uppercase tracking-wider" style="top:13%;z-index:10"></div>
+            <div id="cLayerTitle" class="drag-item absolute left-0 right-0 px-5 font-display font-extrabold leading-snug" style="top:21%;font-size:27px;z-index:10"></div>
+            <div id="cLayerBody" class="drag-item absolute left-[8%] right-[8%] px-3 text-xs sm:text-sm whitespace-pre-line leading-relaxed" style="top:34%;z-index:10"></div>
+            <div id="cLayerInfo" class="drag-item absolute left-[10%] right-[10%] rounded-2xl px-4 py-2.5 text-xs font-bold space-y-0.5" style="top:59%;z-index:10">
+              <div id="cDate"></div><div id="cVenue"></div><div id="cPhone"></div>
             </div>
-            <div class="pt-2 border-t border-dashed border-amber-300/70">
-              <div id="cFooter" class="text-xs font-bold"></div>
-              <div id="cSizeTag" class="text-[9px] opacity-60 mt-1.5">RPS A2Z SERVICES · 5 × 7 in</div>
-            </div>
+            <div id="cLayerFooter" class="drag-item absolute left-0 right-0 px-5 text-xs font-bold border-t border-dashed pt-2" style="top:82%;z-index:10"></div>
+            <div id="cCustomLayer" class="absolute inset-0 pointer-events-none" style="z-index:20"></div>
+            <div id="cSizeTag" class="absolute bottom-2 left-0 right-0 text-[9px] opacity-60 pointer-events-none">RPS A2Z SERVICES · 5 × 7 in</div>
           </div>
         </div>
       </section>
 
-      <!-- ==================== TAB 2: PHOTO FRAME & 10-STYLE COLLAGE MAKER (WITH DATE CALENDAR!) ==================== -->
-      <section id="stab-frames" class="studio-view hidden space-y-4">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 grid md:grid-cols-12 gap-3 items-end">
-          <div class="md:col-span-3">
-            <label class="block text-[11px] font-bold mb-1">📸 Upload Photo(s) (1–4)</label>
-            <input id="frPhotoInput" type="file" accept="image/*" multiple class="w-full text-xs" />
-          </div>
-          <div class="md:col-span-3">
-            <label class="block text-[11px] font-bold mb-1">Event / occasion</label>
-            <select id="frEventType" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
-              <option value="Birthday">🎂 Birthday Photo Frame</option>
-              <option value="Wedding Ceremony">💍 Wedding Ceremony Frame</option>
-              <option value="Anniversary">❤️ Anniversary Special</option>
-              <option value="Family Memories">👨‍👩‍👧‍👦 Family Collage Frame</option>
-            </select>
-          </div>
-          <div class="md:col-span-2">
-            <label class="block text-[11px] font-bold mb-1">📅 Event Date (Calendar)</label>
-            <input id="frEventDate" type="date" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-          </div>
-          <div class="md:col-span-2">
-            <label class="block text-[11px] font-bold mb-1">Name / Title</label>
-            <input id="frTitle" type="text" value="Happy Birthday!" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-          </div>
-          <button type="button" id="frGenBtn" class="md:col-span-2 py-2.5 rounded-xl bg-gradient-to-r from-pink-600 to-indigo-600 text-white text-xs font-extrabold">✨ Generate 10 Styles</button>
-        </div>
-
-        <div class="flex flex-wrap justify-between items-center gap-2">
-          <div class="text-xs font-bold text-slate-600">Select any of the <strong>10 auto-generated styles</strong> to download / save to Drive:</div>
-          <div class="flex gap-1.5 text-xs font-bold">
-            <button type="button" id="frPngBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white">📸 Download Selected PNG</button>
-            <button type="button" id="frDriveBtn" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white">☁️ Save Drive</button>
-            <button type="button" id="frWaBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white">💬 Order Frame WA</button>
-          </div>
-        </div>
-        <div id="frGallery10" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3"></div>
-      </section>
-
-      <!-- ==================== TAB 3: PASSPORT PHOTO GENERATOR (A4 AUTO SHEET) ==================== -->
+      <!-- ==================== TAB 2: PASSPORT PHOTO GENERATOR (A4 AUTO SHEET) ==================== -->
       <section id="stab-passport" class="studio-view hidden grid lg:grid-cols-12 gap-4 items-start">
         <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3 text-xs">
           <h2 class="font-display font-extrabold text-sm text-slate-900">🪪 Passport Photo Generator (A4 Sheet)</h2>
-          <div>
-            <label class="block font-bold mb-1">Upload Portrait Photo *</label>
-            <input id="ppPhotoInput" type="file" accept="image/*" class="w-full" />
-          </div>
+          <div><label class="block font-bold mb-1">Upload Portrait Photo *</label><input id="ppPhotoInput" type="file" accept="image/*" class="w-full" /></div>
           <div class="grid grid-cols-2 gap-2">
             <label class="font-bold">Photo Size
               <select id="ppSize" class="w-full mt-0.5 px-2 py-1.5 rounded-lg border border-slate-300 bg-white font-bold">
@@ -243,18 +229,13 @@
               <input id="ppCount" type="number" min="1" max="60" value="12" class="w-full mt-0.5 px-2 py-1.5 rounded-lg border border-slate-300 font-bold" />
             </label>
           </div>
-          <div>
-            <label class="block font-bold mb-1">Background Tint / बॉर्डर</label>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" data-ppbg="transparent" class="px-2.5 py-1 rounded-lg border border-slate-300 font-bold">Original</button>
-              <button type="button" data-ppbg="#FFFFFF" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold">White</button>
-              <button type="button" data-ppbg="#DBEAFE" class="px-2.5 py-1 rounded-lg border border-blue-300 bg-blue-100 font-bold">Sky Blue</button>
-              <button type="button" data-ppbg="#1D4ED8" class="px-2.5 py-1 rounded-lg bg-blue-700 text-white font-bold">Royal Blue</button>
-            </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-ppbg="transparent" class="px-2.5 py-1 rounded-lg border border-slate-300 font-bold">Original</button>
+            <button type="button" data-ppbg="#FFFFFF" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold">White</button>
+            <button type="button" data-ppbg="#DBEAFE" class="px-2.5 py-1 rounded-lg border border-blue-300 bg-blue-100 font-bold">Sky Blue</button>
+            <button type="button" data-ppbg="#1D4ED8" class="px-2.5 py-1 rounded-lg bg-blue-700 text-white font-bold">Royal Blue</button>
           </div>
-          <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
-            <input id="ppBorder" type="checkbox" checked class="accent-indigo-600" /> Show Cutting Borders
-          </label>
+          <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer"><input id="ppBorder" type="checkbox" checked class="accent-indigo-600" /> Show Cutting Borders</label>
           <div class="grid grid-cols-3 gap-1.5 font-extrabold">
             <button type="button" id="ppPngBtn" class="py-2 rounded-xl bg-indigo-600 text-white">📸 PNG</button>
             <button type="button" id="ppPdfBtn" class="py-2 rounded-xl bg-rose-600 text-white">🖨 A4 PDF</button>
@@ -268,44 +249,70 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 4: AADHAAR / PAN ID A4 AUTO-FIT PRINT ==================== -->
+      <!-- ==================== TAB 3: AADHAAR / PAN / ID CARD A4 HD AUTO-CROP & FREE DRAG ==================== -->
       <section id="stab-idcard" class="studio-view hidden grid lg:grid-cols-12 gap-4 items-start">
         <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3 text-xs">
-          <h2 class="font-display font-extrabold text-sm text-slate-900">🆔 Aadhaar / PAN / ID Card A4 Print</h2>
-          <p class="text-[11px] text-slate-500">Front aur Back photo upload karein — exact CR80 standard ID size (<strong>85.6 × 54 mm</strong>) mein A4 par auto-fit hoga!</p>
-          <div>
-            <label class="block font-bold mb-1">Front Side Image *</label>
-            <input id="idFrontInput" type="file" accept="image/*" class="w-full" />
+          <h2 class="font-display font-extrabold text-sm text-slate-900">🆔 Aadhaar / PAN / ID Card HD A4</h2>
+          <p class="text-[11px] text-slate-500"><strong>Image ya PDF</strong> upload karein — Front &amp; Back automatic extract hokar <strong>CR80 ID size (85.6 × 54 mm) HD</strong> mein A4 par fit honge! Page par kahin bhi drag karke set karein.</p>
+
+          <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-2.5 space-y-2">
+            <label class="block font-extrabold text-indigo-900">1. Upload Single PDF / Combined Image (Front+Back OR Front Only)
+              <input id="idComboInput" type="file" accept="image/*,application/pdf" class="block mt-1 w-full text-[11px]" />
+            </label>
+            <div class="grid grid-cols-2 gap-1.5 text-[10px] font-bold">
+              <button type="button" id="idAutoSplitBtn" class="py-1.5 rounded-lg bg-indigo-600 text-white">✂️ Split L / R (Front+Back)</button>
+              <button type="button" id="idSplitTopBotBtn" class="py-1.5 rounded-lg bg-purple-600 text-white">✂️ Split Top / Bottom</button>
+              <button type="button" id="idAadhaarStripBtn" class="col-span-2 py-1.5 rounded-lg bg-amber-500 text-navy font-extrabold">🪪 Auto-Extract Aadhaar Bottom Card (PDF/Full)</button>
+            </div>
           </div>
-          <div>
-            <label class="block font-bold mb-1">Back Side Image (Optional)</label>
-            <input id="idBackInput" type="file" accept="image/*" class="w-full" />
-          </div>
+
           <div class="grid grid-cols-2 gap-2">
-            <label class="font-bold">Layout
-              <select id="idLayout" class="w-full mt-0.5 px-2 py-1.5 rounded-lg border border-slate-300 bg-white font-bold">
-                <option value="row">Side-by-Side</option>
-                <option value="col">Top &amp; Bottom</option>
-              </select>
-            </label>
-            <label class="font-bold">Sets on A4
-              <select id="idCopies" class="w-full mt-0.5 px-2 py-1.5 rounded-lg border border-slate-300 bg-white font-bold">
-                <option value="1">1 Set</option>
-                <option value="2">2 Sets</option>
-                <option value="3">3 Sets</option>
-                <option value="4">4 Sets</option>
-              </select>
-            </label>
+            <label class="font-bold">Front File (Optional)<input id="idFrontInput" type="file" accept="image/*,application/pdf" class="w-full mt-0.5 text-[10px]" /></label>
+            <label class="font-bold">Back File (Optional)<input id="idBackInput" type="file" accept="image/*,application/pdf" class="w-full mt-0.5 text-[10px]" /></label>
           </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+            <label class="inline-flex items-center gap-1 cursor-pointer"><input id="idShowFront" type="checkbox" checked class="accent-indigo-600" /> Front</label>
+            <label class="inline-flex items-center gap-1 cursor-pointer"><input id="idShowBack" type="checkbox" checked class="accent-indigo-600" /> Back</label>
+            <label class="inline-flex items-center gap-1 cursor-pointer"><input id="idHdEnhance" type="checkbox" checked class="accent-emerald-600" /> HD Enhance</label>
+            <select id="idScaleSel" class="ml-auto px-2 py-1 rounded border border-slate-300 bg-white font-bold">
+              <option value="1">100% Exact (85.6×54mm)</option>
+              <option value="1.15">115% Large</option>
+              <option value="0.9">90% Small</option>
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <div class="text-[10px] font-bold text-slate-600">Quick Page Position (ya A4 par drag karein!):</div>
+            <div class="grid grid-cols-3 gap-1 text-[10px] font-bold">
+              <button type="button" data-idpos="top-row" class="py-1.5 rounded bg-slate-100 hover:bg-slate-200">Top Row</button>
+              <button type="button" data-idpos="mid-row" class="py-1.5 rounded bg-slate-100 hover:bg-slate-200">Center Row</button>
+              <button type="button" data-idpos="stack" class="py-1.5 rounded bg-slate-100 hover:bg-slate-200">Top / Bottom</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 text-[10px] font-bold">
+            <button type="button" id="idRotFrontBtn" class="py-1.5 rounded bg-slate-100 hover:bg-slate-200">↻ Rotate Front</button>
+            <button type="button" id="idRotBackBtn" class="py-1.5 rounded bg-slate-100 hover:bg-slate-200">↻ Rotate Back</button>
+          </div>
+
           <div class="grid grid-cols-3 gap-1.5 font-extrabold">
-            <button type="button" id="idPngBtn" class="py-2 rounded-xl bg-indigo-600 text-white">📸 PNG</button>
+            <button type="button" id="idPngBtn" class="py-2 rounded-xl bg-indigo-600 text-white">📸 HD PNG</button>
             <button type="button" id="idPdfBtn" class="py-2 rounded-xl bg-rose-600 text-white">🖨 A4 PDF</button>
             <button type="button" id="idDriveBtn" class="py-2 rounded-xl bg-sky-600 text-white">☁️ Drive</button>
           </div>
         </div>
-        <div class="lg:col-span-8 flex justify-center">
-          <div id="idA4Sheet" class="bg-white shadow-2xl border border-slate-300 p-6 space-y-5" style="width:595px;min-height:842px;max-width:100%">
-            <div id="idA4Content" class="space-y-5"></div>
+
+        <!-- Draggable A4 Preview Sheet (595px = 210mm, 842px = 297mm) -->
+        <div class="lg:col-span-8 flex flex-col items-center gap-2">
+          <p class="text-[11px] font-bold text-slate-500">🖱️ Front / Back card ko A4 page par kahin bhi <strong>drag</strong> karke set karein!</p>
+          <div id="idA4Sheet" class="relative bg-white shadow-2xl border border-slate-300 overflow-hidden" style="width:595px;height:842px;max-width:100%">
+            <div id="idCardFrontBox" class="drag-item absolute border border-dashed border-slate-400 rounded-lg overflow-hidden bg-slate-50 flex items-center justify-center" style="left:32px;top:36px;width:242px;height:153px">
+              <span class="text-[11px] text-slate-400 font-bold pointer-events-none">ID FRONT (85.6×54mm)</span>
+            </div>
+            <div id="idCardBackBox" class="drag-item absolute border border-dashed border-slate-400 rounded-lg overflow-hidden bg-slate-50 flex items-center justify-center" style="left:300px;top:36px;width:242px;height:153px">
+              <span class="text-[11px] text-slate-400 font-bold pointer-events-none">ID BACK (85.6×54mm)</span>
+            </div>
           </div>
         </div>
       </section>
@@ -322,32 +329,27 @@
       const toast = (m) => { const el = $('studioToast'); el.textContent = m; el.classList.remove('hidden'); clearTimeout(window.__stT); window.__stT = setTimeout(() => el.classList.add('hidden'), 2400); };
       if (window.top !== window.self) { $('dsBackBtn')?.classList.add('hidden'); $('lockBackHome')?.classList.add('hidden'); }
 
-      // ---- ACCESS CONTROL: Admin ALWAYS allowed; Customer & Seller need active non-expired Admin-assigned months! ----
+      // ---- ACCESS CONTROL (₹75 / 3 Months — Admin only until assigned!) ----
       const adminSess = load('rps_active_session_v1', null);
       const custSess = load('rps_customer_session_v1', null);
       const sellerSess = load('rps_seller_session_v1', null);
       const todayISO = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-      let isAllowed = false;
-      let userLabel = '';
-      let activeUserId = 'ADMIN';
+      let isAllowed = false, userLabel = '', activeUserId = 'ADMIN';
 
       if (adminSess && adminSess.role === 'admin') {
-        isAllowed = true;
-        userLabel = `👑 ${adminSess.name || 'Admin'} (Full Rights)`;
-        activeUserId = adminSess.id || 'ADMIN';
+        isAllowed = true; userLabel = `👑 ${adminSess.name || 'Admin'} (Full Rights)`; activeUserId = adminSess.id || 'ADMIN';
       } else if (custSess && custSess.id) {
         const rec = load('rps_customers_auth_v1', []).find((c) => c.id === custSess.id) || custSess;
         activeUserId = custSess.id;
         const exp = rec.studioExpiry || '';
         if (rec.studioAccess === true && exp && exp >= todayISO) {
           isAllowed = true;
-          const daysLeft = Math.max(0, Math.round((new Date(exp + 'T00:00:00') - new Date(todayISO + 'T00:00:00')) / 86400000));
-          userLabel = `✅ ${custSess.name} (${custSess.id}) · ${daysLeft}d left (${exp})`;
-        } else if (rec.studioAccess === true && exp && exp < todayISO) {
-          $('lockMsg').innerHTML = `⏰ <strong>${custSess.name} (${custSess.id})</strong> — Aapka plan <strong>${exp}</strong> ko expire ho chuka hai!<br/>Wapas chalu karne ke liye <strong>₹75 / 3 Months</strong> renew karwayein (Admin: <strong>8765951002</strong>).`;
-          $('lockLoginBtn').classList.add('hidden');
+          const d = Math.max(0, Math.round((new Date(exp + 'T00:00:00') - new Date(todayISO + 'T00:00:00')) / 86400000));
+          userLabel = `✅ ${custSess.name} (${custSess.id}) · ${d}d left (${exp})`;
         } else {
-          $('lockMsg').innerHTML = `Namaste <strong>${custSess.name}</strong> (${custSess.id})!<br/>Is <strong>Premium Designer Studio</strong> ka plan <strong>₹75 / 3 Months</strong> hai. Admin se apni ID par months assign karwayein — bina assignment ke sirf Admin ID se khulta hai!`;
+          $('lockMsg').innerHTML = exp && exp < todayISO
+            ? `⏰ <strong>${custSess.name} (${custSess.id})</strong> — Plan expired on <strong>${exp}</strong>. Renew at <strong>₹75 / 3 Months</strong> (Admin: 8765951002).`
+            : `Namaste <strong>${custSess.name}</strong> (${custSess.id})! Plan: <strong>₹75 / 3 Months</strong> — Admin se months assign karwayein.`;
           $('lockLoginBtn').classList.add('hidden');
         }
       } else if (sellerSess && sellerSess.id) {
@@ -356,72 +358,78 @@
         const exp = rec.studioExpiry || '';
         if (rec.studioAccess === true && exp && exp >= todayISO) {
           isAllowed = true;
-          const daysLeft = Math.max(0, Math.round((new Date(exp + 'T00:00:00') - new Date(todayISO + 'T00:00:00')) / 86400000));
-          userLabel = `✅ Seller ${sellerSess.id} · ${daysLeft}d left (${exp})`;
+          const d = Math.max(0, Math.round((new Date(exp + 'T00:00:00') - new Date(todayISO + 'T00:00:00')) / 86400000));
+          userLabel = `✅ Seller ${sellerSess.id} · ${d}d left (${exp})`;
         } else {
-          $('lockMsg').innerHTML = `Namaste Seller <strong>${sellerSess.id}</strong>!<br/>Plan: <strong>₹75 / 3 Months</strong> — Admin se renew/assign karwayein (${exp ? 'Expired: ' + exp : 'Not assigned yet'}).`;
+          $('lockMsg').innerHTML = `Seller <strong>${sellerSess.id}</strong> — Plan: <strong>₹75 / 3 Months</strong> (${exp ? 'Expired: ' + exp : 'Not assigned yet'}).`;
           $('lockLoginBtn').classList.add('hidden');
         }
       }
-
-      if (!isAllowed) {
-        $('studioLockScreen').classList.remove('hidden');
-        return;
-      }
+      if (!isAllowed) { $('studioLockScreen').classList.remove('hidden'); return; }
       $('studioApp').classList.remove('hidden');
       $('studioUserBadge').textContent = userLabel;
 
-      // Lazy html2canvas helper for PNG / Drive uploads
-      function getHtml2Canvas() {
-        if (typeof html2canvas !== 'undefined') return Promise.resolve(true);
+      // Lazy helpers
+      function loadScriptOnce(src) {
         return new Promise((res) => {
-          const s = document.createElement('script');
-          s.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
-          s.onload = () => res(true); s.onerror = () => res(false);
-          document.head.appendChild(s);
+          if ([...document.scripts].some((s) => s.src === src)) return res(true);
+          const s = document.createElement('script'); s.src = src; s.onload = () => res(true); s.onerror = () => res(false); document.head.appendChild(s);
         });
       }
-      async function captureEl(el, fname, tool, doDownload, doDrive) {
+      async function captureEl(el, fname, tool, doDownload, doDrive, scale = 3) {
         toast('Generating HD image...');
-        const ok = await getHtml2Canvas();
+        const ok = typeof html2canvas !== 'undefined' || await loadScriptOnce('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
         if (!ok) return toast('Image tool load failed — use PDF print.');
-        const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+        const canvas = await html2canvas(el, { scale, backgroundColor: '#ffffff', useCORS: true });
         const dataUrl = canvas.toDataURL('image/png');
         if (doDownload) {
           const a = document.createElement('a'); a.href = dataUrl; a.download = fname; a.click();
-          toast(`✅ Downloaded: ${fname}`);
+          toast(`✅ HD Downloaded: ${fname}`);
         }
-        if (doDrive && window.RPS_CLOUD && window.RPS_CLOUD.saveStudioAsset) {
-          const b64 = dataUrl.split(',')[1] || '';
-          const r = await window.RPS_CLOUD.saveStudioAsset({ fileName: fname, base64: b64, mimeType: 'image/png', tool, customerId: activeUserId, notes: tool });
-          toast(r.ok ? '☁️ Saved to My Drive / DESIGNER_STUDIO!' : 'Drive sync pending — check Web App URL');
+        if (doDrive && window.RPS_CLOUD?.saveStudioAsset) {
+          const r = await window.RPS_CLOUD.saveStudioAsset({ fileName: fname, base64: dataUrl.split(',')[1] || '', mimeType: 'image/png', tool, customerId: activeUserId, notes: tool });
+          toast(r.ok ? '☁️ Saved to My Drive / DESIGNER_STUDIO!' : 'Drive sync pending.');
         }
       }
       function printEl(el) {
         document.querySelectorAll('.print-target').forEach((x) => x.classList.remove('print-target'));
-        el.classList.add('print-target');
-        window.print();
+        el.classList.add('print-target'); window.print();
         setTimeout(() => el.classList.remove('print-target'), 500);
       }
 
-      // Studio Tabs
-      document.querySelectorAll('.stab-btn').forEach((b) => {
-        b.addEventListener('click', () => {
-          const t = b.dataset.stab;
-          document.querySelectorAll('.studio-view').forEach((v) => v.classList.add('hidden'));
-          $(`stab-${t}`).classList.remove('hidden');
-          document.querySelectorAll('.stab-btn').forEach((x) => {
-            x.className = x.dataset.stab === t
-              ? 'stab-btn px-2.5 py-1.5 rounded-lg bg-pink-600 text-white'
-              : 'stab-btn px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200';
-          });
-          if (t === 'frames') renderFrame10();
-          if (t === 'passport') renderPassport();
-          if (t === 'idcard') renderIdA4();
+      // Reusable Pointer Drag Helper (Mouse + Touch!)
+      function makeDraggable(el, container) {
+        let sx = 0, sy = 0, ox = 0, oy = 0, dragging = false;
+        el.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('.rm-chip')) return;
+          dragging = true; el.setPointerCapture(e.pointerId);
+          sx = e.clientX; sy = e.clientY;
+          ox = el.offsetLeft; oy = el.offsetTop;
+          el.style.right = 'auto'; el.style.bottom = 'auto';
         });
-      });
+        el.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const cw = container.clientWidth, ch = container.clientHeight;
+          const nx = Math.max(-20, Math.min(cw - 20, ox + (e.clientX - sx)));
+          const ny = Math.max(-10, Math.min(ch - 15, oy + (e.clientY - sy)));
+          el.style.left = nx + 'px'; el.style.top = ny + 'px';
+        });
+        el.addEventListener('pointerup', () => { dragging = false; });
+        el.addEventListener('pointercancel', () => { dragging = false; });
+      }
 
-      // ==================== 1. CARD & PDF DESIGNER (50x Designs + 4 Shok + Google Input Hindi!) ====================
+      // Studio Tabs
+      document.querySelectorAll('.stab-btn').forEach((b) => b.addEventListener('click', () => {
+        const t = b.dataset.stab;
+        document.querySelectorAll('.studio-view').forEach((v) => v.classList.add('hidden'));
+        $(`stab-${t}`).classList.remove('hidden');
+        document.querySelectorAll('.stab-btn').forEach((x) => {
+          x.className = x.dataset.stab === t ? 'stab-btn px-3 py-1.5 rounded-lg bg-pink-600 text-white' : 'stab-btn px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200';
+        });
+        if (t === 'passport') renderPassport();
+      }));
+
+      // ==================== 1. CARD & PDF DESIGNER ====================
       const PALETTES = [
         ['#FFFDF7', '#D97706', '#9A3412', '#7F1D1D', '#FEF3C7', '#451A03'],
         ['#FFF7FB', '#AD1D6B', '#AD1D6B', '#831843', '#FCE7F3', '#500724'],
@@ -435,6 +443,12 @@
         ['#1E1B4B', '#F472B6', '#FBCFE8', '#FFFFFF', '#312E81', '#FDE68A']
       ];
       const BORDER_STYLES = ['solid', 'double', 'ridge', 'groove', 'dashed'];
+      const SHOK_PALETTES = [
+        ['#FFFFFF', '#1E293B', '#334155', '#0F172A', '#F1F5F9', '#0F172A'],
+        ['#F8FAFC', '#475569', '#334155', '#0F172A', '#E2E8F0', '#1E293B'],
+        ['#FFFBEB', '#78350F', '#78350F', '#451A03', '#FEF3C7', '#451A03'],
+        ['#F3F4F6', '#000000', '#1F2937', '#000000', '#E5E7EB', '#111827']
+      ];
       const DECORS = {
         shadi: ['✨ 卐 श्री गणेशाय नमः 卐 ✨', '🌸 शुभ विवाह 🌸', '💐 श्री गणेशाय नमः 💐', '🪷 ॐ श्री गणेशाय नमः 🪷', '👑 रॉयल वेडिंग 👑'],
         mundan: ['🌸 श्री गणेशाय नमः 🌸', '👶 शुभ मुंडन संस्कार 👶', '🌼 बाल उत्सव 🌼', '✨ मंगल अवसर ✨', '🪔 शुभ आरंभ 🪔'],
@@ -442,6 +456,14 @@
         offer: ['🎆 Happy New Year 2027 🎆', '🔥 MEGA OFFER 🔥', '⭐ BIG DISCOUNT ⭐', '💥 LIMITED DEAL 💥', '🎊 FESTIVE SALE 🎊'],
         shok: ['🙏 ॐ शांति ॐ 🙏', '🕯️ भावपूर्ण श्रद्धांजलि 🕯️', '🙏 विनम्र श्रद्धांजलि 🙏', '🕊️ दिवंगत आत्मा को शांति 🕊️'],
         pdf: ['📄', '📋', '📝', '🏢']
+      };
+      const CLIPARTS = {
+        shadi: ['💍', '🪷', '🪔', '🦚', '💐', '🥁', '👑', '🎊', '🕉️', '卐', '💌', '🌹', '👰', '🤵', '🎶', '✨'],
+        mundan: ['👶', '🌼', '🪔', '🎈', '🧸', '✨', '🙏', '🌸', '🎀', '🎊', '💐', '☀️'],
+        birthday: ['🎂', '🎈', '🎁', '🥳', '🎊', '🍰', '⭐', '🎉', '🎶', '👑', '💖', '✨'],
+        offer: ['🔥', '💥', '🎆', '🏷️', '⭐', '🛍️', '🎉', '⚡', '🎁', '💰', '🚀', '✨'],
+        shok: ['🙏', '🕯️', '🕊️', '🪷', '💐', 'ॐ', '🌺', '⚫'],
+        pdf: ['📄', '📋', '☎️', '📍', '✉️', '🌐', '✅', '⭐', '🏢', '🔏']
       };
       const CARD_DEFAULTS = {
         shadi: { heading: 'शुभ विवाह निमंत्रण', title: 'राहुल संग प्रिया', body: 'स्नेही स्वजन,\nआपको सादर सूचित करते हैं कि हमारे सुपुत्र का शुभ विवाह सुनिश्चित हुआ है। कृपया सपरिवार पधारकर आशीर्वाद प्रदान करें।', date: '15 फरवरी 2027, सायं 7 बजे', venue: 'कमता, गोमती नगर, लखनऊ', phone: '8765951002', footer: 'विनीत: समस्त वर्मा परिवार' },
@@ -451,15 +473,11 @@
         shok: { heading: 'शोक संदेश एवं तेरहवीं', title: 'स्वर्गीय श्री ... जी', body: 'अत्यंत दुःख के साथ सूचित करना पड़ रहा है कि हमारे पूज्यनीय ... का निधन हो गया है। शांतिपाठ एवं तेरहवीं में सम्मिलित होकर श्रद्धांजलि अर्पित करें।', date: '10 जनवरी 2027, सायं 4 बजे', venue: 'निज निवास, लखनऊ', phone: '8765951002', footer: 'शोकाकुल: समस्त परिवार' },
         pdf: { heading: 'DOCUMENT / पत्र एवं आवेदन', title: 'RPS A2Z SERVICES Notice', body: 'यहाँ अपना हिंदी या इंग्लिश टेक्स्ट लिखें और 1 click में PDF प्रिंट या डाउनलोड करें।', date: new Date().toLocaleDateString('en-IN'), venue: 'Lucknow', phone: '8765951002', footer: 'Authorized Signatory' }
       };
-      const SHOK_PALETTES = [
-        ['#FFFFFF', '#1E293B', '#334155', '#0F172A', '#F1F5F9', '#0F172A'],
-        ['#F8FAFC', '#475569', '#334155', '#0F172A', '#E2E8F0', '#1E293B'],
-        ['#FFFBEB', '#78350F', '#78350F', '#451A03', '#FEF3C7', '#451A03'],
-        ['#F3F4F6', '#000000', '#1F2937', '#000000', '#E5E7EB', '#111827']
-      ];
 
-      let curCat = 'shadi';
-      let curIdx = 0;
+      let curCat = 'shadi', curIdx = 0, customBgImg = '', customColSeq = 0;
+
+      // Enable drag on all built-in text layers
+      ['cLayerDecor', 'cLayerHeading', 'cLayerTitle', 'cLayerBody', 'cLayerInfo', 'cLayerFooter'].forEach((id) => makeDraggable($(id), $('designCanvas')));
 
       function getDesignStyle(cat, idx) {
         if (cat === 'shok') {
@@ -467,231 +485,306 @@
           return { bg: p[0], border: p[1], heading: p[2], title: p[3], boxBg: p[4], boxTxt: p[5], bStyle: idx % 2 ? 'double' : 'solid', decor: DECORS.shok[idx % 4] };
         }
         const p = PALETTES[idx % PALETTES.length];
-        const bStyle = BORDER_STYLES[Math.floor(idx / PALETTES.length) % BORDER_STYLES.length];
-        const decor = DECORS[cat][idx % DECORS[cat].length];
-        return { bg: p[0], border: p[1], heading: p[2], title: p[3], boxBg: p[4], boxTxt: p[5], bStyle, decor };
+        return { bg: p[0], border: p[1], heading: p[2], title: p[3], boxBg: p[4], boxTxt: p[5], bStyle: BORDER_STYLES[Math.floor(idx / PALETTES.length) % BORDER_STYLES.length], decor: DECORS[cat][idx % DECORS[cat].length] };
       }
-
+      function renderClipArts() {
+        const list = CLIPARTS[curCat] || CLIPARTS.shadi;
+        $('clipArtBar').innerHTML = list.map((emo) => `<button type="button" data-add-clip="${emo}" class="w-9 h-9 rounded-xl bg-white hover:bg-pink-100 border border-pink-200 text-xl shadow-sm transition hover:scale-110">${emo}</button>`).join('');
+      }
       function renderDesignPicker() {
         const count = curCat === 'shok' ? 4 : (curCat === 'pdf' ? 6 : 50);
         $('cardDesignCount').textContent = `${count} designs`;
         $('cardDesignGrid').innerHTML = Array.from({ length: count }, (_, i) => {
           const st = getDesignStyle(curCat, i);
-          return `<button type="button" data-didx="${i}" class="tpl-swatch h-8 rounded-md text-[9px] font-extrabold flex items-center justify-center ${curIdx === i ? 'ring-2 ring-indigo-600' : ''}" style="background:${st.bg};border:3px ${st.bStyle} ${st.border};color:${st.title}" title="Design #${i + 1}">${i + 1}</button>`;
+          return `<button type="button" data-didx="${i}" class="tpl-swatch h-8 rounded-md text-[9px] font-extrabold flex items-center justify-center ${curIdx === i ? 'ring-2 ring-indigo-600' : ''}" style="background:${st.bg};border:3px ${st.bStyle} ${st.border};color:${st.title}">${i + 1}</button>`;
         }).join('');
       }
-
+      function applyCardBg(st) {
+        const ov = $('cBgOverlay');
+        if (customBgImg) {
+          ov.style.background = `url("${customBgImg}") center/cover no-repeat`;
+          ov.style.opacity = '0.32';
+          return;
+        }
+        const pat = $('cBgPattern').value;
+        ov.style.opacity = '1';
+        if (pat === 'dots') ov.style.background = `radial-gradient(${st.border}30 1.4px, transparent 1.4px) 0 0 / 18px 18px`;
+        else if (pat === 'stripes') ov.style.background = `repeating-linear-gradient(45deg, transparent, transparent 14px, ${st.border}14 14px, ${st.border}14 28px)`;
+        else if (pat === 'ornate') ov.style.background = `radial-gradient(circle at 0 0, ${st.border}28, transparent 36%), radial-gradient(circle at 100% 100%, ${st.border}28, transparent 36%)`;
+        else ov.style.background = 'none';
+      }
       function syncCard() {
         const st = getDesignStyle(curCat, curIdx);
         const w = Math.max(2, Math.min(18, Number($('cWidthIn').value) || 5));
         const h = Math.max(2, Math.min(24, Number($('cHeightIn').value) || 7));
-        const pxScale = Math.min(540 / w, 680 / h, 90);
+        const pxScale = Math.min(540 / w, 650 / h, 90);
         const cv = $('designCanvas');
         cv.style.width = Math.round(w * pxScale) + 'px';
-        cv.style.minHeight = Math.round(h * pxScale) + 'px';
+        cv.style.height = Math.round(h * pxScale) + 'px';
         cv.style.background = st.bg;
         cv.style.border = `8px ${st.bStyle} ${st.border}`;
         cv.style.color = st.title;
-        $('cTopDecor').textContent = st.decor;
-        $('cHeading').textContent = $('dHeading').value;
-        $('cHeading').style.color = st.heading;
-        $('cDivider').style.background = st.border;
-        $('cTitle').textContent = $('dTitle').value;
-        $('cTitle').style.color = st.title;
-        $('cTitle').style.fontSize = $('dSize').value + 'px';
+        applyCardBg(st);
+        $('cLayerDecor').textContent = st.decor;
+        $('cLayerHeading').textContent = $('dHeading').value; $('cLayerHeading').style.color = st.heading;
+        $('cLayerTitle').textContent = $('dTitle').value; $('cLayerTitle').style.color = st.title; $('cLayerTitle').style.fontSize = $('dSize').value + 'px';
         $('dSizeLbl').textContent = $('dSize').value + 'px';
-        $('cBody').textContent = $('dBody').value;
-        $('cInfoBox').style.background = st.boxBg;
-        $('cInfoBox').style.color = st.boxTxt;
+        $('cLayerBody').textContent = $('dBody').value;
+        $('cLayerInfo').style.background = st.boxBg; $('cLayerInfo').style.color = st.boxTxt;
         $('cDate').textContent = $('dDate').value ? '📅 ' + $('dDate').value : '';
         $('cVenue').textContent = $('dVenue').value ? '📍 ' + $('dVenue').value : '';
         $('cPhone').textContent = $('dPhone').value ? '📞 ' + $('dPhone').value : '';
-        $('cFooter').textContent = $('dFooter').value;
-        $('cSizeTag').textContent = `RPS A2Z SERVICES · ${w} × ${h} in · Design #${curIdx + 1}`;
+        $('cLayerFooter').textContent = $('dFooter').value; $('cLayerFooter').style.borderColor = st.border + '66';
+        $('cSizeTag').textContent = `RPS A2Z SERVICES · ${w} × ${h} in · ${w > h ? 'Landscape' : 'Portrait'} · Design #${curIdx + 1}`;
         $('cardDesignLbl').textContent = `#${curIdx + 1}`;
       }
-
+      function resetCardPositions() {
+        const defs = { cLayerDecor: '5%', cLayerHeading: '13%', cLayerTitle: '21%', cLayerBody: '34%', cLayerInfo: '59%', cLayerFooter: '82%' };
+        Object.entries(defs).forEach(([id, top]) => {
+          const el = $(id); el.style.top = top; el.style.left = id === 'cLayerBody' ? '8%' : (id === 'cLayerInfo' ? '10%' : '0px');
+          el.style.right = id === 'cLayerBody' ? '8%' : (id === 'cLayerInfo' ? '10%' : '0px');
+        });
+      }
       function applyCardCat(cat) {
         curCat = cat; curIdx = 0;
         const d = CARD_DEFAULTS[cat];
         $('dHeading').value = d.heading; $('dTitle').value = d.title; $('dBody').value = d.body;
         $('dDate').value = d.date; $('dVenue').value = d.venue; $('dPhone').value = d.phone; $('dFooter').value = d.footer;
         document.querySelectorAll('.ccat-btn').forEach((b) => {
-          b.className = b.dataset.ccat === cat
-            ? 'ccat-btn px-2 py-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-800'
-            : 'ccat-btn px-2 py-2 rounded-xl border-2 border-slate-200 bg-white';
+          b.className = b.dataset.ccat === cat ? 'ccat-btn px-2 py-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-800' : 'ccat-btn px-2 py-2 rounded-xl border-2 border-slate-200 bg-white';
         });
-        renderDesignPicker(); syncCard();
+        renderDesignPicker(); renderClipArts(); syncCard();
       }
 
-      // Google Input Tools (EN -> Hindi Transliteration!)
+      // Portrait / Landscape toggle
+      $('orientPortraitBtn').addEventListener('click', () => {
+        const w = Number($('cWidthIn').value) || 5, h = Number($('cHeightIn').value) || 7;
+        if (w > h) { $('cWidthIn').value = h; $('cHeightIn').value = w; }
+        $('orientPortraitBtn').className = 'px-2 py-1 bg-amber-500 text-white';
+        $('orientLandscapeBtn').className = 'px-2 py-1 bg-white text-amber-900';
+        syncCard();
+      });
+      $('orientLandscapeBtn').addEventListener('click', () => {
+        const w = Number($('cWidthIn').value) || 5, h = Number($('cHeightIn').value) || 7;
+        if (h > w) { $('cWidthIn').value = h; $('cHeightIn').value = w; }
+        $('orientLandscapeBtn').className = 'px-2 py-1 bg-amber-500 text-white';
+        $('orientPortraitBtn').className = 'px-2 py-1 bg-white text-amber-900';
+        syncCard();
+      });
+      $('cResetPosBtn').addEventListener('click', resetCardPositions);
+      $('cBgPattern').addEventListener('change', syncCard);
+      $('cBgUpload').addEventListener('change', (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader(); r.onload = () => { customBgImg = String(r.result); $('cBgClearBtn').classList.remove('hidden'); syncCard(); }; r.readAsDataURL(f);
+      });
+      $('cBgClearBtn').addEventListener('click', () => { customBgImg = ''; $('cBgClearBtn').classList.add('hidden'); syncCard(); });
+
+      // Add Clipart as draggable sticker
+      $('clipArtBar').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-add-clip]'); if (!b) return;
+        const el = document.createElement('div');
+        el.className = 'drag-item pointer-events-auto absolute leading-none';
+        el.style.left = '40%'; el.style.top = '40%'; el.style.fontSize = $('clipSize').value + 'px';
+        el.innerHTML = `${b.dataset.addClip}<button type="button" class="rm-chip no-print absolute -top-2 -right-2 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">&times;</button>`;
+        el.querySelector('.rm-chip').addEventListener('click', () => el.remove());
+        makeDraggable(el, $('designCanvas'));
+        $('cCustomLayer').appendChild(el);
+        toast('Clipart added — drag karke set karein!');
+      });
+
+      // Add Custom Text Column / Box
+      $('addColBtn').addEventListener('click', () => {
+        const cid = 'col_' + (++customColSeq);
+        const inp = document.createElement('div');
+        inp.className = 'flex gap-1';
+        inp.innerHTML = `<input data-col-inp="${cid}" type="text" value="Custom Text / नया कॉलम" class="flex-1 px-2.5 py-1 rounded-lg border border-emerald-300 text-xs font-semibold" /><button type="button" data-col-rm="${cid}" class="px-2 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">×</button>`;
+        $('customColsInputs').appendChild(inp);
+
+        const node = document.createElement('div');
+        node.id = cid;
+        node.className = 'drag-item pointer-events-auto absolute px-3 py-1 rounded-lg bg-white/80 border border-slate-300 text-xs font-bold shadow-sm';
+        node.style.left = '25%'; node.style.top = (42 + (customColSeq % 4) * 7) + '%';
+        node.innerHTML = `<span class="col-txt">Custom Text / नया कॉलम</span><button type="button" class="rm-chip no-print absolute -top-2 -right-2 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">&times;</button>`;
+        makeDraggable(node, $('designCanvas'));
+        node.querySelector('.rm-chip').addEventListener('click', () => { node.remove(); inp.remove(); });
+        $('cCustomLayer').appendChild(node);
+        inp.querySelector('input').addEventListener('input', (ev) => { node.querySelector('.col-txt').textContent = ev.target.value; });
+        inp.querySelector('button').addEventListener('click', () => { node.remove(); inp.remove(); });
+      });
+
+      // Google Input Tools (EN -> हिन्दी)
       async function translitWord(word) {
         if (!word || !/^[a-zA-Z]+$/.test(word)) return word;
         try {
           const r = await fetch(`https://inputtools.google.com/request?text=${encodeURIComponent(word)}&itc=hi-t-i0-und&num=1&cp=0&cs=1&ie=utf-8&oe=utf-8`);
           const j = await r.json();
-          if (j && j[0] === 'SUCCESS' && j[1]?.[0]?.[1]?.[0]) return j[1][0][1][0];
+          if (j?.[0] === 'SUCCESS' && j[1]?.[0]?.[1]?.[0]) return j[1][0][1][0];
         } catch {}
         return word;
       }
       document.querySelectorAll('[data-hi="1"]').forEach((el) => {
         el.addEventListener('keydown', async (e) => {
           if (!$('hiInputToggle').checked || e.key !== ' ') return;
-          const pos = el.selectionStart;
-          const before = el.value.slice(0, pos);
-          const m = before.match(/([a-zA-Z]+)$/);
+          const pos = el.selectionStart, before = el.value.slice(0, pos), m = before.match(/([a-zA-Z]+)$/);
           if (m) {
-            const eng = m[1];
-            const hi = await translitWord(eng);
-            if (hi !== eng) {
-              el.value = before.slice(0, -eng.length) + hi + el.value.slice(pos);
-              el.selectionStart = el.selectionEnd = pos - eng.length + hi.length + 1;
+            const hi = await translitWord(m[1]);
+            if (hi !== m[1]) {
+              el.value = before.slice(0, -m[1].length) + hi + el.value.slice(pos);
+              el.selectionStart = el.selectionEnd = pos - m[1].length + hi.length + 1;
               syncCard();
             }
           }
         });
       });
       $('translateAllHiBtn').addEventListener('click', async () => {
-        toast('Converting English → हिन्दी...');
+        toast('Converting EN → हिन्दी...');
         for (const id of ['dHeading', 'dTitle', 'dBody', 'dDate', 'dVenue', 'dFooter']) {
-          const el = $(id);
-          const parts = el.value.split(/(\s+)/);
-          for (let i = 0; i < parts.length; i++) {
-            if (/^[a-zA-Z]{2,}$/.test(parts[i])) parts[i] = await translitWord(parts[i]);
-          }
+          const el = $(id), parts = el.value.split(/(\s+)/);
+          for (let i = 0; i < parts.length; i++) if (/^[a-zA-Z]{2,}$/.test(parts[i])) parts[i] = await translitWord(parts[i]);
           el.value = parts.join('');
         }
-        syncCard();
-        toast('✅ Converted to हिन्दी!');
+        syncCard(); toast('✅ Converted to हिन्दी!');
       });
 
       $('cardCatBtns').addEventListener('click', (e) => { const b = e.target.closest('[data-ccat]'); if (b) applyCardCat(b.dataset.ccat); });
       $('cardDesignGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-didx]'); if (b) { curIdx = Number(b.dataset.didx); renderDesignPicker(); syncCard(); } });
       $('cSizePreset').addEventListener('change', (e) => { const [w, h] = e.target.value.split(','); $('cWidthIn').value = w; $('cHeightIn').value = h; syncCard(); });
       ['cWidthIn', 'cHeightIn', 'dHeading', 'dTitle', 'dBody', 'dDate', 'dVenue', 'dPhone', 'dFooter', 'dSize'].forEach((id) => $(id).addEventListener('input', syncCard));
-
-      $('cardPngBtn').addEventListener('click', () => captureEl($('designCanvas'), `RPS_${curCat}_D${curIdx + 1}.png`, 'Card Designer', true, false));
-      $('cardDriveBtn').addEventListener('click', () => captureEl($('designCanvas'), `RPS_${curCat}_D${curIdx + 1}.png`, 'Card Designer', false, true));
+      $('cardPngBtn').addEventListener('click', () => captureEl($('designCanvas'), `RPS_${curCat}_D${curIdx + 1}.png`, 'Card Designer', true, false, 3));
+      $('cardDriveBtn').addEventListener('click', () => captureEl($('designCanvas'), `RPS_${curCat}_D${curIdx + 1}.png`, 'Card Designer', false, true, 2));
       $('cardPdfBtn').addEventListener('click', () => printEl($('designCanvas')));
-      $('cardWaBtn').addEventListener('click', () => {
-        const msg = `*RPS A2Z SERVICES — Card Print Order*\nType: ${curCat} (Design #${curIdx + 1})\nSize: ${$('cWidthIn').value}×${$('cHeightIn').value} in\nTitle: ${$('dTitle').value}\nDate: ${$('dDate').value}\nVenue: ${$('dVenue').value}`;
-        window.open(`https://wa.me/918765951002?text=${encodeURIComponent(msg)}`, '_blank');
-      });
+      $('cardWaBtn').addEventListener('click', () => window.open(`https://wa.me/918765951002?text=${encodeURIComponent(`*RPS A2Z SERVICES — Card Print Order*\nType: ${curCat} (#${curIdx + 1})\nSize: ${$('cWidthIn').value}×${$('cHeightIn').value} in\nTitle: ${$('dTitle').value}`)}`, '_blank'));
 
-      // ==================== 2. PHOTO FRAME & 10-STYLE COLLAGE MAKER ====================
-      let frPhotos = [];
-      let selectedFrIdx = 0;
-      const FR_STYLES = [
-        ['Classic Gold', 'linear-gradient(135deg,#451A03,#B45309)', '#FEF3C7', '#451A03'],
-        ['Romantic Rose', 'linear-gradient(135deg,#831843,#EC4899)', '#FDF2F8', '#831843'],
-        ['Royal Navy', 'linear-gradient(135deg,#0F172A,#1D3B8B)', '#EFF6FF', '#0F172A'],
-        ['Festive Neon', 'linear-gradient(135deg,#4C1D95,#F43F5E)', '#FFFFFF', '#4C1D95'],
-        ['Emerald Garden', 'linear-gradient(135deg,#064E3B,#10B981)', '#ECFDF5', '#064E3B'],
-        ['Minimal Polaroid', '#FFFFFF', '#F8FAFC', '#0F172A'],
-        ['Sunset Gold', 'linear-gradient(135deg,#9A3412,#F59E0B)', '#FFFBEB', '#78350F'],
-        ['Pastel Sky', 'linear-gradient(135deg,#0284C7,#67E8F9)', '#F0F9FF', '#0C4A6E'],
-        ['Midnight Luxe', 'linear-gradient(135deg,#111827,#374151)', '#F9FAFB', '#111827'],
-        ['Rainbow 2027', 'linear-gradient(135deg,#AD1D6B,#1D3B8B,#068D3E)', '#FFFFFF', '#0F172A']
-      ];
-      $('frEventDate').value = new Date().toISOString().slice(0, 10);
-      function miniCalendarHTML(dateStr) {
-        const d = dateStr ? new Date(dateStr + 'T00:00:00') : new Date();
-        const y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
-        const mName = d.toLocaleString('en-IN', { month: 'short', year: 'numeric' });
-        const first = new Date(y, m, 1).getDay();
-        const days = new Date(y, m + 1, 0).getDate();
-        let cells = '';
-        for (let i = 0; i < first; i++) cells += '<span></span>';
-        for (let i = 1; i <= days; i++) {
-          cells += `<span style="${i === day ? 'background:#E11D48;color:#fff;border-radius:99px;font-weight:900;' : ''}padding:1px 0">${i}</span>`;
-        }
-        return `<div style="background:rgba(255,255,255,.94);color:#0F172A;border-radius:8px;padding:4px;font-size:7px;line-height:1.3">
-          <div style="font-weight:900;text-align:center;margin-bottom:2px">📅 ${mName}</div>
-          <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:1px">${cells}</div>
-        </div>`;
-      }
-      function renderFrame10() {
-        const ev = $('frEventType').value;
-        const dt = $('frEventDate').value;
-        const title = $('frTitle').value || ev;
-        const cal = miniCalendarHTML(dt);
-        $('frGallery10').innerHTML = FR_STYLES.map(([name, bg, cardBg, txt], i) => {
-          const ph = frPhotos.length
-            ? (frPhotos.length > 1
-              ? `<div class="grid grid-cols-2 gap-1">${frPhotos.slice(0, 4).map((src) => `<img src="${src}" class="w-full h-16 object-cover rounded" alt="" />`).join('')}</div>`
-              : `<img src="${frPhotos[0]}" class="w-full h-32 object-cover rounded-lg" alt="" />`)
-            : `<div class="h-28 rounded-lg bg-slate-200/80 flex items-center justify-center text-3xl">${ev.includes('Wedding') ? '💍' : ev.includes('Birth') ? '🎂' : '📸'}</div>`;
-          return `<div data-fr-sel="${i}" class="fr-card cursor-pointer rounded-2xl p-2.5 shadow-lg ${selectedFrIdx === i ? 'ring-4 ring-indigo-600' : ''}" style="background:${bg}">
-            <div class="rounded-xl p-2 space-y-1.5" style="background:${cardBg};color:${txt}">
-              <div class="text-[9px] font-extrabold uppercase text-center truncate">${name} · ${ev}</div>
-              ${ph}
-              <div class="font-display font-extrabold text-xs text-center truncate">${title}</div>
-              ${cal}
-            </div>
-          </div>`;
-        }).join('');
-      }
-      $('frPhotoInput').addEventListener('change', (e) => {
-        const files = Array.from(e.target.files || []).slice(0, 4);
-        frPhotos = [];
-        files.forEach((f) => {
-          const r = new FileReader();
-          r.onload = () => { frPhotos.push(String(r.result)); renderFrame10(); };
-          r.readAsDataURL(f);
-        });
-      });
-      $('frGenBtn').addEventListener('click', renderFrame10);
-      $('frGallery10').addEventListener('click', (e) => { const c = e.target.closest('[data-fr-sel]'); if (c) { selectedFrIdx = Number(c.dataset.frSel); renderFrame10(); } });
-      $('frPngBtn').addEventListener('click', () => { const el = document.querySelector(`[data-fr-sel="${selectedFrIdx}"]`); if (el) captureEl(el, `RPS_Frame_${selectedFrIdx + 1}.png`, 'Photo Frame', true, false); });
-      $('frDriveBtn').addEventListener('click', () => { const el = document.querySelector(`[data-fr-sel="${selectedFrIdx}"]`); if (el) captureEl(el, `RPS_Frame_${selectedFrIdx + 1}.png`, 'Photo Frame', false, true); });
-      $('frWaBtn').addEventListener('click', () => window.open(`https://wa.me/918765951002?text=${encodeURIComponent(`Hello RPS A2Z SERVICES, I want to order Photo Frame Style #${selectedFrIdx + 1} (${FR_STYLES[selectedFrIdx][0]}) — ${$('frTitle').value} (${$('frEventDate').value})`)}`, '_blank'));
-
-      // ==================== 3. PASSPORT PHOTO GENERATOR (A4 AUTO SHEET) ====================
-      let ppSrc = '';
-      let ppBg = 'transparent';
+      // ==================== 2. PASSPORT PHOTO A4 ====================
+      let ppSrc = '', ppBg = 'transparent';
       function renderPassport() {
         const [wMm, hMm] = $('ppSize').value.split(',').map(Number);
         const cnt = Math.max(1, Math.min(60, Number($('ppCount').value) || 12));
-        const pxPerMm = 2.65;
-        const w = Math.round(wMm * pxPerMm), h = Math.round(hMm * pxPerMm);
+        const w = Math.round(wMm * 2.65), h = Math.round(hMm * 2.65);
         const bdr = $('ppBorder').checked ? 'border:1px solid #0F172A;' : '';
         $('passportGrid').innerHTML = Array.from({ length: cnt }, () =>
-          `<div style="width:${w}px;height:${h}px;background:${ppBg};${bdr}overflow:hidden;display:flex;align-items:center;justify-content:center">${ppSrc ? `<img src="${ppSrc}" style="width:100%;height:100%;object-fit:cover" alt="" />` : '<span style="font-size:10px;color:#94A3B8">Photo</span>'}</div>`
+          `<div style="width:${w}px;height:${h}px;background:${ppBg};${bdr}overflow:hidden;display:flex;align-items:center;justify-content:center">${ppSrc ? `<img src="${ppSrc}" class="id-hd" style="width:100%;height:100%;object-fit:cover" alt="" />` : '<span style="font-size:10px;color:#94A3B8">Photo</span>'}</div>`
         ).join('');
       }
-      $('ppPhotoInput').addEventListener('change', (e) => {
-        const f = e.target.files?.[0]; if (!f) return;
-        const r = new FileReader(); r.onload = () => { ppSrc = String(r.result); renderPassport(); }; r.readAsDataURL(f);
-      });
+      $('ppPhotoInput').addEventListener('change', (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { ppSrc = String(r.result); renderPassport(); }; r.readAsDataURL(f); });
       document.querySelectorAll('[data-ppbg]').forEach((b) => b.addEventListener('click', () => { ppBg = b.dataset.ppbg; renderPassport(); }));
       ['ppSize', 'ppCount', 'ppBorder'].forEach((id) => $(id).addEventListener('input', renderPassport));
-      $('ppPngBtn').addEventListener('click', () => captureEl($('passportSheet'), `RPS_Passport_A4_${$('ppCount').value}pcs.png`, 'Passport Photo', true, false));
-      $('ppDriveBtn').addEventListener('click', () => captureEl($('passportSheet'), `RPS_Passport_A4_${$('ppCount').value}pcs.png`, 'Passport Photo', false, true));
+      $('ppPngBtn').addEventListener('click', () => captureEl($('passportSheet'), `RPS_Passport_A4_${$('ppCount').value}pcs.png`, 'Passport Photo', true, false, 3));
+      $('ppDriveBtn').addEventListener('click', () => captureEl($('passportSheet'), `RPS_Passport_A4_${$('ppCount').value}pcs.png`, 'Passport Photo', false, true, 2));
       $('ppPdfBtn').addEventListener('click', () => printEl($('passportSheet')));
 
-      // ==================== 4. AADHAAR / PAN ID CARD A4 AUTO-FIT PRINT ====================
-      let idFront = '', idBack = '';
-      function renderIdA4() {
-        const layout = $('idLayout').value;
-        const sets = Number($('idCopies').value) || 1;
-        // Exact CR80 ID size (85.6 × 54 mm) scaled on A4 preview (595px = 210mm => 2.833px/mm)
-        const cw = Math.round(85.6 * 2.83), ch = Math.round(54 * 2.83);
-        const cardBox = (src, lbl) => `<div style="width:${cw}px;height:${ch}px;border:1.5px dashed #334155;border-radius:8px;overflow:hidden;background:#F8FAFC;display:flex;align-items:center;justify-content:center">${src ? `<img src="${src}" style="width:100%;height:100%;object-fit:contain" alt="" />` : `<span style="font-size:11px;color:#64748B;font-weight:700">${lbl}</span>`}</div>`;
-        $('idA4Content').innerHTML = Array.from({ length: sets }, () =>
-          `<div style="display:flex;flex-direction:${layout};gap:14px;align-items:center;justify-content:center;padding:8px;border-bottom:1px dotted #CBD5E1">${cardBox(idFront, 'ID FRONT (85.6×54mm)')}${cardBox(idBack, 'ID BACK (85.6×54mm)')}</div>`
-        ).join('');
+      // ==================== 3. AADHAAR / PAN / ID CARD A4 HD AUTO-CROP + PDF + FREE DRAG ====================
+      let idComboSrc = '', idFrontSrc = '', idBackSrc = '', idRotF = 0, idRotB = 0;
+      makeDraggable($('idCardFrontBox'), $('idA4Sheet'));
+      makeDraggable($('idCardBackBox'), $('idA4Sheet'));
+
+      async function fileToHiResDataUrl(file) {
+        if (!file) return '';
+        if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+          toast('Rendering HD PDF page...');
+          const ok = await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+          if (!ok || typeof pdfjsLib === 'undefined') { toast('PDF reader failed to load — upload image.'); return ''; }
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const buf = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          const page = await pdf.getPage(1);
+          const vp = page.getViewport({ scale: 3.0 }); // Crisp HD rendering!
+          const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
+          await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+          return cv.toDataURL('image/png');
+        }
+        return new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.readAsDataURL(file); });
       }
-      $('idFrontInput').addEventListener('change', (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { idFront = String(r.result); renderIdA4(); }; r.readAsDataURL(f); });
-      $('idBackInput').addEventListener('change', (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { idBack = String(r.result); renderIdA4(); }; r.readAsDataURL(f); });
-      ['idLayout', 'idCopies'].forEach((id) => $(id).addEventListener('change', renderIdA4));
-      $('idPngBtn').addEventListener('click', () => captureEl($('idA4Sheet'), 'RPS_ID_A4_Print.png', 'ID Card A4', true, false));
-      $('idDriveBtn').addEventListener('click', () => captureEl($('idA4Sheet'), 'RPS_ID_A4_Print.png', 'ID Card A4', false, true));
+      function cropRegion(dataUrl, xFrac, yFrac, wFrac, hFrac) {
+        return new Promise((res) => {
+          const img = new Image();
+          img.onload = () => {
+            const sx = Math.round(img.width * xFrac), sy = Math.round(img.height * yFrac);
+            const sw = Math.round(img.width * wFrac), sh = Math.round(img.height * hFrac);
+            const c = document.createElement('canvas'); c.width = sw; c.height = sh;
+            c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+            res(c.toDataURL('image/png'));
+          };
+          img.src = dataUrl;
+        });
+      }
+      function renderIdBoxes() {
+        const sc = Number($('idScaleSel').value) || 1;
+        const cw = Math.round(85.6 * 2.833 * sc), ch = Math.round(54 * 2.833 * sc);
+        const hdCls = $('idHdEnhance').checked ? 'id-hd' : '';
+        const fb = $('idCardFrontBox'), bb = $('idCardBackBox');
+        fb.style.display = $('idShowFront').checked ? 'flex' : 'none';
+        bb.style.display = $('idShowBack').checked ? 'flex' : 'none';
+        fb.style.width = bb.style.width = cw + 'px';
+        fb.style.height = bb.style.height = ch + 'px';
+        fb.innerHTML = idFrontSrc ? `<img src="${idFrontSrc}" class="${hdCls} pointer-events-none" style="width:100%;height:100%;object-fit:contain;transform:rotate(${idRotF}deg)" alt="" />` : '<span class="text-[11px] text-slate-400 font-bold pointer-events-none">ID FRONT (85.6×54mm)</span>';
+        bb.innerHTML = idBackSrc ? `<img src="${idBackSrc}" class="${hdCls} pointer-events-none" style="width:100%;height:100%;object-fit:contain;transform:rotate(${idRotB}deg)" alt="" />` : '<span class="text-[11px] text-slate-400 font-bold pointer-events-none">ID BACK (85.6×54mm)</span>';
+      }
+
+      $('idComboInput').addEventListener('change', async (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const url = await fileToHiResDataUrl(f);
+        if (!url) return;
+        idComboSrc = url;
+        // Auto-detect Aadhaar tall PDF vs landscape combined card vs single front!
+        const img = new Image();
+        img.onload = async () => {
+          const ratio = img.width / img.height;
+          if (ratio > 2.4) {
+            idFrontSrc = await cropRegion(url, 0, 0, 0.5, 1);
+            idBackSrc = await cropRegion(url, 0.5, 0, 0.5, 1);
+            $('idShowBack').checked = true;
+            toast('✅ Auto-split Left (Front) & Right (Back) HD!');
+          } else if (ratio < 0.9 && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name))) {
+            // Standard e-Aadhaar PDF bottom strip holds Front & Back side-by-side!
+            idFrontSrc = await cropRegion(url, 0.04, 0.70, 0.45, 0.25);
+            idBackSrc = await cropRegion(url, 0.51, 0.70, 0.45, 0.25);
+            $('idShowBack').checked = true;
+            toast('✅ Auto-extracted Aadhaar Front & Back HD (drag to adjust)!');
+          } else {
+            idFrontSrc = url;
+            toast('✅ Front loaded! If both sides are in this image, click Split button.');
+          }
+          renderIdBoxes();
+        };
+        img.src = url;
+      });
+      $('idAutoSplitBtn').addEventListener('click', async () => {
+        if (!idComboSrc) return toast('Pehle combined Image / PDF upload karein.');
+        idFrontSrc = await cropRegion(idComboSrc, 0, 0, 0.5, 1);
+        idBackSrc = await cropRegion(idComboSrc, 0.5, 0, 0.5, 1);
+        $('idShowBack').checked = true; renderIdBoxes(); toast('✂️ Split Left / Right HD!');
+      });
+      $('idSplitTopBotBtn').addEventListener('click', async () => {
+        if (!idComboSrc) return toast('Pehle combined Image / PDF upload karein.');
+        idFrontSrc = await cropRegion(idComboSrc, 0, 0, 1, 0.5);
+        idBackSrc = await cropRegion(idComboSrc, 0, 0.5, 1, 0.5);
+        $('idShowBack').checked = true; renderIdBoxes(); toast('✂️ Split Top / Bottom HD!');
+      });
+      $('idAadhaarStripBtn').addEventListener('click', async () => {
+        if (!idComboSrc) return toast('Pehle Aadhaar PDF / Full Image upload karein.');
+        idFrontSrc = await cropRegion(idComboSrc, 0.04, 0.70, 0.45, 0.25);
+        idBackSrc = await cropRegion(idComboSrc, 0.51, 0.70, 0.45, 0.25);
+        $('idShowBack').checked = true; renderIdBoxes(); toast('🪪 Extracted Aadhaar Bottom Card HD!');
+      });
+      $('idFrontInput').addEventListener('change', async (e) => { const f = e.target.files?.[0]; if (!f) return; idFrontSrc = await fileToHiResDataUrl(f); $('idShowFront').checked = true; renderIdBoxes(); });
+      $('idBackInput').addEventListener('change', async (e) => { const f = e.target.files?.[0]; if (!f) return; idBackSrc = await fileToHiResDataUrl(f); $('idShowBack').checked = true; renderIdBoxes(); });
+      $('idRotFrontBtn').addEventListener('click', () => { idRotF = (idRotF + 90) % 360; renderIdBoxes(); });
+      $('idRotBackBtn').addEventListener('click', () => { idRotB = (idRotB + 90) % 360; renderIdBoxes(); });
+      ['idShowFront', 'idShowBack', 'idHdEnhance', 'idScaleSel'].forEach((id) => $(id).addEventListener('change', renderIdBoxes));
+      document.querySelectorAll('[data-idpos]').forEach((b) => b.addEventListener('click', () => {
+        const fb = $('idCardFrontBox'), bb = $('idCardBackBox');
+        if (b.dataset.idpos === 'top-row') { fb.style.left = '32px'; fb.style.top = '36px'; bb.style.left = '300px'; bb.style.top = '36px'; }
+        if (b.dataset.idpos === 'mid-row') { fb.style.left = '32px'; fb.style.top = '320px'; bb.style.left = '300px'; bb.style.top = '320px'; }
+        if (b.dataset.idpos === 'stack') { fb.style.left = '175px'; fb.style.top = '60px'; bb.style.left = '175px'; bb.style.top = '240px'; }
+      }));
+      $('idPngBtn').addEventListener('click', () => captureEl($('idA4Sheet'), 'RPS_ID_A4_HD.png', 'ID Card A4 HD', true, false, 3));
+      $('idDriveBtn').addEventListener('click', () => captureEl($('idA4Sheet'), 'RPS_ID_A4_HD.png', 'ID Card A4 HD', false, true, 2));
       $('idPdfBtn').addEventListener('click', () => printEl($('idA4Sheet')));
 
       applyCardCat('shadi');
-      renderFrame10();
       renderPassport();
-      renderIdA4();
+      renderIdBoxes();
     })();
   </script>
 </body>
