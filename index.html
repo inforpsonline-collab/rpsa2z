@@ -42,6 +42,13 @@
     }
     .catalog-card { content-visibility: auto; contain-intrinsic-size: 300px; transition: transform 0.14s ease, box-shadow 0.14s ease; }
     .catalog-card:hover { transform: translateY(-3px); box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.16); }
+    @keyframes rpsMarquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    .rps-marquee-track { display: flex; width: max-content; animation: rpsMarquee 26s linear infinite; }
+    .rps-marquee-wrap:hover .rps-marquee-track { animation-play-state: paused; }
+    @keyframes nyGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.12); } }
+    .ny-banner { background: linear-gradient(120deg, #0F172A 0%, #AD1D6B 32%, #1D3B8B 66%, #068D3E 100%); animation: nyGlow 4s ease-in-out infinite; }
+    @keyframes floatIcon { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .float-ico { display: inline-block; animation: floatIcon 2.4s ease-in-out infinite; }
   </style>
 </head>
 <body class="bg-[#F8FAFC] text-slate-900 antialiased overflow-x-hidden">
@@ -87,6 +94,7 @@
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <span class="font-bold text-amber-300">👑 Admin Mode Active — Sab kuch yahin se control karein</span>
         <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-open-ws="orders.html?tab=customers" id="adminBarBellBtn" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 font-extrabold">🔔 <span id="adminBarPendingCount">0</span> New</button>
           <button type="button" data-open-ws="orders.html?tab=admin" class="px-2.5 py-1 rounded-lg bg-pink-600 hover:bg-pink-500 font-bold">🛍️ Catalog / Shift</button>
           <button type="button" data-open-ws="orders.html?tab=add-order" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 font-bold">📝 Order Entry</button>
           <button type="button" data-open-ws="orders.html?tab=dashboard" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-bold">📊 Admin CRM</button>
@@ -104,6 +112,23 @@
   </header>
 
   <main id="home">
+    <!-- 🎉 HAPPY NEW YEAR 2027 DYNAMIC COLORFUL BANNER (Admin can Hide/Edit from Admin Panel!) -->
+    <section id="newYearBanner" class="ny-banner text-white border-b border-white/15">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-2xl float-ico">🎉</span>
+          <div class="min-w-0">
+            <div id="nyBannerTitleEl" class="font-display font-extrabold text-sm sm:text-base tracking-wide text-amber-300">🎆 Happy New Year 2027! 🥳✨</div>
+            <div id="nyBannerTextEl" class="text-[11px] sm:text-xs text-white/95 truncate sm:whitespace-normal">नव वर्ष 2027 की हार्दिक शुभकामनाएं! Special Discounts on Frames, Cards, Printing &amp; Websites! 🎊🥂</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" data-open-ws="design.html" class="px-3 py-1.5 rounded-xl bg-amber hover:bg-amber-dark text-navy text-[11px] font-extrabold shadow">🎨 Card &amp; PDF Design</button>
+          <button type="button" id="nyEditShortcutBtn" class="hidden px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-[11px] font-bold">✏️ Edit / Hide</button>
+        </div>
+      </div>
+    </section>
+
     <!-- TOP SPECIAL OFFER BANNER (Auto-rotates & syncs with Admin Coupons/Site Settings) -->
     <section id="offerBannerBar" class="relative overflow-hidden bg-gradient-to-r from-[#AD1D6B] via-[#1D3B8B] to-[#068D3E] text-white">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -185,16 +210,24 @@
                   <div class="font-display font-bold text-xs mt-0.5">Excel MIS</div>
                   <div class="text-[10px] text-emerald-100">Dashboards &amp; Reports</div>
                 </button>
-                <button type="button" data-jump-cat="Apps Script" class="rounded-xl bg-gradient-to-br from-royal to-indigo-600 p-3 hover:brightness-110 transition">
+                <button type="button" data-jump-cat="Websites & Automation" class="rounded-xl bg-gradient-to-br from-royal to-indigo-600 p-3 hover:brightness-110 transition">
                   <div class="text-lg">💻</div>
-                  <div class="font-display font-bold text-xs mt-0.5">Apps Script</div>
-                  <div class="text-[10px] text-indigo-100">CRM, Billing &amp; AppSheet</div>
+                  <div class="font-display font-bold text-xs mt-0.5">Websites &amp; Automation</div>
+                  <div class="text-[10px] text-indigo-100">वेबसाइट्स एवं ऑटोमेशन</div>
                 </button>
               </div>
+              <button type="button" data-open-ws="design.html" class="mt-2.5 w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-pink-500 hover:brightness-105 text-navy font-extrabold text-xs shadow-lg transition">
+                🎨 Design Studio (शादी / मुंडन / शोक कार्ड &amp; PDF) →
+              </button>
             </div>
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- ANIMATED PRODUCT & ICON MARQUEE STRIP -->
+    <section class="bg-white border-b border-slate-200 py-3 overflow-hidden rps-marquee-wrap">
+      <div id="animatedMarqueeTrack" class="rps-marquee-track gap-3 px-3"></div>
     </section>
 
     <!-- LIVE WEBSITE ADS / PROMO BANNERS STRIP (Managed from Admin Panel) -->
@@ -423,14 +456,14 @@
             <span id="mLineTotal" class="text-xs font-extrabold text-emerald-700"></span>
           </div>
           <div id="mSpecsBox" class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-600 space-y-1">
-            <div class="font-extrabold text-navy text-xs mb-0.5">📋 Product Details</div>
+            <div class="font-extrabold text-navy text-xs mb-0.5">📋 Product Details / उत्पाद विवरण</div>
             <div class="grid grid-cols-2 gap-x-3 gap-y-1">
-              <span>Category: <strong id="mSpecCat" class="text-navy">—</strong></span>
-              <span>Color: <strong id="mSpecColor" class="text-navy">—</strong></span>
-              <span>Size: <strong id="mSpecSize" class="text-navy">—</strong></span>
-              <span>Payment: <strong class="text-navy">UPI / COD</strong></span>
+              <span>Category / श्रेणी: <strong id="mSpecCat" class="text-navy">—</strong></span>
+              <span>Color / रंग: <strong id="mSpecColor" class="text-navy">—</strong></span>
+              <span>Size / साइज़: <strong id="mSpecSize" class="text-navy">—</strong></span>
+              <span>Payment / भुगतान: <strong class="text-navy">UPI / COD</strong></span>
             </div>
-            <div class="text-slate-500 pt-0.5">🚚 Delivery &amp; pickup available from Kamta &amp; Verma Market, Lucknow.</div>
+            <div class="text-slate-500 pt-0.5">🚚 Delivery / डिलीवरी: Kamta &amp; Verma Market, Lucknow.</div>
           </div>
           <div class="mt-auto pt-3 space-y-2">
             <p id="mLoginGateHint" class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1.5 text-center">🔒 Shopping ke liye Customer Login zaroori hai — COD / Online Payment confirm ke baad hi order place hoga.</p>
@@ -585,6 +618,14 @@
       if (isAdmin) {
         $('adminLiveBar')?.classList.remove('hidden');
         $('bottomAdminPanel')?.classList.remove('hidden');
+        $('nyEditShortcutBtn')?.classList.remove('hidden');
+        $('nyEditShortcutBtn')?.addEventListener('click', () => openWorkspace('orders.html?tab=admin', '👑 Edit Happy New Year Banner'));
+        const updateAdminBell = () => {
+          const cnt = load('rps_customer_orders_v1', []).filter((o) => o.status === 'Pending').length;
+          if ($('adminBarPendingCount')) $('adminBarPendingCount').textContent = cnt;
+        };
+        updateAdminBell();
+        window.addEventListener('storage', (e) => { if (e.key === 'rps_customer_orders_v1') updateAdminBell(); });
         $('adminBarLogoutBtn')?.addEventListener('click', () => {
           localStorage.removeItem(ASESS_KEY);
           window.location.reload();
@@ -795,10 +836,26 @@
         renderHcList();
       }
 
-      // Sync Admin Hero & Offer Banner settings live!
+      // Sync Admin Hero, Offer Banner & Happy New Year 2027 settings live!
       const siteSet = load('rps_site_settings_v1', {});
       if (siteSet.headline) $('heroHeadlineEl').textContent = siteSet.headline;
       if (siteSet.subtext) $('heroSubtextEl').textContent = siteSet.subtext;
+      if (siteSet.nyShow === false) $('newYearBanner')?.classList.add('hidden');
+      if (siteSet.nyTitle && $('nyBannerTitleEl')) $('nyBannerTitleEl').textContent = siteSet.nyTitle;
+      if (siteSet.nyText && $('nyBannerTextEl')) $('nyBannerTextEl').textContent = siteSet.nyText;
+
+      // Animated Product Photo & Icon Marquee Strip
+      const mTrack = $('animatedMarqueeTrack');
+      if (mTrack) {
+        const mItems = getCatalog().slice(0, 12);
+        const pills = mItems.map((p) => `
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-slate-50 to-indigo-50 border border-slate-200 shrink-0 shadow-sm">
+            ${p.image ? `<img src="${esc(p.image)}" class="w-7 h-7 rounded-full object-cover border border-indigo-300" alt="" />` : `<span class="text-lg float-ico">${p.emoji}</span>`}
+            <span class="text-[11px] font-bold text-navy whitespace-nowrap">${esc(p.name.split('/')[0].trim())} · <strong class="text-royal">${inr(p.price)}</strong></span>
+          </div>`).join('') + `
+          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-100 to-pink-100 border border-pink-200 shrink-0 text-[11px] font-extrabold text-pink-800 whitespace-nowrap">🎉 Happy New Year 2027 🎆</div>`;
+        mTrack.innerHTML = pills + pills;
+      }
       const coupons = load('rps_coupons_offers_v1', [{ code: 'RPS10', type: 'percent', value: 10, min: 499 }]);
       const offerMsgs = [];
       if (siteSet.offerText) offerMsgs.push({ text: siteSet.offerText, code: coupons[0]?.code || 'RPS10' });
