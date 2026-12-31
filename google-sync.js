@@ -1,0 +1,186 @@
+/* RPS A2Z SERVICES — Shared RPS Order ID helper & Google Drive/Sheets Auto-Sync Engine */
+(() => {
+  const CLOUD_KEY = 'rps_cloud_settings_v1';
+  const DEFAULT_DRIVE_URL = 'https://drive.google.com/drive/my-drive';
+  const SYNC_KEYS = [
+    'rps_customer_orders_v1',
+    'rps_customers_auth_v1',
+    'rps_stock_items_v1',
+    'rps_seller_purchases_v1',
+    'rps_shop_rent_v1',
+    'rps_shop_expenses_v1',
+    'rps_operator_ids_v1',
+    'rps_delivery_ids_v1',
+    'rps_photo_catalog_v1',
+    'rps_item_photos_v1',
+    'rps_site_settings_v1',
+    'rps_services_override_v1'
+  ];
+
+  const safeLoad = (k, fb) => {
+    try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; }
+  };
+
+  // Global Order ID normalizer: ALWAYS starts with RPS-
+  window.ensureRpsOrderId = function (rawId, existingOrders) {
+    const s = String(rawId || '').trim();
+    if (/^RPS-\d+$/i.test(s)) return s.toUpperCase();
+    if (/^RPS[-_\s]?\w+/i.test(s)) return 'RPS-' + s.replace(/^RPS[-_\s]*/i, '').toUpperCase();
+    const digits = s.replace(/\D/g, '');
+    if (digits.length >= 1 && digits.length <= 8) return `RPS-${digits}`;
+    const list = Array.isArray(existingOrders) ? existingOrders : safeLoad('rps_customer_orders_v1', []);
+    let max = 1000;
+    list.forEach((o) => {
+      const m = String(o && o.id || '').match(/(\d+)$/);
+      if (m) max = Math.max(max, Number(m[1]));
+    });
+    return `RPS-${max + 1}`;
+  };
+
+  function getSettings() {
+    const s = safeLoad(CLOUD_KEY, {});
+    return {
+      driveUrl: s.driveUrl || DEFAULT_DRIVE_URL,
+      sheetUrl: (s.sheetUrl || '').trim(),
+      driveId: (s.driveId || '').trim(),
+      autoSync: s.autoSync !== false,
+      autoBackup: Boolean(s.autoBackup),
+      lastSync: s.lastSync || ''
+    };
+  }
+
+  function buildPayload(reason) {
+    return {
+      action: 'sync_all',
+      reason: reason || 'auto',
+      syncedAt: new Date().toISOString(),
+      orders: safeLoad('rps_customer_orders_v1', []),
+      customers: safeLoad('rps_customers_auth_v1', []),
+      stock: safeLoad('rps_stock_items_v1', []),
+      sellers: safeLoad('rps_seller_purchases_v1', []),
+      rent: safeLoad('rps_shop_rent_v1', []),
+      expenses: safeLoad('rps_shop_expenses_v1', []),
+      operators: safeLoad('rps_operator_ids_v1', []),
+      deliveryBoys: safeLoad('rps_delivery_ids_v1', []),
+      catalog: safeLoad('rps_photo_catalog_v1', []),
+      itemPhotos: safeLoad('rps_item_photos_v1', {}),
+      siteSettings: safeLoad('rps_site_settings_v1', {}),
+      services: safeLoad('rps_services_override_v1', null)
+    };
+  }
+
+  let syncTimer = null;
+  let internalWrite = false;
+
+  async function pushAll(reason) {
+    const cfg = getSettings();
+    if (!cfg.sheetUrl || !/^https:\/\/script\.google\.com\//i.test(cfg.sheetUrl)) {
+      return { ok: false, skipped: true, reason: 'no_webapp_url' };
+    }
+    try {
+      const payload = JSON.stringify(buildPayload(reason));
+      await fetch(cfg.sheetUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: payload
+      });
+      const updated = { ...cfg, lastSync: new Date().toLocaleString('en-IN') };
+      internalWrite = true;
+      localStorage.setItem(CLOUD_KEY, JSON.stringify(updated));
+      internalWrite = false;
+      window.dispatchEvent(new CustomEvent('rps-drive-synced', { detail: updated }));
+      return { ok: true, lastSync: updated.lastSync };
+    } catch (err) {
+      return { ok: false, error: String(err) };
+    }
+  }
+
+  async function uploadExcelFile(file, rowCount) {
+    const cfg = getSettings();
+    if (!cfg.sheetUrl || !/^https:\/\/script\.google\.com\//i.test(cfg.sheetUrl)) {
+      return { ok: false, skipped: true };
+    }
+    return new Promise((resolve) => {
+      const r = new FileReader();
+      r.onload = async () => {
+        try {
+          const base64 = String(r.result).split(',')[1] || '';
+          await fetch(cfg.sheetUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'upload_excel',
+              fileName: file.name,
+              mimeType: file.type || 'application/octet-stream',
+              rowCount: Number(rowCount) || 0,
+              fileBase64: base64
+            })
+          });
+          resolve({ ok: true });
+        } catch (err) {
+          resolve({ ok: false, error: String(err) });
+        }
+      };
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function pullAll() {
+    const cfg = getSettings();
+    if (!cfg.sheetUrl || !/^https:\/\/script\.google\.com\//i.test(cfg.sheetUrl)) {
+      return { ok: false, error: 'Pehle Admin Panel → Security & Cloud mein Google Apps Script Web App URL save karein.' };
+    }
+    try {
+      const sep = cfg.sheetUrl.includes('?') ? '&' : '?';
+      const resp = await fetch(`${cfg.sheetUrl}${sep}action=pull_all`);
+      const d = await resp.json();
+      if (!d || d.empty) return { ok: true, empty: true };
+      internalWrite = true;
+      const map = {
+        orders: 'rps_customer_orders_v1',
+        customers: 'rps_customers_auth_v1',
+        stock: 'rps_stock_items_v1',
+        sellers: 'rps_seller_purchases_v1',
+        rent: 'rps_shop_rent_v1',
+        expenses: 'rps_shop_expenses_v1',
+        operators: 'rps_operator_ids_v1',
+        deliveryBoys: 'rps_delivery_ids_v1',
+        catalog: 'rps_photo_catalog_v1'
+      };
+      Object.keys(map).forEach((k) => {
+        if (Array.isArray(d[k])) localStorage.setItem(map[k], JSON.stringify(d[k]));
+      });
+      if (d.itemPhotos && typeof d.itemPhotos === 'object') localStorage.setItem('rps_item_photos_v1', JSON.stringify(d.itemPhotos));
+      if (d.siteSettings && typeof d.siteSettings === 'object') localStorage.setItem('rps_site_settings_v1', JSON.stringify(d.siteSettings));
+      if (Array.isArray(d.services) && d.services.length) localStorage.setItem('rps_services_override_v1', JSON.stringify(d.services));
+      internalWrite = false;
+      return { ok: true, ordersCount: Array.isArray(d.orders) ? d.orders.length : 0 };
+    } catch (err) {
+      internalWrite = false;
+      return { ok: false, error: String(err) };
+    }
+  }
+
+  // Auto-sync hook: whenever ANY RPS data key is written, schedule a debounced Drive push
+  const origSetItem = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (key, value) {
+    origSetItem.apply(this, arguments);
+    if (!internalWrite && SYNC_KEYS.includes(key)) {
+      const cfg = getSettings();
+      if (cfg.autoSync && cfg.sheetUrl) {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => pushAll('change:' + key), 1800);
+      }
+    }
+  };
+
+  window.RPS_CLOUD = {
+    DEFAULT_DRIVE_URL,
+    getSettings,
+    pushAll,
+    pullAll,
+    uploadExcelFile
+  };
+})();
