@@ -49,6 +49,12 @@
     .ny-banner { background: linear-gradient(120deg, #0F172A 0%, #AD1D6B 32%, #1D3B8B 66%, #068D3E 100%); animation: nyGlow 4s ease-in-out infinite; }
     @keyframes floatIcon { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
     .float-ico { display: inline-block; animation: floatIcon 2.4s ease-in-out infinite; }
+    @keyframes spinRing { to { transform: rotate(360deg); } }
+    .hdr-ring-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; shrink: 0; }
+    .hdr-ring-outer { position: absolute; inset: 0; border-radius: 9999px; border: 3px solid transparent; border-top-color: #FF2E7E; border-right-color: #00B4FF; animation: spinRing 2.6s linear infinite; }
+    .hdr-ring-inner { position: absolute; inset: 5px; border-radius: 9999px; border: 2.5px solid transparent; border-bottom-color: #F59E0B; border-left-color: #10B981; animation: spinRing 1.8s linear infinite reverse; }
+    @keyframes pillPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(236,72,153,.55); } 50% { box-shadow: 0 0 14px 3px rgba(245,158,11,.55); } }
+    .studio-hdr-pill { background: linear-gradient(90deg,#AD1D6B 0%,#1D3B8B 50%,#068D3E 100%); animation: pillPulse 2.4s ease-in-out infinite; }
   </style>
 </head>
 <body class="bg-[#F8FAFC] text-slate-900 antialiased overflow-x-hidden">
@@ -68,13 +74,20 @@
   <!-- Clean Sticky Header -->
   <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <!-- Single Clean Color-Matched Brand Wordmark -->
-      <a href="index.html" class="shrink-0 leading-tight">
-        <span class="block font-display font-extrabold text-base sm:text-lg tracking-tight whitespace-nowrap">
-          <span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span>
-          <span style="color:#1D3B8B"> A2Z SERVICES</span>
+      <!-- Single Clean Color-Matched Brand Wordmark + Colorful Animated Dashboard Ring -->
+      <a href="index.html" class="flex items-center gap-2 shrink-0 leading-tight">
+        <span class="hdr-ring-wrap shrink-0" aria-hidden="true">
+          <span class="hdr-ring-outer"></span>
+          <span class="hdr-ring-inner"></span>
+          <span class="text-xs font-black" style="color:#AD1D6B">R</span>
         </span>
-        <span class="block text-[10px] font-semibold text-slate-500">Lucknow · All-in-One Online Store</span>
+        <span>
+          <span class="block font-display font-extrabold text-sm sm:text-lg tracking-tight whitespace-nowrap">
+            <span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span>
+            <span style="color:#1D3B8B"> A2Z SERVICES</span>
+          </span>
+          <span class="block text-[10px] font-semibold text-slate-500">Lucknow · All-in-One Online Store</span>
+        </span>
       </a>
 
       <!-- Search Bar -->
@@ -82,9 +95,12 @@
         <input id="catSearch" type="search" placeholder="Search photo frames, wedding cards, mugs, MIS..." class="w-full px-4 py-2 rounded-full border border-slate-300 bg-slate-50 text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
       </div>
 
-      <!-- Clean Nav Actions: Single button per role (NO duplicate options!) -->
+      <!-- Clean Nav Actions: Highlighted Colorful Studio Pill + Helpdesk + Login -->
       <nav class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <a href="#help" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold whitespace-nowrap">💬 Helpdesk</a>
+        <button type="button" id="hdrStudioBtn" class="studio-hdr-pill px-2.5 sm:px-3 py-1.5 rounded-xl text-white text-[11px] sm:text-xs font-extrabold whitespace-nowrap flex items-center gap-1 shadow-md hover:brightness-110 transition">
+          <span class="float-ico">👑</span><span>Studio · ₹75</span>
+        </button>
+        <a href="#help" class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold whitespace-nowrap">💬 Helpdesk</a>
         <button type="button" id="loginAccountBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:brightness-105 text-white text-xs font-bold whitespace-nowrap">👤 Login</button>
       </nav>
     </div>
@@ -245,6 +261,20 @@
       </div>
 
       <div id="catChips" class="flex flex-wrap gap-1.5"></div>
+      <!-- Featured Shopping Service Card: Premium Designer Studio (₹75 / 3 Months) -->
+      <div id="studioShopFeatureCard" class="cursor-pointer rounded-2xl bg-gradient-to-r from-[#0F172A] via-[#1D3B8B] to-[#AD1D6B] text-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-lg hover:brightness-110 transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-12 h-12 rounded-2xl bg-amber text-navy text-2xl flex items-center justify-center shrink-0 float-ico shadow-lg">👑</div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <h3 class="font-display font-extrabold text-sm sm:text-base">Premium Designer Studio</h3>
+              <span class="px-2 py-0.5 rounded-full bg-amber text-navy text-[10px] font-extrabold">₹75 / 3 Months</span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-200 truncate sm:whitespace-normal">50+ शादी / मुंडन / जन्मदिन कार्ड, 4 शोक संदेश, 10 Photo Frame Collage, Passport &amp; Aadhaar/PAN A4 Auto-Fit!</p>
+          </div>
+        </div>
+        <span class="px-4 py-2 rounded-xl bg-white text-navy text-xs font-extrabold shrink-0">Open Studio →</span>
+      </div>
       <div id="catalogGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
     </section>
 
@@ -615,18 +645,12 @@
         $('loginAccountBtn').addEventListener('click', () => openLoginModal('', ''));
       }
 
-      // Always handle Studio buttons cleanly (Require Login first -> then open design.html!)
-      const openStudioGuarded = () => {
-        const curC = load(CSESS_KEY, null);
-        const curA = load(ASESS_KEY, null);
-        if (curC || (curA && ['admin', 'operator'].includes(curA.role))) {
-          openWorkspace('design.html', '👑 Premium Designer Studio');
-        } else {
-          openLoginModal('design.html', '👑 Premium Designer Studio ke liye pehle Login karein!');
-        }
-      };
+      // Studio buttons show ₹75 / 3 Months plan page directly (tools stay locked until Admin assigns months!)
+      const openStudioGuarded = () => openWorkspace('design.html', '👑 Premium Designer Studio (₹75 / 3 Months)');
       $('nyStudioBtn')?.addEventListener('click', openStudioGuarded);
       $('heroStudioBtn')?.addEventListener('click', openStudioGuarded);
+      $('hdrStudioBtn')?.addEventListener('click', openStudioGuarded);
+      $('studioShopFeatureCard')?.addEventListener('click', openStudioGuarded);
       if (isAdmin) {
         $('adminLiveBar')?.classList.remove('hidden');
         $('bottomAdminPanel')?.classList.remove('hidden');
@@ -788,18 +812,12 @@
             }).join('')
           : `<div class="p-6 text-center text-slate-400">No custom catalog items added yet. Use the form on the left to add products with up to 4 photos.</div>`;
       }
-      // Always handle Studio buttons cleanly (Require Login first -> then open design.html!)
-      const openStudioGuarded = () => {
-        const curC = load(CSESS_KEY, null);
-        const curA = load(ASESS_KEY, null);
-        if (curC || (curA && ['admin', 'operator'].includes(curA.role))) {
-          openWorkspace('design.html', '👑 Premium Designer Studio');
-        } else {
-          openLoginModal('design.html', '👑 Premium Designer Studio ke liye pehle Login karein!');
-        }
-      };
+      // Studio buttons show ₹75 / 3 Months plan page directly (tools stay locked until Admin assigns months!)
+      const openStudioGuarded = () => openWorkspace('design.html', '👑 Premium Designer Studio (₹75 / 3 Months)');
       $('nyStudioBtn')?.addEventListener('click', openStudioGuarded);
       $('heroStudioBtn')?.addEventListener('click', openStudioGuarded);
+      $('hdrStudioBtn')?.addEventListener('click', openStudioGuarded);
+      $('studioShopFeatureCard')?.addEventListener('click', openStudioGuarded);
       if (isAdmin) {
         $('hcPhotos')?.addEventListener('change', async (e) => {
           const files = Array.from(e.target.files || []).slice(0, Math.max(0, 4 - hcPendingPhotos.length));
