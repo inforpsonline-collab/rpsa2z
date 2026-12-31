@@ -163,8 +163,8 @@
             <div>
               <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Your Google Sheet Link (Data Master DB)</label>
               <div class="flex gap-1.5">
-                <input id="clDriveUrl" type="url" value="https://docs.google.com/spreadsheets/d/1w7I4YtKEJDrmDS4vyPGs0pC6OA4GNSvE0SWfWmGTYyU/edit" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50" />
-                <a href="https://docs.google.com/spreadsheets/d/1w7I4YtKEJDrmDS4vyPGs0pC6OA4GNSvE0SWfWmGTYyU/edit" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold whitespace-nowrap">Open Sheet ↗</a>
+                <input id="clDriveUrl" type="url" value="https://docs.google.com/spreadsheets/d/15EPCSxa59b5yYs4waU7HjpDiKFH_8qXWO50JJZi3J3g/edit" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50" />
+                <a href="https://docs.google.com/spreadsheets/d/15EPCSxa59b5yYs4waU7HjpDiKFH_8qXWO50JJZi3J3g/edit" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold whitespace-nowrap">Open Sheet ↗</a>
               </div>
             </div>
             <div>
@@ -394,8 +394,8 @@
       : `<tr><td colspan="${lastReportRows.head.length}" class="p-4 text-center text-slate-500">No data for this report yet.</td></tr>`;
   }
 
-  const DEFAULT_SHEET_WEBAPP = 'https://script.google.com/macros/s/AKfycbzfEs4mnwi595zfRFLZ99IJkxzpQKMnb9XsQcurpCnbFfA7QjXvzu1JQw6xD4TJOvjH/exec';
-  const DEFAULT_SHEET_LINK = 'https://docs.google.com/spreadsheets/d/1w7I4YtKEJDrmDS4vyPGs0pC6OA4GNSvE0SWfWmGTYyU/edit';
+  const DEFAULT_SHEET_WEBAPP = 'https://script.google.com/macros/s/AKfycbzNuhv6woTDPuP-fYH3xIlOtJa0JyvwURSSpHfp4VdtyTM9aEoebo7A4ZHK-duvHQQh_g/exec';
+  const DEFAULT_SHEET_LINK = 'https://docs.google.com/spreadsheets/d/15EPCSxa59b5yYs4waU7HjpDiKFH_8qXWO50JJZi3J3g/edit';
 
   function syncDrivePill() {
     const pill = document.getElementById('driveSyncPill');
