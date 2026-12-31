@@ -898,22 +898,37 @@
       if (curCat && [...catProdCatSel.options].some((op) => op.value === curCat)) catProdCatSel.value = curCat;
     }
 
-    // Premium Designer Studio Customer Access List
+    // Premium Designer Studio Subscription Manager (Customers + Sellers, Month-based Expiry!)
     const stAccEl = $('adminStudioAccessList');
     if (stAccEl) {
-      const custs = load('rps_customers_auth_v1', []);
-      stAccEl.innerHTML = custs.length
-        ? custs.map((c) => `
-          <div class="px-3 py-2 flex items-center justify-between gap-2 hover:bg-slate-50">
-            <div class="min-w-0">
-              <strong class="text-indigo-700">${esc(c.id)}</strong> · <strong class="text-navy">${esc(c.name)}</strong>
-              <div class="text-[10px] text-slate-500">📞 ${esc(c.phone)}</div>
-            </div>
-            <button type="button" data-toggle-studio="${esc(c.id)}" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${c.studioAccess ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}">
-              ${c.studioAccess ? '✅ Active (Paid)' : '🔒 Locked — Grant'}
-            </button>
-          </div>`).join('')
-        : `<div class="p-3 text-center text-slate-500">No customers registered yet.</div>`;
+      const custs = load('rps_customers_auth_v1', []).map((c) => ({ ...c, _kind: 'customer', _lbl: 'Customer' }));
+      const slrs = load('rps_registered_sellers_v1', []).map((s) => ({ ...s, _kind: 'seller', _lbl: 'Seller' }));
+      const allUsers = [...custs, ...slrs];
+      const todayStr = todayISO();
+      stAccEl.innerHTML = allUsers.length
+        ? allUsers.map((u) => {
+            const exp = u.studioExpiry || '';
+            const active = Boolean(u.studioAccess && exp && exp >= todayStr);
+            const expired = Boolean(u.studioAccess && exp && exp < todayStr);
+            const badge = active
+              ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✅ Active till ${esc(exp)}</span>`
+              : expired
+                ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold">⏰ Expired (${esc(exp)})</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold">🔒 Locked</span>`;
+            return `
+              <div class="px-3 py-2 flex flex-wrap items-center justify-between gap-2 hover:bg-slate-50">
+                <div class="min-w-0">
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${u._kind === 'seller' ? 'bg-orange-100 text-orange-800' : 'bg-indigo-100 text-indigo-800'}">${u._lbl}</span>
+                  <strong class="text-navy ml-1">${esc(u.id)}</strong> · <strong>${esc(u.name || u.shop || '')}</strong>
+                  <div class="text-[10px] text-slate-500 mt-0.5">📞 ${esc(u.phone || '')} · ${badge}</div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-grant-studio="${esc(u.id)}" data-studio-kind="${u._kind}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold">${active ? '+ Renew' : '✅ Assign'}</button>
+                  ${(active || u.studioAccess) ? `<button type="button" data-lock-studio="${esc(u.id)}" data-studio-kind="${u._kind}" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-bold">Lock</button>` : ''}
+                </div>
+              </div>`;
+          }).join('')
+        : `<div class="p-3 text-center text-slate-500">No customers or sellers registered yet.</div>`;
     }
 
     // Website Ads list
@@ -1442,18 +1457,47 @@
       }
       return;
     }
-    const togSt = e.target.closest('[data-toggle-studio]');
-    if (togSt) {
-      const cid = togSt.dataset.toggleStudio;
-      const custs = load('rps_customers_auth_v1', []);
-      const c = custs.find((x) => x.id === cid);
-      if (c) {
-        c.studioAccess = !c.studioAccess;
-        save('rps_customers_auth_v1', custs);
-        const curCSess = load('rps_customer_session_v1', null);
-        if (curCSess && curCSess.id === cid) { curCSess.studioAccess = c.studioAccess; save('rps_customer_session_v1', curCSess); }
+    const grantSt = e.target.closest('[data-grant-studio]');
+    if (grantSt) {
+      const cid = grantSt.dataset.grantStudio;
+      const kind = grantSt.dataset.studioKind;
+      const key = kind === 'seller' ? 'rps_registered_sellers_v1' : 'rps_customers_auth_v1';
+      const months = Math.max(1, Number($('adminStudioMonths')?.value) || 3);
+      const list = load(key, []);
+      const u = list.find((x) => x.id === cid);
+      if (u) {
+        const base = (u.studioExpiry && u.studioExpiry >= todayISO()) ? new Date(u.studioExpiry + 'T00:00:00') : new Date();
+        base.setMonth(base.getMonth() + months);
+        const expStr = new Date(base.getTime() - base.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        u.studioAccess = true;
+        u.studioExpiry = expStr;
+        u.studioMonths = months;
+        save(key, list);
+        if (kind === 'customer') {
+          const curCSess = load('rps_customer_session_v1', null);
+          if (curCSess && curCSess.id === cid) { curCSess.studioAccess = true; curCSess.studioExpiry = expStr; save('rps_customer_session_v1', curCSess); }
+        }
         renderAdminPanel();
-        toast(`${cid} Studio Access → ${c.studioAccess ? '✅ Active' : '🔒 Locked'}`);
+        toast(`✅ ${cid} assigned +${months} months (Valid till ${expStr})`);
+      }
+      return;
+    }
+    const lockSt = e.target.closest('[data-lock-studio]');
+    if (lockSt) {
+      const cid = lockSt.dataset.lockStudio;
+      const kind = lockSt.dataset.studioKind;
+      const key = kind === 'seller' ? 'rps_registered_sellers_v1' : 'rps_customers_auth_v1';
+      const list = load(key, []);
+      const u = list.find((x) => x.id === cid);
+      if (u) {
+        u.studioAccess = false;
+        save(key, list);
+        if (kind === 'customer') {
+          const curCSess = load('rps_customer_session_v1', null);
+          if (curCSess && curCSess.id === cid) { curCSess.studioAccess = false; save('rps_customer_session_v1', curCSess); }
+        }
+        renderAdminPanel();
+        toast(`🔒 ${cid} Studio Access locked`);
       }
       return;
     }
