@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Service Category | RPS A2Z SERVICES Lucknow</title>
+  <meta name="description" content="Explore service options at RPS A2Z SERVICES Lucknow." />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" media="print" onload="this.media='all'" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { navy: { DEFAULT: '#0F172A' }, royal: { DEFAULT: '#2563EB', dark: '#1D4ED8', light: '#EFF6FF' }, amber: { DEFAULT: '#F59E0B', dark: '#D97706', light: '#FEF3C7' } } } } };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="dynamic-service" class="antialiased overflow-x-hidden">
+  <div id="siteHeader"></div>
+  <div id="serviceSubHeader"></div>
+  <main>
+    <div id="serviceHero"></div>
+    <div id="servicePricing"></div>
+    <section class="py-12 sm:py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div id="serviceItemsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        <div class="mt-14">
+          <h3 class="font-display font-extrabold text-xl text-navy mb-4">Explore Other Services</h3>
+          <div id="otherServicesStrip" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="siteFooter"></div>
+  <script src="data.js"></script>
+  <script src="shared.js"></script>
+</body>
+</html>
