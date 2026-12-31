@@ -15,8 +15,21 @@
  */
 
 const FOLDER_NAME = 'RPS_A2Z_DATABASE';
+const STUDIO_FOLDER_NAME = 'DESIGNER_STUDIO';
 const SHEET_ID = '15EPCSxa59b5yYs4waU7HjpDiKFH_8qXWO50JJZi3J3g';
 const SHEET_NAME = 'RPS_A2Z_MASTER_DB';
+
+function getOrCreateStudioFolder_() {
+  const props = PropertiesService.getScriptProperties();
+  const savedId = props.getProperty('RPS_STUDIO_FOLDER_ID');
+  if (savedId) {
+    try { return DriveApp.getFolderById(savedId); } catch (e) {}
+  }
+  const it = DriveApp.getFoldersByName(STUDIO_FOLDER_NAME);
+  const folder = it.hasNext() ? it.next() : DriveApp.createFolder(STUDIO_FOLDER_NAME);
+  props.setProperty('RPS_STUDIO_FOLDER_ID', folder.getId());
+  return folder;
+}
 
 function getOrCreateFolder_() {
   const props = PropertiesService.getScriptProperties();
@@ -120,6 +133,21 @@ function doPost(e) {
     const ss = getOrCreateSheet_();
     const action = data.action || 'sync_all';
 
+    if (action === 'save_studio_file' && data.fileBase64 && data.fileName) {
+      const studioFolder = getOrCreateStudioFolder_();
+      const cleanName = 'STUDIO_' + new Date().toISOString().slice(0, 10) + '_' + data.fileName;
+      const bytes = Utilities.base64Decode(data.fileBase64);
+      const blob = Utilities.newBlob(bytes, data.mimeType || 'image/png', cleanName);
+      const f = studioFolder.createFile(blob);
+      let stSh = ss.getSheetByName('DesignerStudio');
+      if (!stSh) {
+        stSh = ss.insertSheet('DesignerStudio');
+        stSh.appendRow(['Saved At', 'Customer ID', 'Tool', 'File Name', 'Notes', 'Drive Link']);
+      }
+      stSh.appendRow([new Date().toLocaleString('en-IN'), data.customerId || 'ADMIN', data.tool || 'Studio', cleanName, data.notes || '', f.getUrl()]);
+      return jsonOut_({ ok: true, fileUrl: f.getUrl(), studioFolderUrl: studioFolder.getUrl() });
+    }
+
     if (action === 'upload_excel' && data.fileBase64 && data.fileName) {
       const cleanName = 'EXCEL_' + new Date().toISOString().slice(0, 10) + '_' + data.fileName;
       const bytes = Utilities.base64Decode(data.fileBase64);
@@ -139,9 +167,9 @@ function doPost(e) {
 
     if (Array.isArray(data.customers)) {
       writeTableSheet_(ss, 'Customers',
-        ['Customer ID', 'Name', 'Mobile', 'Password', 'Aadhaar', 'Email', 'Address', 'City', 'Pincode', 'Lat', 'Lng', 'Maps Link'],
+        ['Customer ID', 'Name', 'Mobile', 'Password', 'Aadhaar', 'Email', 'Address', 'City', 'Pincode', 'Lat', 'Lng', 'Maps Link', 'Studio Access'],
         data.customers.map(function (c) {
-          return [c.id || '', c.name || '', c.phone || '', c.pass || '', c.aadhaar || '', c.email || '', c.address || '', c.city || '', c.pincode || '', c.lat || '', c.lng || '', c.mapsUrl || ''];
+          return [c.id || '', c.name || '', c.phone || '', c.pass || '', c.aadhaar || '', c.email || '', c.address || '', c.city || '', c.pincode || '', c.lat || '', c.lng || '', c.mapsUrl || '', c.studioAccess ? 'ACTIVE' : 'LOCKED'];
         })
       );
     }
