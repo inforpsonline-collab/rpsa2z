@@ -185,6 +185,7 @@
             <button type="button" id="clPullNowBtn" class="py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white">⬇️ Pull Data</button>
             <a href="GoogleAppsScript_Code.gs" download="GoogleAppsScript_Code.gs" class="py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-center">📄 Code.gs</a>
           </div>
+          <button type="button" id="clClearOldDataBtn" class="w-full py-2 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold">🧹 Clear Old Test Orders &amp; Users (Start Fresh)</button>
           <div class="rounded-lg bg-amber-50 border border-amber-200 p-2.5 text-[10px] text-amber-950 leading-relaxed space-y-0.5">
             <strong>2-Minute One-Time Setup (Zaroori):</strong>
             <div>1. Upar se <strong>Code.gs</strong> download karein → <strong>script.google.com</strong> par naya project kholkar paste &amp; Save karein.</div>
@@ -590,6 +591,14 @@
     } else {
       alert('Pull failed: ' + (res.error || 'Check Web App URL'));
     }
+  });
+
+  document.getElementById('clClearOldDataBtn')?.addEventListener('click', async () => {
+    if (!confirm('Purane saare test orders, customers, expenses & stock data hata kar fresh start karein?')) return;
+    ['rps_customer_orders_v1', 'rps_customers_auth_v1', 'rps_customer_session_v1', 'rps_shop_expenses_v1', 'rps_seller_purchases_v1', 'rps_shop_rent_v1', 'rps_returns_requests_v1', 'rps_customer_support_v1', 'rps_cust_shop_cart_v1'].forEach((k) => localStorage.removeItem(k));
+    if (window.RPS_CLOUD) await window.RPS_CLOUD.pushAll('clear_fresh');
+    alert('✅ Purana test data hata diya gaya hai! Ab naya order/user add karke Google Sheet check karein.');
+    window.location.reload();
   });
 
   window.addEventListener('rps-drive-synced', syncDrivePill);
