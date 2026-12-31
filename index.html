@@ -65,7 +65,7 @@
           <span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span>
           <span style="color:#1D3B8B"> A2Z SERVICES</span>
         </span>
-        <span class="block text-[10px] font-semibold text-slate-500">Lucknow · rpsa2z.github.io</span>
+        <span class="block text-[10px] font-semibold text-slate-500">Lucknow · All-in-One Online Store</span>
       </a>
 
       <!-- Search Bar -->
@@ -75,20 +75,22 @@
 
       <!-- Clean Nav Actions: Default shows ONLY Help + Login! -->
       <nav class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <a href="customer.html?tab=orders" id="navMyOrdersBtn" class="hidden px-2.5 sm:px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold whitespace-nowrap">📦 My Orders</a>
+        <button type="button" id="navMyOrdersBtn" class="hidden px-2.5 sm:px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold whitespace-nowrap">📦 My Orders</button>
         <a href="#help" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold whitespace-nowrap">💬 Helpdesk</a>
-        <a href="login.html" id="loginAccountBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:brightness-105 text-white text-xs font-bold whitespace-nowrap">👤 Login</a>
+        <button type="button" id="loginAccountBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:brightness-105 text-white text-xs font-bold whitespace-nowrap">👤 Login</button>
       </nav>
     </div>
 
     <!-- Admin Live Edit Toolbar (Visible ONLY when Admin is logged in!) -->
     <div id="adminLiveBar" class="hidden bg-navy text-white border-t border-white/10">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-        <span class="font-bold text-amber-300">👑 Admin Edit Mode Active — Catalog Edit / Shift / Delete unlocked</span>
+        <span class="font-bold text-amber-300">👑 Admin Mode Active — Sab kuch yahin se control karein</span>
         <div class="flex flex-wrap items-center gap-1.5">
-          <a href="orders.html?tab=admin" class="px-2.5 py-1 rounded-lg bg-pink-600 hover:bg-pink-500 font-bold">🛍️ Manage / Shift Catalog</a>
-          <a href="orders.html?tab=add-order" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 font-bold">📝 Order Entry</a>
-          <a href="orders.html?tab=dashboard" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-bold">📊 Admin CRM</a>
+          <button type="button" data-open-ws="orders.html?tab=admin" class="px-2.5 py-1 rounded-lg bg-pink-600 hover:bg-pink-500 font-bold">🛍️ Catalog / Shift</button>
+          <button type="button" data-open-ws="orders.html?tab=add-order" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 font-bold">📝 Order Entry</button>
+          <button type="button" data-open-ws="orders.html?tab=dashboard" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-bold">📊 Admin CRM</button>
+          <button type="button" data-open-ws="delivery.html" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold">🛵 Delivery</button>
+          <button type="button" data-open-ws="seller-register.html" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-navy font-bold">🏪 Seller</button>
           <button type="button" id="adminBarLogoutBtn" class="px-2.5 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-600 font-bold">Logout</button>
         </div>
       </div>
@@ -361,9 +363,9 @@
           </div>
           <div class="flex flex-wrap gap-3 font-semibold">
             <a href="#catalog" class="hover:text-white">Shop</a>
-            <a href="login.html" class="hover:text-white">Login</a>
-            <a href="seller-register.html" class="hover:text-white">Seller Join</a>
-            <a href="policies.html#about" class="hover:text-white">About &amp; Policies</a>
+            <button type="button" onclick="document.getElementById('loginAccountBtn').click()" class="hover:text-white font-semibold">Login</button>
+            <button type="button" data-open-ws="seller-register.html" class="hover:text-white font-semibold">Seller Join</button>
+            <button type="button" data-open-ws="policies.html#about" class="hover:text-white font-semibold">About &amp; Policies</button>
             <a href="policies.html#returns" class="hover:text-white">Returns</a>
             <a href="policies.html#shipping" class="hover:text-white">Shipping</a>
           </div>
@@ -439,6 +441,57 @@
     </div>
   </div>
 
+  <!-- ALL-IN-ONE UNIFIED IN-PAGE LOGIN MODAL -->
+  <div id="unifiedLoginModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-3 overflow-y-auto">
+    <div class="relative w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <div class="h-1.5 rainbow-bar"></div>
+      <button type="button" id="closeUnifiedLoginBtn" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-lg font-bold">&times;</button>
+      <div class="p-6">
+        <div class="text-center mb-4">
+          <h2 class="font-display font-extrabold text-2xl text-navy">
+            Login to <span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span> <span style="color:#1D3B8B">A2Z</span>
+          </h2>
+          <p id="ulNotice" class="text-xs text-slate-500 mt-1">Apni ID ya Mobile Number aur Password dalein</p>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 mb-4">
+          <button type="button" id="ulModeLogin" class="py-2 rounded-xl bg-white text-indigo-700 shadow-sm text-xs font-extrabold">🔑 Login</button>
+          <button type="button" id="ulModeReg" class="py-2 rounded-xl text-slate-600 text-xs font-bold">✨ New Customer</button>
+        </div>
+        <form id="ulLoginForm" class="space-y-3">
+          <input id="ulUser" type="text" required placeholder="User ID or 10-digit Mobile *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="ulPass" type="password" required placeholder="Password / PIN *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <p id="ulErr" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-center"></p>
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:brightness-105 text-white font-extrabold text-sm">Login →</button>
+          <p class="text-[11px] text-slate-500 text-center">Jiski jo ID bani hai, usi ke features yahin ek hi page par khul jayenge.</p>
+        </form>
+        <form id="ulRegForm" class="hidden space-y-2.5">
+          <input id="urName" type="text" required placeholder="Full Name *" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="urPhone" type="tel" maxlength="10" minlength="10" pattern="\d{10}" inputmode="numeric" required placeholder="Mobile (10) *" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
+            <input id="urAadhaar" type="tel" maxlength="12" minlength="12" pattern="\d{12}" inputmode="numeric" required placeholder="Aadhaar (12) *" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
+          </div>
+          <input id="urAddr" type="text" required placeholder="Delivery Address *" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          <input id="urPass" type="password" minlength="4" required placeholder="Create Password (min 4) *" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          <p id="urErr" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-center"></p>
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-sm">Create ID &amp; Enter Shop →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALL-IN-ONE EMBEDDED WORKSPACE OVERLAY (Customer / Admin / Staff / Delivery / Seller inside ONE URL!) -->
+  <div id="appWorkspaceOverlay" class="hidden fixed inset-0 z-[55] bg-slate-100 flex flex-col">
+    <div class="bg-navy text-white px-3 sm:px-5 h-12 shrink-0 flex items-center justify-between gap-2 shadow-md">
+      <div class="flex items-center gap-2 min-w-0">
+        <button type="button" id="wsBackToStoreBtn" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold whitespace-nowrap">← Storefront</button>
+        <span id="wsTitleLabel" class="font-display font-extrabold text-xs sm:text-sm truncate text-amber-300">RPS A2Z Workspace</span>
+      </div>
+      <div id="wsQuickPills" class="hidden md:flex items-center gap-1.5 text-[11px] font-bold"></div>
+      <button type="button" id="wsLogoutBtn" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold whitespace-nowrap">Logout</button>
+    </div>
+    <iframe id="appWorkspaceFrame" src="about:blank" title="RPS A2Z App Workspace" class="flex-1 w-full border-0 bg-white"></iframe>
+  </div>
+
   <!-- Floating WhatsApp Button -->
   <a href="https://wa.me/918765951002?text=Hello%20RPS%20A2Z%20SERVICES%2C%20I%20need%20help." target="_blank" rel="noopener" aria-label="WhatsApp Help" class="fixed bottom-4 right-4 z-40 w-12 h-12 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-xl flex items-center justify-center text-xl">💬</a>
 
@@ -462,17 +515,76 @@
       const sess = load(CSESS_KEY, null);
       const adminSess = load(ASESS_KEY, null);
       const isAdmin = Boolean(adminSess && adminSess.role === 'admin');
+      let pendingLoginTarget = '';
+
+      // Unified Workspace Overlay Controller (Everything inside ONE URL!)
+      function openWorkspace(url, label) {
+        $('wsTitleLabel').textContent = label || 'RPS A2Z Workspace';
+        const curAdmin = load(ASESS_KEY, null);
+        const curCust = load(CSESS_KEY, null);
+        if (curAdmin && curAdmin.role === 'admin') {
+          $('wsQuickPills').innerHTML = [
+            ['orders.html?tab=dashboard', '📊 Admin'],
+            ['orders.html?tab=add-order', '📝 Entry'],
+            ['orders.html?tab=customers', '👥 Orders'],
+            ['orders.html?tab=admin', '🛍️ Catalog'],
+            ['delivery.html', '🛵 Delivery'],
+            ['seller-register.html', '🏪 Seller']
+          ].map(([u, t]) => `<button type="button" data-ws-nav="${u}" class="px-2 py-1 rounded bg-white/10 hover:bg-white/25">${t}</button>`).join('');
+        } else if (curCust) {
+          $('wsQuickPills').innerHTML = [
+            ['customer.html?tab=shop', '🏪 Shop'],
+            ['customer.html?tab=orders', '📦 My Orders'],
+            ['customer.html?tab=profile', '👤 Profile'],
+            ['customer.html?tab=help', '💬 Helpdesk']
+          ].map(([u, t]) => `<button type="button" data-ws-nav="${u}" class="px-2 py-1 rounded bg-white/10 hover:bg-white/25">${t}</button>`).join('');
+        } else {
+          $('wsQuickPills').innerHTML = '';
+        }
+        $('appWorkspaceFrame').src = url;
+        $('appWorkspaceOverlay').classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+      }
+      function closeWorkspace() {
+        $('appWorkspaceOverlay').classList.add('hidden');
+        $('appWorkspaceFrame').src = 'about:blank';
+        document.body.classList.remove('overflow-hidden');
+        render();
+        renderHcList();
+      }
+      function openLoginModal(targetUrl, noticeText) {
+        pendingLoginTarget = targetUrl || '';
+        $('ulErr').classList.add('hidden');
+        $('urErr').classList.add('hidden');
+        $('ulNotice').textContent = noticeText || 'Apni ID ya Mobile Number aur Password dalein';
+        $('ulLoginForm').classList.remove('hidden');
+        $('ulRegForm').classList.add('hidden');
+        $('ulModeLogin').className = 'py-2 rounded-xl bg-white text-indigo-700 shadow-sm text-xs font-extrabold';
+        $('ulModeReg').className = 'py-2 rounded-xl text-slate-600 text-xs font-bold';
+        $('unifiedLoginModal').classList.remove('hidden');
+      }
+
       if (sess && sess.name) {
         const av = sess.photo
           ? `<img src="${esc(sess.photo)}" class="w-5 h-5 rounded-full object-cover border border-white/70" alt="" />`
           : `<span class="w-5 h-5 rounded-full bg-white/25 flex items-center justify-center text-[10px] font-extrabold">${esc(sess.name.charAt(0).toUpperCase())}</span>`;
         $('loginAccountBtn').innerHTML = `${av}<span>${esc(sess.name.split(' ')[0])}</span>`;
-        $('loginAccountBtn').href = 'customer.html?tab=profile';
+        $('loginAccountBtn').addEventListener('click', () => openWorkspace('customer.html?tab=profile', `👤 ${sess.name} — Customer Portal`));
         $('navMyOrdersBtn')?.classList.remove('hidden');
+        $('navMyOrdersBtn')?.addEventListener('click', () => openWorkspace('customer.html?tab=orders', '📦 My Orders'));
       } else if (isAdmin) {
         $('loginAccountBtn').textContent = '👑 Admin';
-        $('loginAccountBtn').href = 'orders.html?tab=dashboard';
+        $('loginAccountBtn').addEventListener('click', () => openWorkspace('orders.html?tab=dashboard', '👑 Admin CRM Dashboard'));
+      } else if (adminSess && adminSess.role === 'operator') {
+        $('loginAccountBtn').textContent = `🧑‍💼 ${adminSess.name || 'Staff'}`;
+        $('loginAccountBtn').addEventListener('click', () => openWorkspace('orders.html?tab=dashboard', '🧑‍💼 Staff Panel'));
+      } else if (adminSess && adminSess.role === 'delivery') {
+        $('loginAccountBtn').textContent = `🛵 ${adminSess.name || 'Delivery'}`;
+        $('loginAccountBtn').addEventListener('click', () => openWorkspace('delivery.html', '🛵 Delivery Partner Panel'));
+      } else {
+        $('loginAccountBtn').addEventListener('click', () => openLoginModal('', ''));
       }
+
       if (isAdmin) {
         $('adminLiveBar')?.classList.remove('hidden');
         $('bottomAdminPanel')?.classList.remove('hidden');
@@ -481,6 +593,96 @@
           window.location.reload();
         });
       }
+
+      document.addEventListener('click', (e) => {
+        const wsBtn = e.target.closest('[data-open-ws]');
+        if (wsBtn) { openWorkspace(wsBtn.dataset.openWs, wsBtn.textContent.trim()); return; }
+        const wsNav = e.target.closest('[data-ws-nav]');
+        if (wsNav) { $('appWorkspaceFrame').src = wsNav.dataset.wsNav; }
+      });
+      $('wsBackToStoreBtn')?.addEventListener('click', closeWorkspace);
+      $('wsLogoutBtn')?.addEventListener('click', () => {
+        localStorage.removeItem(CSESS_KEY);
+        localStorage.removeItem(ASESS_KEY);
+        localStorage.removeItem('rps_db_portal_session_v1');
+        closeWorkspace();
+        window.location.reload();
+      });
+
+      // Unified Login / Register Modal Events
+      $('closeUnifiedLoginBtn')?.addEventListener('click', () => $('unifiedLoginModal').classList.add('hidden'));
+      $('ulModeLogin')?.addEventListener('click', () => {
+        $('ulLoginForm').classList.remove('hidden'); $('ulRegForm').classList.add('hidden');
+        $('ulModeLogin').className = 'py-2 rounded-xl bg-white text-indigo-700 shadow-sm text-xs font-extrabold';
+        $('ulModeReg').className = 'py-2 rounded-xl text-slate-600 text-xs font-bold';
+      });
+      $('ulModeReg')?.addEventListener('click', () => {
+        $('ulRegForm').classList.remove('hidden'); $('ulLoginForm').classList.add('hidden');
+        $('ulModeReg').className = 'py-2 rounded-xl bg-white text-emerald-700 shadow-sm text-xs font-extrabold';
+        $('ulModeLogin').className = 'py-2 rounded-xl text-slate-600 text-xs font-bold';
+      });
+      $('urPhone')?.addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10); });
+      $('urAadhaar')?.addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 12); });
+
+      $('ulLoginForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawUser = $('ulUser').value.trim();
+        const uUp = rawUser.toUpperCase();
+        const digits = rawUser.replace(/\D/g, '');
+        const p = $('ulPass').value.trim();
+        const adminCred = load('rps_admin_creds_v1', { id: 'ADMIN', pin: '1234' });
+        if (uUp === String(adminCred.id || 'ADMIN').toUpperCase() && p === String(adminCred.pin || '1234')) {
+          save(ASESS_KEY, { role: 'admin', id: 'ADMIN', name: 'Admin' });
+          $('unifiedLoginModal').classList.add('hidden');
+          openWorkspace('orders.html?tab=dashboard', '👑 Admin CRM Dashboard');
+          return;
+        }
+        const ops = load('rps_operator_ids_v1', [{ id: 'OP-101', name: 'Admin', pin: '1234', branch: 'Kamta, Gomti Nagar' }]);
+        const fOp = ops.find((o) => String(o.id).toUpperCase() === uUp && String(o.pin) === p);
+        if (fOp) {
+          save(ASESS_KEY, { role: 'operator', id: fOp.id, name: fOp.name });
+          $('unifiedLoginModal').classList.add('hidden');
+          openWorkspace('orders.html?tab=dashboard', `🧑‍💼 Staff — ${fOp.name}`);
+          return;
+        }
+        const dbs = load('rps_delivery_ids_v1', [{ id: 'DB-201', name: 'Delivery Boy 1', phone: '8765951002', pin: '1234' }]);
+        const fDb = dbs.find((d) => (String(d.id).toUpperCase() === uUp || (digits.length === 10 && String(d.phone) === digits)) && String(d.pin) === p);
+        if (fDb) {
+          save('rps_db_portal_session_v1', { id: fDb.id, name: fDb.name, phone: fDb.phone });
+          save(ASESS_KEY, { role: 'delivery', id: fDb.id, name: fDb.name });
+          $('unifiedLoginModal').classList.add('hidden');
+          openWorkspace('delivery.html', `🛵 Delivery — ${fDb.name}`);
+          return;
+        }
+        const custs = load('rps_customers_auth_v1', []);
+        const fCu = custs.find((c) => (String(c.id).toUpperCase() === uUp || (digits.length === 10 && String(c.phone) === digits)) && String(c.pass) === p);
+        if (fCu) {
+          save(CSESS_KEY, { id: fCu.id, name: fCu.name, phone: fCu.phone, address: fCu.address, photo: fCu.photo || '', email: fCu.email || '', city: fCu.city || '', pincode: fCu.pincode || '', lat: fCu.lat || null, lng: fCu.lng || null });
+          $('unifiedLoginModal').classList.add('hidden');
+          openWorkspace(pendingLoginTarget || 'customer.html?tab=shop', `🏪 ${fCu.name} — Shop & My Orders`);
+          return;
+        }
+        $('ulErr').textContent = 'Invalid ID / Mobile ya Password! Naye customer hain to "New Customer" tab se register karein.';
+        $('ulErr').classList.remove('hidden');
+      });
+
+      $('ulRegForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ph = $('urPhone').value.replace(/\D/g, '').slice(0, 10);
+        const aa = $('urAadhaar').value.replace(/\D/g, '').slice(0, 12);
+        if (ph.length !== 10) { $('urErr').textContent = 'Mobile 10 digits mandatory.'; $('urErr').classList.remove('hidden'); return; }
+        if (aa.length !== 12) { $('urErr').textContent = 'Aadhaar 12 digits mandatory.'; $('urErr').classList.remove('hidden'); return; }
+        const custs = load('rps_customers_auth_v1', []);
+        if (custs.some((c) => c.phone === ph)) { $('urErr').textContent = 'Mobile pehle se registered hai — Login karein.'; $('urErr').classList.remove('hidden'); return; }
+        let max = 500;
+        custs.forEach((c) => { const m = String(c.id).match(/(\d+)$/); if (m) max = Math.max(max, Number(m[1])); });
+        const rec = { id: `CST-${max + 1}`, name: $('urName').value.trim(), phone: ph, aadhaar: aa, address: $('urAddr').value.trim(), pass: $('urPass').value.trim() };
+        custs.unshift(rec);
+        save('rps_customers_auth_v1', custs);
+        save(CSESS_KEY, { id: rec.id, name: rec.name, phone: rec.phone, address: rec.address });
+        $('unifiedLoginModal').classList.add('hidden');
+        openWorkspace(pendingLoginTarget || 'customer.html?tab=shop', `🏪 ${rec.name} — Shop & My Orders`);
+      });
 
       // Admin Bottom Catalog Manager (Add / Shift / Delete + Up to 4 Compressed Photos)
       let hcPendingPhotos = [];
@@ -796,24 +998,28 @@
       $('mAddCartBtn').addEventListener('click', () => {
         if (!currentProd) return;
         const target = `customer.html?tab=shop&buy=${encodeURIComponent(currentProd.id)}&color=${encodeURIComponent(selColor)}&size=${encodeURIComponent(selSize)}&qty=${selQty}`;
-        if (!sess) {
-          window.location.href = `login.html?next=${encodeURIComponent(target)}&msg=${encodeURIComponent('Cart & Shopping ke liye pehle Login karein!')}`;
+        $('prodModal').classList.add('hidden');
+        const curCust = load(CSESS_KEY, null);
+        if (!curCust) {
+          openLoginModal(target, 'Cart & Shopping ke liye pehle Login karein!');
           return;
         }
         const c = load(CART_KEY, []);
         c.push({ id: currentProd.id, name: currentProd.name, price: currentProd.price, color: selColor, size: selSize, qty: selQty });
         save(CART_KEY, c);
-        window.location.href = 'customer.html?tab=shop&cart=1';
+        openWorkspace('customer.html?tab=shop&cart=1', '🛒 Your Cart & Checkout');
       });
 
       $('mOrderDashBtn').addEventListener('click', () => {
         if (!currentProd) return;
         const target = `customer.html?tab=shop&buy=${encodeURIComponent(currentProd.id)}&color=${encodeURIComponent(selColor)}&size=${encodeURIComponent(selSize)}&qty=${selQty}`;
-        if (!sess) {
-          window.location.href = `login.html?next=${encodeURIComponent(target)}&msg=${encodeURIComponent('Order place karne ke liye pehle Login karein!')}`;
+        $('prodModal').classList.add('hidden');
+        const curCust = load(CSESS_KEY, null);
+        if (!curCust) {
+          openLoginModal(target, 'Order place karne ke liye pehle Login karein!');
           return;
         }
-        window.location.href = target;
+        openWorkspace(target, `🛍️ Order — ${currentProd.name}`);
       });
 
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('prodModal').classList.add('hidden'); });
