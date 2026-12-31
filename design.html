@@ -38,10 +38,11 @@
       <div class="p-7 space-y-4">
         <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-pink-500 text-white text-3xl flex items-center justify-center shadow-lg">👑</div>
         <h1 class="font-display font-extrabold text-2xl text-slate-900">Premium Designer Studio</h1>
-        <div class="inline-flex items-baseline gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-pink-600 via-indigo-600 to-emerald-600 text-white shadow-md">
+        <button type="button" id="openStudioQrBtn" class="group inline-flex items-baseline gap-1.5 px-5 py-2 rounded-full bg-gradient-to-r from-pink-600 via-indigo-600 to-emerald-600 text-white shadow-lg hover:scale-105 transition cursor-pointer" title="Click to Scan QR & Pay ₹75">
           <span class="font-display font-extrabold text-2xl">₹75</span>
           <span class="text-xs font-bold">/ 3 Months</span>
-        </div>
+          <span class="ml-1 px-2 py-0.5 rounded-full bg-amber-300 text-slate-900 text-[10px] font-extrabold">📲 Pay QR</span>
+        </button>
         <p id="lockMsg" class="text-xs text-slate-600 leading-relaxed">
           Sirf <strong>₹75 mein 3 Months</strong> full access! Admin se apni Customer / Seller ID par months assign karwayein — expiry ke baad renew na karne par access automatically band ho jayega।
         </p>
@@ -319,6 +320,34 @@
     </main>
   </div>
 
+  <!-- ₹75 / 3 Months Studio QR Payment Popup (Shows Admin-uploaded QR from rps_site_settings_v1.paymentQr!) -->
+  <div id="studioQrModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl overflow-hidden text-center">
+      <div class="h-1.5 rainbow-bar"></div>
+      <button type="button" id="closeStudioQrBtn" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-lg font-bold">&times;</button>
+      <div class="p-6 space-y-3">
+        <h3 class="font-display font-extrabold text-lg text-slate-900">📲 Pay ₹75 / 3 Months</h3>
+        <p class="text-[11px] text-slate-500">Scan QR via PhonePe / GPay / Paytm &amp; send confirmation to Admin</p>
+        <div class="w-48 h-48 mx-auto rounded-2xl bg-sky-50 border-2 border-sky-300 p-2 flex flex-col items-center justify-center overflow-hidden shadow-inner">
+          <img id="stQrImg" src="" alt="Admin Payment QR" class="hidden w-full h-full object-contain" />
+          <div id="stQrFallback" class="space-y-1 text-xs text-slate-600">
+            <div class="text-4xl">📲</div>
+            <div>Pay to UPI Number<br/><strong class="text-indigo-700 text-base">8765951002</strong></div>
+          </div>
+        </div>
+        <div class="flex items-center justify-center gap-2 text-xs">
+          <span class="font-extrabold text-indigo-700">UPI: 8765951002</span>
+          <button type="button" id="stCopyUpiBtn" class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-[10px] font-bold">Copy</button>
+        </div>
+        <input id="stUtrInput" type="text" placeholder="UTR / Transaction ID (Optional / वैकल्पिक)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-center" />
+        <p class="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[10px] font-bold text-amber-950 leading-relaxed">
+          कृपया पेमेंट करके UTR भरें अथवा प्रतीक्षा करें — Admin जांच के बाद आपकी ID पर 3 Months Studio Access चालू कर देंगे।
+        </p>
+        <button type="button" id="stSendWaPaidBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">💬 Send Payment Proof on WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
   <div id="studioToast" class="hidden fixed left-1/2 -translate-x-1/2 bottom-5 z-50 px-5 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-xl"></div>
 
   <script src="google-sync.js"></script>
@@ -365,6 +394,30 @@
           $('lockLoginBtn').classList.add('hidden');
         }
       }
+      // Wire ₹75 / 3 Months QR Payment Modal (uses Admin's exact uploaded QR from rps_site_settings_v1!)
+      $('openStudioQrBtn')?.addEventListener('click', () => {
+        const s = load('rps_site_settings_v1', {});
+        if (s.paymentQr) {
+          $('stQrImg').src = s.paymentQr; $('stQrImg').classList.remove('hidden'); $('stQrFallback').classList.add('hidden');
+        } else {
+          $('stQrImg').classList.add('hidden'); $('stQrFallback').classList.remove('hidden');
+        }
+        $('studioQrModal').classList.remove('hidden');
+      });
+      $('closeStudioQrBtn')?.addEventListener('click', () => $('studioQrModal').classList.add('hidden'));
+      $('studioQrModal')?.addEventListener('click', (e) => { if (e.target.id === 'studioQrModal') $('studioQrModal').classList.add('hidden'); });
+      $('stCopyUpiBtn')?.addEventListener('click', () => {
+        navigator.clipboard?.writeText('8765951002').catch(() => {});
+        $('stCopyUpiBtn').textContent = '✓ Copied';
+        setTimeout(() => { $('stCopyUpiBtn').textContent = 'Copy'; }, 1500);
+      });
+      $('stSendWaPaidBtn')?.addEventListener('click', () => {
+        const utr = ($('stUtrInput')?.value || '').trim();
+        const who = (custSess && `${custSess.name} (${custSess.id})`) || (sellerSess && `Seller ${sellerSess.id}`) || 'Customer';
+        const msg = `Hello RPS A2Z SERVICES,\nMaine Premium Designer Studio (₹75 / 3 Months) ka payment kar diya hai.\nAccount: ${who}\n${utr ? 'UTR: ' + utr : 'UTR: Pending check'}\nKripya meri ID par Studio Access active kar dein.`;
+        window.open(`https://wa.me/918765951002?text=${encodeURIComponent(msg)}`, '_blank');
+      });
+
       if (!isAllowed) { $('studioLockScreen').classList.remove('hidden'); return; }
       $('studioApp').classList.remove('hidden');
       $('studioUserBadge').textContent = userLabel;
