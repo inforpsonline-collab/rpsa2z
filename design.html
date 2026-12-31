@@ -32,8 +32,12 @@
       <div class="p-7 space-y-4">
         <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-pink-500 text-white text-3xl flex items-center justify-center shadow-lg">👑</div>
         <h1 class="font-display font-extrabold text-2xl text-slate-900">Premium Designer Studio</h1>
+        <div class="inline-flex items-baseline gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-pink-600 via-indigo-600 to-emerald-600 text-white shadow-md">
+          <span class="font-display font-extrabold text-2xl">₹75</span>
+          <span class="text-xs font-bold">/ 3 Months</span>
+        </div>
         <p id="lockMsg" class="text-xs text-slate-600 leading-relaxed">
-          Ye ek <strong>Paid Premium Feature</strong> hai। Login karke apni ID par Admin se Studio Access activate karwayein!
+          Sirf <strong>₹75 mein 3 Months</strong> full access! Admin se apni Customer / Seller ID par months assign karwayein — expiry ke baad renew na karne par access automatically band ho jayega।
         </p>
         <div class="grid grid-cols-2 gap-2 text-left text-[11px] bg-slate-50 border border-slate-200 rounded-2xl p-3 font-semibold text-slate-700">
           <div>💍 50+ Wedding Cards</div>
@@ -318,25 +322,44 @@
       const toast = (m) => { const el = $('studioToast'); el.textContent = m; el.classList.remove('hidden'); clearTimeout(window.__stT); window.__stT = setTimeout(() => el.classList.add('hidden'), 2400); };
       if (window.top !== window.self) { $('dsBackBtn')?.classList.add('hidden'); $('lockBackHome')?.classList.add('hidden'); }
 
-      // ---- ACCESS CONTROL: Login + Admin-Assigned Paid Access for Customers ----
+      // ---- ACCESS CONTROL: Admin ALWAYS allowed; Customer & Seller need active non-expired Admin-assigned months! ----
       const adminSess = load('rps_active_session_v1', null);
       const custSess = load('rps_customer_session_v1', null);
+      const sellerSess = load('rps_seller_session_v1', null);
+      const todayISO = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
       let isAllowed = false;
       let userLabel = '';
       let activeUserId = 'ADMIN';
 
-      if (adminSess && ['admin', 'operator'].includes(adminSess.role)) {
+      if (adminSess && adminSess.role === 'admin') {
         isAllowed = true;
         userLabel = `👑 ${adminSess.name || 'Admin'} (Full Rights)`;
         activeUserId = adminSess.id || 'ADMIN';
       } else if (custSess && custSess.id) {
-        const custRec = load('rps_customers_auth_v1', []).find((c) => c.id === custSess.id) || custSess;
+        const rec = load('rps_customers_auth_v1', []).find((c) => c.id === custSess.id) || custSess;
         activeUserId = custSess.id;
-        if (custRec.studioAccess === true) {
+        const exp = rec.studioExpiry || '';
+        if (rec.studioAccess === true && exp && exp >= todayISO) {
           isAllowed = true;
-          userLabel = `✅ ${custSess.name} (${custSess.id}) — Paid Active`;
+          const daysLeft = Math.max(0, Math.round((new Date(exp + 'T00:00:00') - new Date(todayISO + 'T00:00:00')) / 86400000));
+          userLabel = `✅ ${custSess.name} (${custSess.id}) · ${daysLeft}d left (${exp})`;
+        } else if (rec.studioAccess === true && exp && exp < todayISO) {
+          $('lockMsg').innerHTML = `⏰ <strong>${custSess.name} (${custSess.id})</strong> — Aapka plan <strong>${exp}</strong> ko expire ho chuka hai!<br/>Wapas chalu karne ke liye <strong>₹75 / 3 Months</strong> renew karwayein (Admin: <strong>8765951002</strong>).`;
+          $('lockLoginBtn').classList.add('hidden');
         } else {
-          $('lockMsg').innerHTML = `Namaste <strong>${custSess.name}</strong> (${custSess.id})!<br/>Is <strong>Premium Designer Studio</strong> ke liye charge lagu hai. Admin (<strong>8765951002</strong>) se apni Customer ID par Access active karwayein.`;
+          $('lockMsg').innerHTML = `Namaste <strong>${custSess.name}</strong> (${custSess.id})!<br/>Is <strong>Premium Designer Studio</strong> ka plan <strong>₹75 / 3 Months</strong> hai. Admin se apni ID par months assign karwayein — bina assignment ke sirf Admin ID se khulta hai!`;
+          $('lockLoginBtn').classList.add('hidden');
+        }
+      } else if (sellerSess && sellerSess.id) {
+        const rec = load('rps_registered_sellers_v1', []).find((s) => s.id === sellerSess.id) || sellerSess;
+        activeUserId = sellerSess.id;
+        const exp = rec.studioExpiry || '';
+        if (rec.studioAccess === true && exp && exp >= todayISO) {
+          isAllowed = true;
+          const daysLeft = Math.max(0, Math.round((new Date(exp + 'T00:00:00') - new Date(todayISO + 'T00:00:00')) / 86400000));
+          userLabel = `✅ Seller ${sellerSess.id} · ${daysLeft}d left (${exp})`;
+        } else {
+          $('lockMsg').innerHTML = `Namaste Seller <strong>${sellerSess.id}</strong>!<br/>Plan: <strong>₹75 / 3 Months</strong> — Admin se renew/assign karwayein (${exp ? 'Expired: ' + exp : 'Not assigned yet'}).`;
           $('lockLoginBtn').classList.add('hidden');
         }
       }
