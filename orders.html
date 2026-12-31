@@ -54,10 +54,10 @@
     <aside id="dashSidebar" class="dash-sidebar fixed lg:sticky top-0 left-0 z-50 h-screen w-48 shrink-0 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-2xl">
       <div class="h-1 rainbow-bar"></div>
       <div class="px-3 py-2.5 border-b border-white/10 flex items-center justify-between gap-2">
-        <a href="index.html" class="flex items-center gap-2 min-w-0">
+        <a href="index.html" id="sidebarBrandLink" class="flex items-center gap-1.5 min-w-0">
           <div class="rounded-lg bg-white px-2 py-1 leading-tight min-w-0">
-            <span class="block font-display font-extrabold text-xs tracking-tight truncate">
-              <span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span> <span style="color:#1D3B8B">A2Z</span>
+            <span class="block font-display font-extrabold text-[11px] tracking-tight whitespace-nowrap">
+              <span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span> <span style="color:#1D3B8B">A2Z SERVICES</span>
             </span>
             <span id="sidebarRoleLabel" class="block text-[9px] font-bold uppercase truncate" style="color:#068D3E">Admin</span>
           </div>
@@ -134,7 +134,7 @@
             <button type="button" id="exportCsvBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-[11px] font-bold hover:brightness-105">
               📥 <span class="hidden sm:inline">CSV</span>
             </button>
-            <a href="index.html" class="hidden md:inline-flex items-center px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy text-[11px] font-bold">← Site</a>
+            <a href="index.html" id="ordersBackSiteBtn" class="hidden md:inline-flex items-center px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy text-[11px] font-bold">← Site</a>
           </div>
         </div>
       </header>
@@ -817,11 +817,6 @@
             </div>
             <div class="flex flex-wrap gap-2 shrink-0">
               <button type="button" id="downloadDataJsBtn" class="px-3 py-1.5 rounded-lg bg-white text-navy text-xs font-extrabold">📥 Download data.js</button>
-              <button type="button" id="exportJsonBtn" class="px-3 py-1.5 rounded-lg bg-white/15 border border-white/25 text-white text-xs font-bold">Backup JSON</button>
-              <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-white/15 border border-white/25 text-white text-xs font-bold">
-                Import JSON
-                <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
-              </label>
             </div>
           </div>
 
@@ -836,7 +831,7 @@
                 </div>
                 <form id="catalogForm" class="grid grid-cols-2 gap-2">
                   <input id="catProdName" type="text" required placeholder="Product Name" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
-                  <input id="catProdCategory" type="text" placeholder="Category (e.g. Photo Frame)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <select id="catProdCategory" required class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-bold"></select>
                   <input id="catProdPrice" type="number" min="1" required placeholder="Selling Price (₹)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />
                   <input id="catProdMrp" type="number" min="0" placeholder="MRP (₹ optional)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
                   <input id="catProdDesc" type="text" placeholder="Short description" class="col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
@@ -889,13 +884,35 @@
             </div>
           </div>
 
+          <!-- Website Ads / Promo Banners Manager -->
+          <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+            <div class="h-1 bg-gradient-to-r from-amber-400 via-pink-500 to-purple-600"></div>
+            <div class="p-3.5 space-y-2.5">
+              <h3 class="font-display font-extrabold text-sm text-navy">📢 Website Ads / Promotional Banners (Add / Delete)</h3>
+              <form id="adsForm" class="grid grid-cols-2 md:grid-cols-6 gap-2 items-end">
+                <input id="adTitle" type="text" required placeholder="Ad Title (e.g. Shaadi Card 20% Off)" class="col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                <input id="adTag" type="text" placeholder="Tag (e.g. Hot Deal)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                <input id="adSubtitle" type="text" placeholder="Short subtitle" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                <input id="adLink" type="text" placeholder="Link / WhatsApp URL" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                <button type="submit" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-pink-500 text-white text-xs font-extrabold">+ Add Ad</button>
+                <div class="col-span-2 md:col-span-6 flex items-center gap-2 text-[11px]">
+                  <label class="font-bold text-slate-600">Ad Banner Photo (Optional): <input id="adImageInput" type="file" accept="image/*" class="text-[11px]" /></label>
+                </div>
+              </form>
+              <div id="adminAdsList" class="divide-y divide-slate-200 max-h-44 overflow-y-auto border border-slate-200 rounded-lg text-xs"></div>
+            </div>
+          </div>
+
           <!-- Operator ID & Delivery Boy ID Creators -->
           <div class="grid lg:grid-cols-2 gap-3">
             <!-- Create Operator ID -->
             <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
               <div class="h-1 bg-gradient-to-r from-amber-400 to-orange-500"></div>
               <div class="p-3.5 space-y-2.5">
-                <h3 class="font-display font-extrabold text-sm text-navy">🧑‍💼 Create Operator ID (Login Entry Tracking)</h3>
+                <div class="flex items-center justify-between">
+                  <h3 id="opFormTitle" class="font-display font-extrabold text-sm text-navy">🧑‍💼 Create Operator ID (Login Entry Tracking)</h3>
+                  <button type="button" id="opCancelEditBtn" class="hidden px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">Cancel</button>
+                </div>
                 <form id="createOperatorForm" class="grid grid-cols-2 gap-2">
                   <input id="opNewId" type="text" required placeholder="ID (e.g. OP-101)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />
                   <input id="opNewName" type="text" required placeholder="Operator Name" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
@@ -905,7 +922,7 @@
                     <option value="Kamta, Gomti Nagar">Kamta, Gomti Nagar</option>
                     <option value="Verma Market, Samesi-Nagram">Verma Market, Samesi-Nagram</option>
                   </select>
-                  <button type="submit" class="col-span-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 text-navy text-xs font-extrabold">+ Create Operator ID</button>
+                  <button type="submit" id="opSubmitBtn" class="col-span-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 text-navy text-xs font-extrabold">+ Create Operator ID</button>
                 </form>
                 <div id="operatorsList" class="divide-y divide-slate-200 max-h-48 overflow-y-auto border border-slate-200 rounded-lg text-xs"></div>
               </div>
@@ -915,14 +932,17 @@
             <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
               <div class="h-1 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
               <div class="p-3.5 space-y-2.5">
-                <h3 class="font-display font-extrabold text-sm text-navy">🛵 Create Delivery Boy ID (Order Assign)</h3>
+                <div class="flex items-center justify-between">
+                  <h3 id="dbFormTitle" class="font-display font-extrabold text-sm text-navy">🛵 Create Delivery Boy ID (Order Assign)</h3>
+                  <button type="button" id="dbCancelEditBtn" class="hidden px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">Cancel</button>
+                </div>
                 <form id="createDeliveryForm" class="grid grid-cols-2 gap-2">
                   <input id="dbNewId" type="text" required placeholder="ID (e.g. DB-201)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />
                   <input id="dbNewName" type="text" required placeholder="Delivery Boy Name" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
                   <input id="dbNewPhone" type="tel" data-digits="10" maxlength="10" minlength="10" pattern="\d{10}" inputmode="numeric" required placeholder="Mobile (10 digits)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
                   <input id="dbNewAadhaar" type="tel" data-digits="12" maxlength="12" minlength="12" pattern="\d{12}" inputmode="numeric" placeholder="Aadhaar (12 digits)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
                   <input id="dbNewPin" type="text" required placeholder="PIN / Password" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
-                  <button type="submit" class="col-span-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-extrabold">+ Create Delivery Boy ID</button>
+                  <button type="submit" id="dbSubmitBtn" class="col-span-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-extrabold">+ Create Delivery Boy ID</button>
                 </form>
                 <div id="deliveryBoysList" class="divide-y divide-slate-200 max-h-48 overflow-y-auto border border-slate-200 rounded-lg text-xs"></div>
               </div>
@@ -934,7 +954,10 @@
             <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
               <div class="h-1 bg-gradient-to-r from-pink-500 to-rose-500"></div>
               <div class="p-3.5 space-y-2.5">
-                <h3 class="font-display font-extrabold text-sm text-navy">📂 Service Category * (Add / Delete)</h3>
+                <div class="flex items-center justify-between">
+                  <h3 id="catFormTitle" class="font-display font-extrabold text-sm text-navy">📂 Service Category * (Add / Edit / Delete)</h3>
+                  <button type="button" id="catCancelEditBtn" class="hidden px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">Cancel</button>
+                </div>
                 <form id="addCategoryForm" class="grid grid-cols-2 gap-2">
                   <input id="catTitleEn" type="text" required placeholder="English Name" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
                   <input id="catTitleHi" type="text" required placeholder="Hindi Name" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
@@ -947,7 +970,7 @@
                     <option value="emerald">Emerald / Teal</option>
                     <option value="indigo">Royal / Indigo</option>
                   </select>
-                  <button type="submit" class="col-span-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs font-bold">+ Add Category</button>
+                  <button type="submit" id="catSubmitBtn" class="col-span-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs font-bold">+ Add Category</button>
                 </form>
                 <div id="adminCategoriesList" class="divide-y divide-slate-200 max-h-48 overflow-y-auto border border-slate-200 rounded-lg"></div>
               </div>
@@ -956,7 +979,10 @@
             <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
               <div class="h-1 bg-gradient-to-r from-sky-500 to-cyan-500"></div>
               <div class="p-3.5 space-y-2.5">
-                <h3 class="font-display font-extrabold text-sm text-navy">🧩 Sub-Service / Option * (Add / Delete)</h3>
+                <div class="flex items-center justify-between">
+                  <h3 id="subFormTitle" class="font-display font-extrabold text-sm text-navy">🧩 Sub-Service / Option * (Add / Edit / Delete)</h3>
+                  <button type="button" id="subCancelEditBtn" class="hidden px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">Cancel</button>
+                </div>
                 <form id="addSubItemForm" class="grid grid-cols-2 gap-2">
                   <select id="subCatSelect" class="col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-bold"></select>
                   <input id="subNameEn" type="text" required placeholder="Option EN" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
@@ -967,7 +993,7 @@
                   <label class="col-span-2 inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700">
                     <input id="subShowHome" type="checkbox" checked class="accent-emerald-600" /> Show on Home Page
                   </label>
-                  <button type="submit" class="col-span-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-sky-500 to-cyan-600 text-white text-xs font-bold">+ Add Option</button>
+                  <button type="submit" id="subSubmitBtn" class="col-span-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-sky-500 to-cyan-600 text-white text-xs font-bold">+ Add Option</button>
                 </form>
                 <div id="adminSubItemsList" class="divide-y divide-slate-200 max-h-48 overflow-y-auto border border-slate-200 rounded-lg"></div>
               </div>
@@ -1018,6 +1044,24 @@
       </div>
       <div class="p-4 text-center bg-slate-50">
         <img id="slipModalImg" src="" alt="Payment Slip" class="max-h-[65vh] mx-auto rounded-xl border border-slate-200 shadow-sm" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Color Bill Snap & WhatsApp + PDF Invoice Modal (NO Kharch/Bachat shown to Customer!) -->
+  <div id="billSnapModal" class="hidden fixed inset-0 z-[60] bg-black/75 flex items-center justify-center p-3 overflow-y-auto">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <div class="px-4 py-2.5 bg-navy text-white flex items-center justify-between">
+        <strong class="text-xs font-extrabold">🧾 Full-Color Customer Bill Snap &amp; PDF</strong>
+        <button type="button" id="closeBillSnapBtn" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 font-bold">&times;</button>
+      </div>
+      <div class="p-3 bg-slate-100">
+        <div id="billSnapCard"></div>
+      </div>
+      <div class="p-3.5 bg-white border-t border-slate-200 grid grid-cols-3 gap-2 text-xs font-extrabold">
+        <button type="button" id="btnDownloadBillPng" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white">📸 Snap PNG</button>
+        <button type="button" id="btnSendBillWa" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white">💬 WhatsApp</button>
+        <button type="button" id="btnDownloadBillPdf" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white">📄 PDF</button>
       </div>
     </div>
   </div>
