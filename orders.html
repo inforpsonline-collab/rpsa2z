@@ -901,12 +901,22 @@
             <div class="p-3.5 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 class="font-display font-extrabold text-sm text-navy">🎨 Premium Designer Studio — Customer Access Rights</h3>
-                  <p class="text-[11px] text-slate-500">Charge lene ke baad yahan se kisi bhi Customer ID ko Studio Access <strong>Active / Locked</strong> karein.</p>
+                  <h3 class="font-display font-extrabold text-sm text-navy">🎨 Premium Designer Studio — Subscription Manager (₹75 / 3 Months)</h3>
+                  <p class="text-[11px] text-slate-500">Customer ya Seller ID ko jitne <strong>Months</strong> assign karenge, utne hi din Studio khulega — expiry ke baad auto-lock ho jayega!</p>
                 </div>
                 <a href="design.html" target="_blank" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">Open Studio ↗</a>
               </div>
-              <div id="adminStudioAccessList" class="divide-y divide-slate-200 max-h-52 overflow-y-auto border border-slate-200 rounded-lg text-xs"></div>
+              <div class="flex flex-wrap items-center gap-2 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-amber-950">
+                <span>Assign Duration / अवधि:</span>
+                <select id="adminStudioMonths" class="px-2 py-1 rounded border border-amber-300 bg-white font-bold">
+                  <option value="1">1 Month</option>
+                  <option value="3" selected>3 Months (₹75 Plan)</option>
+                  <option value="6">6 Months</option>
+                  <option value="12">12 Months (1 Year)</option>
+                </select>
+                <span class="text-[10px] text-amber-800">Renewal par bache hue din mein naye months jud jayenge!</span>
+              </div>
+              <div id="adminStudioAccessList" class="divide-y divide-slate-200 max-h-60 overflow-y-auto border border-slate-200 rounded-lg text-xs"></div>
             </div>
           </div>
 
