@@ -1025,7 +1025,7 @@
     if ($('setHeadline') && !$('setHeadline').matches(':focus')) $('setHeadline').value = siteSettings.headline || '';
     if ($('setSubtext') && !$('setSubtext').matches(':focus')) $('setSubtext').value = siteSettings.subtext || '';
     if ($('setOfferText') && !$('setOfferText').matches(':focus')) $('setOfferText').value = siteSettings.offerText || '';
-    if ($('setNyShow')) $('setNyShow').checked = siteSettings.nyShow !== false;
+    if ($('setNyShow')) $('setNyShow').checked = siteSettings.nyHidden !== true;
     if ($('setNyTitle') && !$('setNyTitle').matches(':focus')) $('setNyTitle').value = siteSettings.nyTitle || '';
     if ($('setNyText') && !$('setNyText').matches(':focus')) $('setNyText').value = siteSettings.nyText || '';
     const qp = $('setQrPrev');
@@ -2132,6 +2132,7 @@
       subtext: $('setSubtext').value.trim(),
       offerText: ($('setOfferText')?.value || '').trim(),
       nyShow: Boolean($('setNyShow')?.checked),
+      nyHidden: !Boolean($('setNyShow')?.checked),
       nyTitle: ($('setNyTitle')?.value || '').trim(),
       nyText: ($('setNyText')?.value || '').trim()
     };
