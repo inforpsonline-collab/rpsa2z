@@ -123,7 +123,7 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" data-open-ws="design.html" class="px-3 py-1.5 rounded-xl bg-amber hover:bg-amber-dark text-navy text-[11px] font-extrabold shadow">🎨 Card &amp; PDF Design</button>
+          <button type="button" data-open-ws="design.html" id="nyStudioBtn" class="hidden px-3 py-1.5 rounded-xl bg-amber hover:bg-amber-dark text-navy text-[11px] font-extrabold shadow">👑 Premium Designer Studio</button>
           <button type="button" id="nyEditShortcutBtn" class="hidden px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-[11px] font-bold">✏️ Edit / Hide</button>
         </div>
       </div>
@@ -216,8 +216,8 @@
                   <div class="text-[10px] text-indigo-100">वेबसाइट्स एवं ऑटोमेशन</div>
                 </button>
               </div>
-              <button type="button" data-open-ws="design.html" class="mt-2.5 w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-pink-500 hover:brightness-105 text-navy font-extrabold text-xs shadow-lg transition">
-                🎨 Design Studio (शादी / मुंडन / शोक कार्ड &amp; PDF) →
+              <button type="button" data-open-ws="design.html" id="heroStudioBtn" class="hidden mt-2.5 w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-pink-500 hover:brightness-105 text-navy font-extrabold text-xs shadow-lg transition">
+                👑 Premium Designer Studio (Cards / Frame / Passport / ID) →
               </button>
             </div>
           </div>
@@ -615,6 +615,10 @@
         $('loginAccountBtn').addEventListener('click', () => openLoginModal('', ''));
       }
 
+      if (sess || isAdmin || (adminSess && adminSess.role === 'operator')) {
+        $('nyStudioBtn')?.classList.remove('hidden');
+        $('heroStudioBtn')?.classList.remove('hidden');
+      }
       if (isAdmin) {
         $('adminLiveBar')?.classList.remove('hidden');
         $('bottomAdminPanel')?.classList.remove('hidden');
@@ -775,6 +779,10 @@
               </div>`;
             }).join('')
           : `<div class="p-6 text-center text-slate-400">No custom catalog items added yet. Use the form on the left to add products with up to 4 photos.</div>`;
+      }
+      if (sess || isAdmin || (adminSess && adminSess.role === 'operator')) {
+        $('nyStudioBtn')?.classList.remove('hidden');
+        $('heroStudioBtn')?.classList.remove('hidden');
       }
       if (isAdmin) {
         $('hcPhotos')?.addEventListener('change', async (e) => {
