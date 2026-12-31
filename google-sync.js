@@ -180,12 +180,39 @@
     }
   };
 
+  async function saveStudioAsset({ fileName, base64, mimeType, tool, customerId, notes }) {
+    const cfg = getSettings();
+    if (!cfg.sheetUrl || !/^https:\/\/script\.google\.com\//i.test(cfg.sheetUrl)) {
+      return { ok: false, skipped: true };
+    }
+    try {
+      await fetch(cfg.sheetUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'save_studio_file',
+          fileName,
+          fileBase64: base64,
+          mimeType: mimeType || 'image/png',
+          tool: tool || 'Designer Studio',
+          customerId: customerId || 'ADMIN',
+          notes: notes || ''
+        })
+      });
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: String(err) };
+    }
+  }
+
   window.RPS_CLOUD = {
     DEFAULT_DRIVE_URL,
     DEFAULT_WEBAPP_URL,
     getSettings,
     pushAll,
     pullAll,
-    uploadExcelFile
+    uploadExcelFile,
+    saveStudioAsset
   };
 })();
