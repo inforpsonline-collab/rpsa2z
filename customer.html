@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Shop &amp; My Orders | RPS A2Z SERVICES</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: '#0F172A', light: '#1E293B' },
+            royal: { DEFAULT: '#2563EB', dark: '#1D4ED8', light: '#EFF6FF' },
+            amber: { DEFAULT: '#F59E0B', dark: '#D97706', light: '#FEF3C7' },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif; }
+    h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif; }
+    body.dark-mode { background: #0B1120 !important; color: #F1F5F9 !important; }
+    body.dark-mode .surface-card { background: #1E293B !important; border-color: #334155 !important; color: #F8FAFC !important; }
+    body.dark-mode .top-bar { background: rgba(15, 23, 42, 0.96) !important; border-color: #334155 !important; }
+  </style>
+</head>
+<body class="bg-[#F8F9FC] text-slate-900 min-h-screen antialiased">
+
+  <!-- Ultra-Clean Header Matching Screenshot 2 EXACTLY! -->
+  <header class="top-bar sticky top-0 z-40 bg-white border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Left: Back + Clean Brand Wordmark (No Duplicate Icon!) -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="history.length > 1 ? history.back() : (location.href='index.html')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">←</button>
+        <a href="index.html" class="font-display font-extrabold text-sm sm:text-base tracking-tight whitespace-nowrap">
+          <span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span> <span style="color:#1D3B8B">A2Z</span>
+        </a>
+      </div>
+
+      <!-- Center & Right Exact Controls from Screenshot 2 -->
+      <div id="loggedControls" class="hidden flex items-center gap-2 overflow-x-auto">
+        <!-- Theme Toggle -->
+        <button type="button" id="themeToggleBtn" title="Dark / Light" class="w-9 h-9 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-sm">🌙</button>
+
+        <!-- Segmented Tab Pill: Shop | My Orders | Custom -->
+        <div class="flex items-center p-1 rounded-2xl bg-slate-100 border border-slate-200/80 shrink-0">
+          <button type="button" data-ctab="shop" class="ctab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-sm transition">
+            <span>🏪</span><span>Shop</span>
+          </button>
+          <button type="button" data-ctab="orders" class="ctab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition">
+            <span>📦</span><span>My Orders</span>
+          </button>
+          <button type="button" data-ctab="custom" class="ctab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition">
+            <span>🛠️</span><span>Custom</span>
+          </button>
+          <button type="button" data-ctab="profile" class="ctab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition">
+            <span>👤</span><span>Profile</span>
+          </button>
+          <button type="button" data-ctab="help" class="ctab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition">
+            <span>💬</span><span>Helpdesk</span>
+          </button>
+        </div>
+
+        <!-- Green Cart Button -->
+        <button type="button" id="openCartBtn" class="relative w-10 h-10 shrink-0 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm transition">
+          <span class="text-base">🛒</span>
+          <span id="cartCountDot" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber text-navy text-[10px] font-extrabold flex items-center justify-center">0</span>
+        </button>
+
+        <!-- Profile Photo + Name Pill (Click to open Profile!) -->
+        <button type="button" id="headerProfileBtn" class="hidden sm:inline-flex items-center gap-2 px-2.5 py-1 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 shrink-0 transition" title="Open My Profile">
+          <span id="userAvatarWrap" class="w-7 h-7 rounded-full bg-indigo-500 text-white text-[11px] font-extrabold flex items-center justify-center overflow-hidden border border-indigo-300">
+            <span id="userAvatarNum">C</span>
+            <img id="userAvatarImg" src="" alt="Profile" class="hidden w-full h-full object-cover" />
+          </span>
+          <span class="text-left leading-tight">
+            <span id="userNameLabel" class="block text-[11px] font-extrabold text-slate-900 max-w-[96px] truncate">Customer</span>
+            <span id="userPhoneLabel" class="block text-[9px] font-semibold text-slate-500">9876543210</span>
+          </span>
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        </button>
+
+        <!-- Soft Pink Logout Button -->
+        <button type="button" id="custLogoutBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs sm:text-sm font-bold shrink-0 transition">
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-6">
+
+    <!-- AUTH SCREEN (Shown only when NOT logged in) -->
+    <section id="authSection" class="max-w-md mx-auto mt-6 surface-card rounded-3xl bg-white border border-slate-200 shadow-xl overflow-hidden">
+      <div class="h-1.5 bg-gradient-to-r from-indigo-500 via-pink-500 to-amber"></div>
+      <div class="p-6">
+        <h1 class="font-display font-extrabold text-2xl text-center">
+          <span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span> <span style="color:#1D3B8B">A2Z Customer</span>
+        </h1>
+        <p class="text-xs text-slate-500 text-center mt-1 mb-5">Order aur live tracking ke liye Login / Register karein</p>
+
+        <div class="flex gap-2 mb-4 p-1 rounded-xl bg-slate-100">
+          <button type="button" id="authTabLogin" class="flex-1 py-2 rounded-lg bg-white text-indigo-600 shadow-sm text-xs font-bold">Login</button>
+          <button type="button" id="authTabReg" class="flex-1 py-2 rounded-lg text-slate-600 text-xs font-bold">Register New</button>
+        </div>
+
+        <form id="loginForm" class="space-y-3">
+          <input id="lUser" type="text" required placeholder="Customer ID (CST-501) or 10-digit Mobile" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+          <input id="lPass" type="password" required placeholder="Password / PIN" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-extrabold text-sm">Login →</button>
+          <p id="lErr" class="hidden text-center text-xs font-bold text-rose-600"></p>
+        </form>
+
+        <form id="regForm" class="hidden space-y-3">
+          <input id="rName" type="text" required placeholder="Full Name *" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          <input id="rPhone" type="tel" data-digits="10" maxlength="10" minlength="10" pattern="\d{10}" inputmode="numeric" required placeholder="Mobile Number (10 digits) *" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
+          <input id="rAadhaar" type="tel" data-digits="12" maxlength="12" minlength="12" pattern="\d{12}" inputmode="numeric" required placeholder="Aadhaar Number (12 digits) *" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
+          <input id="rAddr" type="text" required placeholder="Delivery Address *" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          <input id="rPass" type="password" minlength="4" required placeholder="Create Password (min 4) *" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-sm">Create ID &amp; Enter Shop →</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 1: SHOP CATALOG (Flipkart-style 4-column Clean Grid — Screenshot 4!) -->
+    <section id="tab-shop" class="cust-tab hidden space-y-4">
+      <!-- Special Offer Banner -->
+      <div class="rounded-2xl bg-gradient-to-r from-[#AD1D6B] via-[#1D3B8B] to-[#068D3E] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-2 py-0.5 rounded-full bg-amber text-navy text-[10px] font-extrabold uppercase shrink-0">🔥 Offer</span>
+          <p id="custOfferText" class="text-xs sm:text-sm font-bold truncate sm:whitespace-normal">Use code RPS10 for 10% OFF on orders ₹499+ · A4 Frame ₹250 · 12×18 HD ₹599!</p>
+        </div>
+        <span class="text-[11px] font-bold text-amber-200 shrink-0">⚡ 24-Hr Online Frame Orders</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5" id="shopCatChips"></div>
+        <input id="shopSearch" type="search" placeholder="Search photo frames, cards, gifts..." class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm w-full sm:w-64" />
+      </div>
+      <div id="catalogGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+    </section>
+
+    <!-- TAB 2: MY ORDERS (Minimal Collapsible List — Screenshot 3! Click order to expand live status!) -->
+    <section id="tab-orders" class="cust-tab hidden max-w-4xl mx-auto space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2" id="moFilterPills">
+          <button type="button" data-mo="All" class="mo-btn px-4 py-1.5 rounded-full text-xs font-bold border border-slate-900 bg-slate-900 text-white">All</button>
+          <button type="button" data-mo="In Progress" class="mo-btn px-4 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">In Progress</button>
+          <button type="button" data-mo="Delivered" class="mo-btn px-4 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">Delivered</button>
+          <button type="button" data-mo="Cancelled" class="mo-btn px-4 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">Cancelled</button>
+        </div>
+        <span id="moCount" class="text-xs font-semibold text-slate-500">0 orders</span>
+      </div>
+      <div id="myOrdersContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 3: CUSTOM ORDER (Upload Photo + Payment Slip!) -->
+    <section id="tab-custom" class="cust-tab hidden max-w-2xl mx-auto">
+      <div class="surface-card rounded-3xl bg-white border border-slate-200 shadow-md overflow-hidden">
+        <div class="h-1.5 bg-gradient-to-r from-pink-500 via-indigo-500 to-amber"></div>
+        <div class="p-5 sm:p-6">
+          <h2 class="font-display font-extrabold text-xl text-navy mb-1">🛠️ Custom Service / Print Order</h2>
+          <p class="text-xs text-slate-500 mb-4">Photo Frame, Shaadi Card, Flex Banner, ya Excel MIS ka custom order yahan se bhejein.</p>
+          <form id="customOrderForm" class="space-y-3">
+            <select id="cuService" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold"></select>
+            <input id="cuDetails" type="text" required placeholder="Size, Quantity &amp; Custom Work details *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <div class="grid grid-cols-2 gap-3">
+              <input id="cuQty" type="number" min="1" value="1" required placeholder="Qty" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
+              <input id="cuBudget" type="number" min="0" value="0" placeholder="Estimated ₹" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-sm">Place Custom Order →</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MY PROFILE (Profile Photo + Full Name + Mandatory 10-digit Mobile + Full Address!) -->
+    <section id="tab-profile" class="cust-tab hidden max-w-2xl mx-auto">
+      <div class="surface-card rounded-3xl bg-white border border-slate-200 shadow-md overflow-hidden">
+        <div class="h-1.5 bg-gradient-to-r from-indigo-500 via-pink-500 to-emerald-500"></div>
+        <div class="p-6 space-y-5">
+          <div class="flex flex-wrap items-center gap-4">
+            <div class="relative w-20 h-20 rounded-full bg-indigo-100 border-4 border-white shadow-lg overflow-hidden flex items-center justify-center text-3xl font-extrabold text-indigo-700 shrink-0">
+              <span id="profAvatarInitial">C</span>
+              <img id="profAvatarImg" src="" alt="Profile Photo" class="hidden w-full h-full object-cover" />
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 id="profDisplayName" class="font-display font-extrabold text-xl text-navy truncate">Customer</h2>
+                <span id="profIdBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-extrabold">CST-501</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Apni Profile Photo aur poori details yahan update karein (Mobile number mandatory hai).</p>
+              <div class="flex flex-wrap items-center gap-2 mt-2">
+                <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+                  📷 Upload / Change Photo
+                  <input id="profPhotoInput" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button type="button" id="profPhotoRemoveBtn" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <form id="profileForm" class="space-y-3">
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label for="profName" class="block text-[11px] font-bold text-slate-700 mb-1">Full Name *</label>
+                <input id="profName" type="text" required placeholder="Your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label for="profPhone" class="block text-[11px] font-bold text-slate-700 mb-1">Mobile Number (10 digits Mandatory) *</label>
+                <input id="profPhone" type="tel" data-digits="10" maxlength="10" minlength="10" pattern="\d{10}" inputmode="numeric" required placeholder="9876543210" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+              </div>
+              <div>
+                <label for="profEmail" class="block text-[11px] font-bold text-slate-700 mb-1">Email (Optional)</label>
+                <input id="profEmail" type="email" placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label for="profAadhaar" class="block text-[11px] font-bold text-slate-700 mb-1">Aadhaar (12 digits)</label>
+                <input id="profAadhaar" type="tel" data-digits="12" maxlength="12" inputmode="numeric" placeholder="123456789012" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <label for="profAddr" class="block text-[11px] font-bold text-slate-700">Full Delivery Address (Exact Map Location) *</label>
+                <button type="button" data-open-map="profile" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold">📍 Pick Exact Location on Map</button>
+              </div>
+              <textarea id="profAddr" rows="2" required placeholder="House No., Street, Landmark, Lucknow" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+              <div id="profCoordsRow" class="hidden mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 text-[11px]">
+                <span id="profCoordsText" class="font-bold text-emerald-900"></span>
+                <a id="profMapsLink" href="#" target="_blank" rel="noopener" class="font-extrabold text-royal hover:underline">Open in Google Maps ↗</a>
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label for="profCity" class="block text-[11px] font-bold text-slate-700 mb-1">City / Area</label>
+                <input id="profCity" type="text" placeholder="Lucknow" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label for="profPin" class="block text-[11px] font-bold text-slate-700 mb-1">Pincode (6 digits)</label>
+                <input id="profPin" type="tel" data-digits="6" maxlength="6" inputmode="numeric" placeholder="226028" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:brightness-105 text-white font-extrabold text-sm shadow-md">💾 Save Profile Details</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: HELPDESK & CONTACT -->
+    <section id="tab-help" class="cust-tab hidden max-w-2xl mx-auto">
+      <div class="surface-card rounded-3xl bg-white border border-slate-200 shadow-md overflow-hidden">
+        <div class="h-1.5 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
+        <div class="p-6 space-y-4">
+          <h2 class="font-display font-extrabold text-xl text-navy">💬 Helpdesk / सहायता केंद्र</h2>
+          <p class="text-sm text-slate-600">Apne order, payment, ya delivery ke liye humse seedha baat karein. <strong>Open all days including Sundays.</strong></p>
+          <div class="grid sm:grid-cols-2 gap-3 text-xs text-slate-600">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <strong class="block text-navy mb-0.5">Branch 1 (Main Hub)</strong>
+              Kamta, Faizabad Road, Gomti Nagar, Lucknow
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <strong class="block text-navy mb-0.5">Branch 2</strong>
+              Verma Market, Samesi - Nagram Road, Lucknow
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-2.5">
+            <a href="https://wa.me/918765951002?text=Hello%20RPS%20A2Z%20SERVICES%2C%20I%20need%20help%20with%20my%20order." target="_blank" rel="noopener" class="py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-sm text-center">💬 WhatsApp: 8765951002</a>
+            <a href="tel:+918765951002" class="py-3 rounded-xl bg-navy text-white font-extrabold text-sm text-center">📞 Call: 8765951002</a>
+            <a href="tel:+919112559641" class="sm:col-span-2 py-2.5 rounded-xl bg-slate-100 text-navy font-bold text-xs text-center">📞 Secondary Contact: 9112559641</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PRODUCT DETAIL MODAL (Flipkart-style — Screenshot 5! Click ANY catalog image!) -->
+  <div id="prodModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="surface-card relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <button type="button" id="closeProdModal" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/95 border border-slate-200 text-xl font-bold shadow flex items-center justify-center">&times;</button>
+      <div class="grid md:grid-cols-12">
+        <!-- Left Large 4-Photo Gallery -->
+        <div class="md:col-span-6 bg-slate-100 flex flex-col items-center justify-center min-h-[260px] p-4 gap-3">
+          <div class="relative w-full flex items-center justify-center min-h-[220px]">
+            <button type="button" id="pmPrevImg" class="hidden absolute left-1 z-10 w-8 h-8 rounded-full bg-white/90 border border-slate-200 shadow text-sm font-bold hover:bg-white">‹</button>
+            <img id="pmImg" src="" alt="Product" class="hidden max-h-72 w-full object-contain rounded-xl" />
+            <div id="pmEmoji" class="text-7xl">🖼️</div>
+            <button type="button" id="pmNextImg" class="hidden absolute right-1 z-10 w-8 h-8 rounded-full bg-white/90 border border-slate-200 shadow text-sm font-bold hover:bg-white">›</button>
+          </div>
+          <div id="pmThumbs" class="hidden flex items-center justify-center gap-2"></div>
+        </div>
+
+        <!-- Right Details + Color + Size + Add to Cart + Buy at ₹ -->
+        <div class="md:col-span-6 p-5 sm:p-6 flex flex-col gap-3">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600" id="pmCat">RPS A2Z</div>
+            <h2 id="pmTitle" class="font-display font-extrabold text-xl leading-snug mt-0.5">Product</h2>
+            <p id="pmDesc" class="text-xs text-slate-600 mt-1.5 leading-relaxed"></p>
+            <div class="inline-flex items-center gap-1.5 mt-2 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
+              <span>4.8 ★</span><span class="text-slate-400">|</span><span class="text-slate-600">Verified Quality · Lucknow</span>
+            </div>
+          </div>
+
+          <div class="flex items-baseline gap-2">
+            <span id="pmPrice" class="font-display font-extrabold text-2xl">₹299</span>
+            <span id="pmMrp" class="text-sm text-slate-400 line-through"></span>
+            <span id="pmOff" class="text-xs font-extrabold text-emerald-600"></span>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold mb-1.5">Selected Color: <span id="pmColorLabel" class="text-royal">Black</span></div>
+            <div class="flex flex-wrap gap-1.5" id="pmColors"></div>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold mb-1.5">Select Size:</div>
+            <div class="flex flex-wrap gap-1.5" id="pmSizes"></div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold">Qty:</span>
+              <div class="inline-flex items-center rounded-xl border-2 border-slate-200 bg-slate-50 overflow-hidden">
+                <button type="button" id="pmQtyDec" aria-label="Decrease quantity" class="w-8 h-8 hover:bg-slate-200 text-navy font-extrabold text-base leading-none">−</button>
+                <input id="pmQtyVal" type="number" min="1" max="999" value="1" class="w-11 h-8 text-center bg-white text-xs font-extrabold text-navy focus:outline-none border-x border-slate-200" />
+                <button type="button" id="pmQtyInc" aria-label="Increase quantity" class="w-8 h-8 hover:bg-slate-200 text-navy font-extrabold text-base leading-none">+</button>
+              </div>
+            </div>
+            <span id="pmLineTotal" class="text-xs font-extrabold text-emerald-700"></span>
+          </div>
+
+          <!-- Full Product Details Box -->
+          <div id="pmSpecsBox" class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-600 space-y-1">
+            <div class="font-extrabold text-navy text-xs mb-1">📋 Product Details</div>
+            <div class="grid grid-cols-2 gap-x-3 gap-y-1">
+              <span>Category: <strong id="pmSpecCat" class="text-navy">—</strong></span>
+              <span>Color: <strong id="pmSpecColor" class="text-navy">—</strong></span>
+              <span>Size: <strong id="pmSpecSize" class="text-navy">—</strong></span>
+              <span>Payment: <strong class="text-navy">UPI / COD</strong></span>
+            </div>
+            <div class="pt-1 text-slate-500">🚚 Delivery &amp; pickup available from Kamta &amp; Verma Market, Lucknow.</div>
+          </div>
+
+          <div class="mt-auto pt-2 grid grid-cols-2 gap-2.5">
+            <button type="button" id="pmAddCartBtn" class="py-3 rounded-xl bg-white border-2 border-slate-300 hover:border-navy text-navy font-extrabold text-sm transition">Add to cart</button>
+            <button type="button" id="pmBuyNowBtn" class="py-3 rounded-xl bg-[#FFD814] hover:bg-[#F7CA00] text-navy font-extrabold text-sm shadow-sm transition">Buy at ₹299</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CART DRAWER -->
+  <div id="cartBg" class="hidden fixed inset-0 z-50 bg-black/50"></div>
+  <aside id="cartDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-sm bg-white shadow-2xl transform translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+      <h3 class="font-display font-extrabold text-base text-navy">🛒 Your Cart</h3>
+      <button type="button" id="closeCartBtn" class="text-2xl text-slate-500">&times;</button>
+    </div>
+    <div id="cartItemsEl" class="flex-1 overflow-y-auto p-4 space-y-2.5 text-xs"></div>
+    <div class="p-4 border-t border-slate-200 space-y-2.5">
+      <div class="flex justify-between font-display font-extrabold text-base"><span>Total</span><span id="cartTotalEl">₹0</span></div>
+      <select id="cartPayMode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+        <option value="UPI">UPI / PhonePe / GPay</option>
+        <option value="COD">Cash on Delivery</option>
+      </select>
+      <button type="button" id="checkoutCartBtn" class="w-full py-3 rounded-xl bg-[#FFD814] hover:bg-[#F7CA00] text-navy font-extrabold text-sm">Place Order →</button>
+    </div>
+  </aside>
+
+  <!-- Checkout Payment / COD Confirmation Modal (Order places ONLY after confirm!) -->
+  <div id="checkoutConfirmModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-3 overflow-y-auto">
+    <div class="surface-card relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <div class="h-1.5 bg-gradient-to-r from-[#AD1D6B] via-[#1D3B8B] to-[#068D3E]"></div>
+      <div class="p-5 sm:p-6 space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="font-display font-extrabold text-lg sm:text-xl text-navy">✅ Confirm Payment &amp; Place Order</h2>
+            <p class="text-[11px] text-slate-500">Payment (UPI) ya COD select karke confirm karne par hi order place hoga (Order ID: <strong class="text-royal">RPS-...</strong>)</p>
+          </div>
+          <button type="button" id="closeCheckoutConfirm" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-lg font-bold">&times;</button>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 flex items-start gap-3">
+          <div class="flex-1 min-w-0 text-xs">
+            <div id="chkSummaryTitle" class="font-bold text-navy line-clamp-2"></div>
+            <div id="chkSummaryMeta" class="text-[11px] text-slate-500 mt-0.5"></div>
+            <div id="chkSummaryAddr" class="text-[11px] text-slate-600 mt-1 line-clamp-2"></div>
+            <div class="mt-1 flex flex-wrap items-center gap-2">
+              <button type="button" data-open-map="checkout" class="px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 text-[10px] font-bold">📍 Pick Exact Map Location</button>
+              <span id="chkCoordsBadge" class="hidden text-[10px] font-bold text-royal"></span>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Total</div>
+            <div id="chkSummaryTotal" class="font-display font-extrabold text-lg text-navy">₹0</div>
+          </div>
+        </div>
+
+        <!-- Payment Method Choice: UPI vs COD -->
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold text-navy">Select Payment Method *</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer rounded-2xl border-2 p-3 flex items-center gap-2 transition" id="chkOptUpiLbl">
+              <input type="radio" name="chkPayMethod" value="UPI" checked class="accent-indigo-600" />
+              <div class="leading-tight">
+                <div class="text-xs font-extrabold text-navy">📱 UPI / Online</div>
+                <div class="text-[10px] text-slate-500">GPay / PhonePe</div>
+              </div>
+            </label>
+            <label class="cursor-pointer rounded-2xl border-2 p-3 flex items-center gap-2 transition" id="chkOptCodLbl">
+              <input type="radio" name="chkPayMethod" value="COD" class="accent-emerald-600" />
+              <div class="leading-tight">
+                <div class="text-xs font-extrabold text-navy">💵 Cash on Delivery</div>
+                <div class="text-[10px] text-slate-500">Pay at delivery</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- UPI QR Code Payment Panel (Scan QR, Optional UTR + Exact Hindi Notice + Helpdesk) -->
+        <div id="chkUpiPanel" class="rounded-2xl bg-sky-50 border border-sky-200 p-3.5 space-y-3 text-xs">
+          <div class="flex flex-col sm:flex-row items-center gap-3.5">
+            <!-- Admin Uploaded QR Code (with clean fallback notice) -->
+            <div class="w-36 h-36 shrink-0 rounded-2xl bg-white border-2 border-sky-300 shadow-sm flex flex-col items-center justify-center p-2 text-center overflow-hidden">
+              <img id="chkQrImg" src="" alt="Scan to Pay QR" class="hidden w-full h-full object-contain" />
+              <div id="chkQrFallback" class="space-y-1">
+                <div class="text-3xl">📲</div>
+                <div class="text-[10px] font-bold text-slate-600 leading-tight">Scan QR / Pay to<br/><strong class="text-royal">8765951002</strong></div>
+              </div>
+            </div>
+            <div class="flex-1 w-full space-y-2 text-center sm:text-left">
+              <div>
+                <strong class="text-sky-900 block">Scan QR &amp; Pay via PhonePe / GPay / Paytm</strong>
+                <div class="mt-0.5 flex items-center justify-center sm:justify-start gap-2">
+                  <span class="font-display font-extrabold text-base text-royal">8765951002</span>
+                  <button type="button" id="chkCopyUpiBtn" class="px-2 py-0.5 rounded-lg bg-white border border-sky-300 text-sky-800 text-[10px] font-bold">Copy No.</button>
+                </div>
+              </div>
+              <div>
+                <label for="chkUtrInput" class="block text-[10px] font-bold text-sky-900 mb-0.5">UTR / Transaction ID (Optional / वैकल्पिक)</label>
+                <input id="chkUtrInput" type="text" placeholder="Optional — Enter UTR if paid (e.g. 4291XXXXXXXX)" class="w-full px-3 py-2 rounded-xl border border-sky-300 bg-white text-xs font-semibold" />
+              </div>
+            </div>
+          </div>
+
+          <p class="rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-[11px] font-bold text-amber-950 leading-relaxed">
+            कृपया अपना UTR भरें अथवा प्रतीक्षा करें — आपके पेमेंट की जांच के बाद आपका ऑर्डर कन्फर्म होगा, कृपया कुछ समय प्रतीक्षा करें।
+          </p>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white border border-sky-200 px-3 py-2">
+            <span class="text-[11px] font-semibold text-slate-700">Any problem? Contact <strong class="text-navy">Helpdesk</strong>:</span>
+            <div class="flex items-center gap-1.5">
+              <a href="tel:+918765951002" class="px-2.5 py-1 rounded-lg bg-navy text-white text-[10px] font-bold">📞 Call Helpdesk</a>
+              <a href="https://wa.me/918765951002?text=Hello%20Helpdesk%2C%20I%20need%20help%20with%20my%20online%20payment%20order." target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold">💬 WhatsApp Helpdesk</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- COD Info Panel -->
+        <div id="chkCodPanel" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs text-emerald-900">
+          <strong>💵 Cash on Delivery Selected</strong>
+          <p class="mt-0.5 text-[11px]">Order delivery ke time aap Cash ya UPI se payment kar sakte hain. Confirm karte hi aapko <strong>RPS-</strong> Order ID aur live tracking mil jayegi.</p>
+        </div>
+
+        <!-- Explicit Confirmation Checkbox -->
+        <label class="flex items-start gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+          <input id="chkAgreeBox" type="checkbox" class="mt-0.5 accent-emerald-600 w-4 h-4 shrink-0" />
+          <span>Main apna order, delivery address aur selected payment method confirm karta/karti hoon.</span>
+        </label>
+
+        <p id="chkErrMsg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" id="chkCancelBtn" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">← Back</button>
+          <button type="button" id="chkConfirmPlaceBtn" class="py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-105 text-white font-extrabold text-xs sm:text-sm shadow-md">✅ Confirm &amp; Place Order</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Map Location Picker Modal (Exact Latitude, Longitude & Address + Google Maps Pin) -->
+  <div id="mapPickerModal" class="hidden fixed inset-0 z-[60] bg-black/75 flex items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2 bg-navy text-white">
+        <div class="min-w-0">
+          <h3 class="font-display font-extrabold text-sm sm:text-base truncate">📍 Select Exact Delivery Location</h3>
+          <p class="text-[10px] text-slate-300">Map par pin drag/click karein ya GPS use karein — exact Lat/Lng &amp; address milega</p>
+        </div>
+        <button type="button" id="closeMapPickerBtn" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-lg font-bold shrink-0">&times;</button>
+      </div>
+      <div class="p-3 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-2">
+        <input id="mapSearchInput" type="search" placeholder="Search area / landmark (e.g. Kamta Gomti Nagar Lucknow)" class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+        <button type="button" id="mapSearchBtn" class="px-3 py-2 rounded-xl bg-royal hover:bg-royal-dark text-white text-xs font-bold">Search</button>
+        <button type="button" id="mapGpsBtn" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">🎯 Use My GPS</button>
+      </div>
+      <div id="leafletMapBox" class="w-full h-72 sm:h-80 bg-slate-200"></div>
+      <div class="p-3.5 sm:p-4 space-y-2.5 bg-white border-t border-slate-200 text-xs">
+        <div class="grid sm:grid-cols-2 gap-2">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+            <span class="text-[10px] font-bold uppercase text-slate-400 block">Latitude / Longitude</span>
+            <strong id="mapLatLngText" class="text-navy font-extrabold">26.8712, 81.0235</strong>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase text-slate-400">Google Maps Pin</span>
+            <a id="mapPreviewGLink" href="https://www.google.com/maps?q=26.8712,81.0235" target="_blank" rel="noopener" class="font-extrabold text-royal hover:underline">Open ↗</a>
+          </div>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-slate-600">Exact Address (auto-filled — editable)</label>
+          <input id="mapResolvedAddr" type="text" placeholder="Loading exact address..." class="w-full mt-0.5 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="mapCancelBtn" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Cancel</button>
+          <button type="button" id="mapUseLocationBtn" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-xs shadow-sm">✅ Use This Exact Location</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Zoom Lightbox Modal -->
+  <div id="imgZoomModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="relative max-w-lg w-full bg-white rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+        <strong id="imgZoomTitle" class="text-xs font-extrabold text-navy">Order Photo</strong>
+        <button type="button" id="closeImgZoom" class="text-xl font-bold text-slate-500 hover:text-navy">&times;</button>
+      </div>
+      <div class="p-4 bg-slate-50 text-center">
+        <img id="imgZoomEl" src="" alt="Preview" class="max-h-[70vh] mx-auto rounded-xl object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Stylish Customer Footer -->
+  <footer class="mt-10 bg-navy text-slate-400 text-xs">
+    <div class="h-1 bg-gradient-to-r from-[#FF2E7E] via-[#00B4FF] to-[#10B981]"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <strong class="text-white"><span style="color:#F472B6">R</span><span style="color:#60A5FA">P</span><span style="color:#34D399">S</span> A2Z SERVICES</strong>
+        <span class="mx-2 text-slate-600">|</span>
+        <span>Kamta (Gomti Nagar) &amp; Verma Market (Samesi-Nagram), Lucknow</span>
+      </div>
+      <div class="flex flex-wrap gap-3 font-semibold">
+        <a href="index.html" class="hover:text-white">Home Catalog</a>
+        <a href="tel:+918765951002" class="hover:text-emerald-300">📞 8765951002</a>
+        <a href="https://wa.me/918765951002" target="_blank" rel="noopener" class="hover:text-emerald-300">💬 WhatsApp</a>
+        <a href="orders.html" class="hover:text-amber-300">Admin CRM</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="hidden fixed left-1/2 -translate-x-1/2 bottom-5 z-50 px-5 py-2 rounded-full bg-navy text-white text-xs font-bold shadow-xl"></div>
+
+  <script src="google-sync.js"></script>
+  <script src="data.js"></script>
+  <script>
+    (() => {
+      const CUST_KEY = 'rps_customers_auth_v1';
+      const CSESS_KEY = 'rps_customer_session_v1';
+      const ORD_KEY = 'rps_customer_orders_v1';
+      const CAT_KEY = 'rps_photo_catalog_v1';
+      const ITEM_PHOTOS_KEY = 'rps_item_photos_v1';
+      const CART_KEY = 'rps_cust_shop_cart_v1';
+      const WISH_KEY = 'rps_cust_wish_v1';
+      const SERVICES = window.loadSyncedServices();
+      const $ = (id) => document.getElementById(id);
+
+      const load = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } };
+      const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+      const inr = (n) => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+      let customers = load(CUST_KEY, []);
+      let session = load(CSESS_KEY, null);
+      let cart = load(CART_KEY, []);
+      let wishlist = new Set(load(WISH_KEY, []));
+      let activeTab = 'shop';
+      let activeShopCat = 'All';
+      let activeMoFilter = 'All';
+      let expandedOrderId = null;
+      let modalProduct = null;
+      let pmImgIdx = 0;
+      let selColor = 'Black';
+      let selSize = 'A4 (8×12)';
+      let pmQty = 1;
+      const normImgs = (val) => Array.isArray(val) ? val.filter(Boolean).slice(0, 4) : (val ? [val] : []);
+
+      function syncPmQty() {
+        if (!modalProduct) return;
+        pmQty = Math.max(1, Math.min(999, Math.round(Number(pmQty) || 1)));
+        if ($('pmQtyVal')) $('pmQtyVal').value = pmQty;
+        const tot = modalProduct.price * pmQty;
+        if ($('pmLineTotal')) $('pmLineTotal').textContent = pmQty > 1 ? `Total: ${inr(tot)}` : '';
+        $('pmBuyNowBtn').textContent = `Buy at ${inr(tot)}`;
+      }
+      let pmSlipUrl = '';
+      let pmOrderPhotoUrl = '';
+      let cuSlipUrl = '';
+      let cuOrderPhotoUrl = '';
+
+      // Sync offer banner from Admin settings/coupons
+      const _siteSet = load('rps_site_settings_v1', {});
+      const _cpns = load('rps_coupons_offers_v1', []);
+      if (_siteSet.offerText) $('custOfferText').textContent = _siteSet.offerText;
+      else if (_cpns.length) $('custOfferText').textContent = `Special Offer: ${_cpns[0].type === 'percent' ? _cpns[0].value + '% OFF' : '₹' + _cpns[0].value + ' OFF'} on ₹${_cpns[0].min}+ · Code: ${_cpns[0].code}!`;
+
+      function toast(msg) {
+        const el = $('toast'); el.textContent = msg; el.classList.remove('hidden');
+        clearTimeout(window.__ct); window.__ct = setTimeout(() => el.classList.add('hidden'), 2200);
+      }
+
+      // Live 10/12 digit sanitizer
+      document.addEventListener('input', (e) => {
+        const d = e.target?.dataset?.digits;
+        if (d) {
+          const c = e.target.value.replace(/\D/g, '').slice(0, Number(d));
+          if (e.target.value !== c) e.target.value = c;
+        }
+      });
+
+      function compressImg(file) {
+        return new Promise((res) => {
+          if (!file) return res('');
+          const r = new FileReader();
+          r.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const sc = Math.min(1, 520 / img.width);
+              const c = document.createElement('canvas');
+              c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+              c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+              res(c.toDataURL('image/jpeg', 0.72));
+            };
+            img.src = String(r.result);
+          };
+          r.readAsDataURL(file);
+        });
+      }
+
+      // Build unified catalog from Admin Photo Catalog + Key Service items (+ up to 4 synced item photos!)
+      function getCatalog() {
+        const itemPhotos = load(ITEM_PHOTOS_KEY, {});
+        const adminCats = load(CAT_KEY, []).map((p) => {
+          const imgs = Array.isArray(p.images) && p.images.length ? p.images.filter(Boolean).slice(0, 4) : normImgs(p.image || itemPhotos[p.id]);
+          return {
+            id: p.id, name: p.name, category: p.category || 'Catalog',
+            price: Number(p.price) || 299, mrp: Number(p.mrp) || Math.round((Number(p.price) || 299) * 1.4),
+            desc: p.desc || '', images: imgs, image: imgs[0] || '', emoji: '🛍️', colors: ['Black', 'Gold', 'Wooden', 'Transparent'], sizes: ['A4 (8×12)', '12×18', '18×24', 'Custom']
+          };
+        });
+        const fromServices = [];
+        SERVICES.forEach((s) => s.items.forEach((it) => {
+          const m = String(it.priceText).match(/₹\s*([0-9,]+)/);
+          const pr = m ? Number(m[1].replace(/,/g, '')) : 299;
+          const imgs = normImgs(itemPhotos[it.id]);
+          fromServices.push({
+            id: it.id, name: `${it.nameEn} / ${it.nameHi}`, category: s.titleEn,
+            price: pr, mrp: Math.round(pr * 1.35), desc: it.desc || '', images: imgs, image: imgs[0] || '', emoji: s.emoji,
+            colors: ['Black', 'Navy Blue', 'Gold', 'Natural'], sizes: ['A4 (8×12)', '12×18', 'Standard', 'Custom']
+          });
+        }));
+        return [...adminCats, ...fromServices];
+      }
+
+      function nextOrderId(ords) {
+        let max = 1000;
+        ords.forEach((o) => {
+          const m = String(o.id || '').match(/^RPS-(\d+)$/i);
+          if (m) max = Math.max(max, Number(m[1]));
+          else {
+            const m2 = String(o.id || '').match(/(\d+)$/);
+            if (m2) max = Math.max(max, Number(m2[1]));
+          }
+        });
+        return `RPS-${max + 1}`;
+      }
+
+      function setTab(t) {
+        activeTab = t;
+        document.querySelectorAll('.cust-tab').forEach((s) => s.classList.add('hidden'));
+        $(`tab-${t}`).classList.remove('hidden');
+        document.querySelectorAll('.ctab-btn').forEach((b) => {
+          const act = b.dataset.ctab === t;
+          b.className = act
+            ? 'ctab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-sm transition'
+            : 'ctab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition';
+        });
+        if (t === 'shop') renderCatalog();
+        if (t === 'orders') renderMyOrders();
+        if (t === 'profile') renderProfile();
+      }
+
+      let pendingProfPhoto = '';
+      function syncHeaderProfile() {
+        if (!session) return;
+        const fullName = session.name || 'Customer';
+        const initial = fullName.charAt(0).toUpperCase();
+        if ($('userNameLabel')) $('userNameLabel').textContent = fullName;
+        if ($('userPhoneLabel')) $('userPhoneLabel').textContent = session.phone || session.id;
+        if ($('userAvatarNum')) $('userAvatarNum').textContent = initial;
+        const img = $('userAvatarImg');
+        const num = $('userAvatarNum');
+        if (img && num) {
+          if (session.photo) { img.src = session.photo; img.classList.remove('hidden'); num.classList.add('hidden'); }
+          else { img.classList.add('hidden'); num.classList.remove('hidden'); }
+        }
+      }
+      function renderProfile() {
+        if (!session) return;
+        const allC = load(CUST_KEY, []);
+        const rec = allC.find((c) => c.id === session.id) || session;
+        pendingProfPhoto = rec.photo || session.photo || '';
+        $('profDisplayName').textContent = rec.name || 'Customer';
+        $('profIdBadge').textContent = rec.id || session.id;
+        $('profName').value = rec.name || '';
+        $('profPhone').value = rec.phone || '';
+        $('profEmail').value = rec.email || '';
+        $('profAadhaar').value = rec.aadhaar || '';
+        $('profAddr').value = rec.address || '';
+        $('profCity').value = rec.city || 'Lucknow';
+        $('profPin').value = rec.pincode || '';
+        syncProfileCoordsUI(rec.lat || session.lat, rec.lng || session.lng);
+        const pImg = $('profAvatarImg');
+        const pIni = $('profAvatarInitial');
+        pIni.textContent = (rec.name || 'C').charAt(0).toUpperCase();
+        if (pendingProfPhoto) { pImg.src = pendingProfPhoto; pImg.classList.remove('hidden'); pIni.classList.add('hidden'); $('profPhotoRemoveBtn').classList.remove('hidden'); }
+        else { pImg.classList.add('hidden'); pIni.classList.remove('hidden'); $('profPhotoRemoveBtn').classList.add('hidden'); }
+      }
+
+      function syncProfileCoordsUI(lat, lng) {
+        const row = $('profCoordsRow');
+        if (!row) return;
+        if (lat && lng) {
+          const lt = Number(lat).toFixed(6);
+          const lg = Number(lng).toFixed(6);
+          $('profCoordsText').textContent = `📍 Lat: ${lt}, Lng: ${lg}`;
+          $('profMapsLink').href = `https://www.google.com/maps?q=${lt},${lg}`;
+          row.classList.remove('hidden');
+        } else {
+          row.classList.add('hidden');
+        }
+      }
+
+      function renderCatalog() {
+        const all = getCatalog();
+        const cats = ['All', ...new Set(all.map((p) => p.category))];
+        $('shopCatChips').innerHTML = cats.map((c) => `
+          <button type="button" data-scat="${esc(c)}" class="px-3 py-1.5 rounded-full text-xs font-bold border ${activeShopCat === c ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200'}">${esc(c)}</button>
+        `).join('');
+
+        const q = ($('shopSearch').value || '').trim().toLowerCase();
+        const list = all.filter((p) => (activeShopCat === 'All' || p.category === activeShopCat) && (!q || `${p.name} ${p.category} ${p.desc}`.toLowerCase().includes(q)));
+
+        $('catalogGrid').innerHTML = list.map((p) => {
+          const off = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+          const wished = wishlist.has(p.id);
+          return `
+            <article class="surface-card group rounded-2xl bg-white border border-slate-200/90 overflow-hidden hover:shadow-lg transition cursor-pointer flex flex-col" data-open-prod="${esc(p.id)}">
+              <div class="relative aspect-square bg-slate-100 flex items-center justify-center overflow-hidden">
+                ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition" />` : `<span class="text-5xl group-hover:scale-110 transition">${p.emoji}</span>`}
+                ${p.images.length > 1 ? `<span class="absolute bottom-2 left-2 px-1.5 py-0.5 rounded-md bg-black/70 text-white text-[10px] font-bold">📷 ${p.images.length}</span>` : ''}
+                <button type="button" data-wish-toggle="${esc(p.id)}" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 shadow flex items-center justify-center text-sm ${wished ? 'text-rose-500' : 'text-slate-400'}">${wished ? '♥' : '♡'}</button>
+              </div>
+              <div class="p-3 flex flex-col flex-1">
+                <span class="text-[10px] font-bold uppercase text-slate-400">${esc(p.category)}</span>
+                <h3 class="font-semibold text-xs sm:text-sm text-slate-900 line-clamp-2 mt-0.5 leading-snug">${esc(p.name)}</h3>
+                <div class="mt-auto pt-2 flex items-baseline gap-1.5 flex-wrap">
+                  <span class="font-display font-extrabold text-sm sm:text-base text-slate-900">${inr(p.price)}</span>
+                  ${off > 0 ? `<span class="text-[11px] text-slate-400 line-through">${inr(p.mrp)}</span><span class="text-[11px] font-bold text-emerald-600">${off}% off</span>` : ''}
+                </div>
+              </div>
+            </article>`;
+        }).join('');
+      }
+
+      function renderPmGallery() {
+        const imgs = (modalProduct && modalProduct.images) || [];
+        if (imgs.length) {
+          if (pmImgIdx >= imgs.length) pmImgIdx = 0;
+          if (pmImgIdx < 0) pmImgIdx = imgs.length - 1;
+          $('pmImg').src = imgs[pmImgIdx]; $('pmImg').classList.remove('hidden'); $('pmEmoji').classList.add('hidden');
+        } else {
+          $('pmImg').classList.add('hidden'); $('pmEmoji').textContent = modalProduct ? modalProduct.emoji : '🖼️'; $('pmEmoji').classList.remove('hidden');
+        }
+        const multi = imgs.length > 1;
+        $('pmPrevImg').classList.toggle('hidden', !multi);
+        $('pmNextImg').classList.toggle('hidden', !multi);
+        $('pmThumbs').classList.toggle('hidden', !multi);
+        if (multi) {
+          $('pmThumbs').innerHTML = imgs.map((src, i) => `
+            <button type="button" data-pm-thumb="${i}" class="w-12 h-12 rounded-lg overflow-hidden border-2 transition ${i === pmImgIdx ? 'border-royal scale-105' : 'border-slate-200 opacity-75 hover:opacity-100'}">
+              <img src="${esc(src)}" class="w-full h-full object-cover" alt="Photo ${i + 1}" />
+            </button>`).join('');
+        }
+      }
+
+      function openProdModal(id) {
+        const p = getCatalog().find((x) => x.id === id);
+        if (!p) return;
+        modalProduct = p;
+        pmImgIdx = 0;
+        selColor = p.colors[0];
+        selSize = p.sizes[0];
+        pmQty = 1;
+        renderPmGallery();
+        $('pmCat').textContent = p.category;
+        $('pmTitle').textContent = p.name;
+        if ($('pmDesc')) $('pmDesc').textContent = p.desc || 'Premium quality product from RPS A2Z SERVICES Lucknow.';
+        if ($('pmSpecCat')) $('pmSpecCat').textContent = p.category;
+        $('pmPrice').textContent = inr(p.price);
+        $('pmMrp').textContent = p.mrp > p.price ? inr(p.mrp) : '';
+        const off = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+        $('pmOff').textContent = off > 0 ? `${off}% off` : '';
+        syncPmQty();
+        drawModalOpts();
+        $('prodModal').classList.remove('hidden');
+      }
+
+      function drawModalOpts() {
+        $('pmColorLabel').textContent = selColor;
+        if ($('pmSpecColor')) $('pmSpecColor').textContent = selColor;
+        if ($('pmSpecSize')) $('pmSpecSize').textContent = selSize;
+        $('pmColors').innerHTML = modalProduct.colors.map((c) => `
+          <button type="button" data-pick-c="${esc(c)}" class="px-3 py-1 rounded-lg border-2 text-xs font-bold ${selColor === c ? 'border-royal bg-royal-light text-royal' : 'border-slate-200 bg-white text-slate-700'}">${esc(c)}</button>`).join('');
+        $('pmSizes').innerHTML = modalProduct.sizes.map((s) => `
+          <button type="button" data-pick-s="${esc(s)}" class="px-3 py-1.5 rounded-lg border-2 text-xs font-bold ${selSize === s ? 'border-navy bg-navy text-white' : 'border-slate-200 bg-white text-slate-700'}">${esc(s)}</button>`).join('');
+      }
+
+      function renderCart() {
+        $('cartCountDot').textContent = cart.reduce((s, x) => s + x.qty, 0);
+        const tot = cart.reduce((s, x) => s + x.price * x.qty, 0);
+        $('cartTotalEl').textContent = inr(tot);
+        $('cartItemsEl').innerHTML = cart.length
+          ? cart.map((it, idx) => `
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center gap-2">
+              <div class="min-w-0">
+                <strong class="text-navy block truncate">${esc(it.name)}</strong>
+                <div class="text-[10px] text-slate-500">${esc(it.color)} · ${esc(it.size)}</div>
+                <div class="inline-flex items-center mt-1 rounded-lg border border-slate-300 bg-white overflow-hidden">
+                  <button type="button" data-cart-dec="${idx}" class="w-6 h-6 hover:bg-slate-100 font-bold text-xs">−</button>
+                  <span class="px-2 text-[11px] font-extrabold">${it.qty}</span>
+                  <button type="button" data-cart-inc="${idx}" class="w-6 h-6 hover:bg-slate-100 font-bold text-xs">+</button>
+                </div>
+              </div>
+              <div class="text-right shrink-0"><div class="font-bold">${inr(it.price * it.qty)}</div><button type="button" data-rm-cart="${idx}" class="text-rose-600 font-bold text-[10px] mt-1">Remove</button></div>
+            </div>`).join('')
+          : `<div class="p-8 text-center text-slate-400">Your cart is empty.</div>`;
+      }
+
+      // Minimal Collapsible My Orders (Screenshot 3!)
+      function renderMyOrders() {
+        if (!session) return;
+        const all = load(ORD_KEY, []);
+        const dboys = load('rps_delivery_ids_v1', []);
+        const mine = all.filter((o) => o.customerId === session.id || String(o.phone || '').replace(/\D/g, '').slice(-10) === session.phone);
+        const list = mine.filter((o) => {
+          if (activeMoFilter === 'All') return true;
+          if (activeMoFilter === 'Delivered') return o.status === 'Delivered' || o.deliveryStatus === 'Delivered';
+          if (activeMoFilter === 'Cancelled') return o.status === 'Cancelled' || o.deliveryStatus === 'Failed';
+          return o.status !== 'Delivered' && o.status !== 'Cancelled' && o.deliveryStatus !== 'Delivered';
+        });
+        $('moCount').textContent = `${list.length} orders`;
+        const el = $('myOrdersContainer');
+        if (!list.length) {
+          el.innerHTML = `<div class="surface-card rounded-2xl bg-white border border-slate-200 p-10 text-center text-slate-400 text-sm">No orders in ${activeMoFilter}.</div>`;
+          return;
+        }
+        const STEPS = ['Pending', 'Confirmed', 'Processing', 'Assigned', 'Picked Up', 'Out for Delivery', 'Delivered'];
+        el.innerHTML = list.map((o) => {
+          const isDel = o.status === 'Delivered' || o.deliveryStatus === 'Delivered';
+          const isCan = o.status === 'Cancelled' || o.deliveryStatus === 'Failed';
+          const isPend = !isDel && !isCan && o.status === 'Pending';
+          const pillCls = isDel ? 'bg-emerald-50 text-emerald-700' : isCan ? 'bg-rose-50 text-rose-700' : isPend ? 'bg-amber-100 text-amber-900' : 'bg-sky-50 text-sky-700';
+          const dotCls = isDel ? 'bg-emerald-500' : isCan ? 'bg-rose-500' : isPend ? 'bg-amber-500' : 'bg-sky-500';
+          const pillTxt = isDel ? 'Delivered' : isCan ? 'Cancelled' : isPend ? 'Pending (Confirm Awaited)' : o.status;
+          const expanded = expandedOrderId === o.id;
+          const db = o.deliveryBoyId ? dboys.find((d) => d.id === o.deliveryBoyId) : null;
+          let stepIdx = 0;
+          if (isDel) stepIdx = 6;
+          else if (o.deliveryStatus === 'Out for Delivery' || o.status === 'Shipped') stepIdx = 5;
+          else if (o.deliveryStatus === 'Picked Up') stepIdx = 4;
+          else if (o.deliveryBoyId) stepIdx = 3;
+          else if (o.status === 'Processing') stepIdx = 2;
+          else if (o.status === 'Confirmed') stepIdx = 1;
+
+          return `
+            <div class="surface-card rounded-2xl bg-white border border-slate-200/90 shadow-sm overflow-hidden">
+              <button type="button" data-toggle-ord="${esc(o.id)}" class="w-full p-4 text-left hover:bg-slate-50/70 transition">
+                <div class="flex items-center gap-2 text-xs mb-2.5">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-bold ${pillCls}"><span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span>${pillTxt}</span>
+                  <span class="text-slate-300">|</span>
+                  <span class="text-slate-500 font-medium">${esc(o.date)}</span>
+                </div>
+                <div class="flex items-center gap-3.5">
+                  <div class="w-14 h-14 shrink-0 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center text-2xl">
+                    ${o.orderPhoto ? `<img src="${o.orderPhoto}" class="w-full h-full object-cover" alt="Order Photo" />` : (o.paymentSlip ? `<img src="${o.paymentSlip}" class="w-full h-full object-cover" alt="Slip" />` : '📦')}
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="font-display font-bold text-xs sm:text-sm text-navy">Order ID: ${esc(o.id)} ${o.orderPhoto ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[9px] font-bold">📸 Photo</span>` : ''}</div>
+                    <div class="text-xs sm:text-sm text-slate-600 truncate">${esc(o.details)}</div>
+                    <div class="font-display font-extrabold text-sm text-navy mt-0.5">${inr(o.total)}</div>
+                  </div>
+                  <span class="text-slate-400 text-xl font-bold px-1">${expanded ? '⌄' : '›'}</span>
+                </div>
+              </button>
+
+              ${expanded ? `
+                <div class="px-4 pb-4 pt-3 border-t border-slate-100 bg-slate-50/70 space-y-2.5">
+                  ${(o.orderPhoto || o.paymentSlip) ? `
+                    <div class="flex flex-wrap gap-2">
+                      ${o.orderPhoto ? `<button type="button" data-zoom-img="${esc(o.id)}" data-zoom-kind="photo" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-bold">📸 View Order Photo</button>` : ''}
+                      ${o.paymentSlip ? `<button type="button" data-zoom-img="${esc(o.id)}" data-zoom-kind="slip" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">🧾 View Payment Slip</button>` : ''}
+                    </div>` : ''}
+                  ${!isCan ? `
+                    <div class="grid grid-cols-7 gap-1">
+                      ${STEPS.map((st, i) => `<div class="text-center"><div class="h-1.5 rounded-full ${i <= stepIdx ? 'bg-emerald-500' : 'bg-slate-200'}"></div><span class="block text-[9px] mt-1 font-bold ${i <= stepIdx ? 'text-emerald-700' : 'text-slate-400'}">${st}</span></div>`).join('')}
+                    </div>` : `<div class="text-xs font-bold text-rose-600">Order cancelled / failed${o.failReason ? ': ' + esc(o.failReason) : ''}</div>`}
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                    <span>Pay: <strong>${esc(o.payMode || 'UPI')}</strong>${o.utr ? ` · UTR: <strong>${esc(o.utr)}</strong>` : ''} · Paid: <strong class="text-emerald-700">${inr(o.paid)}</strong> · Due: <strong class="text-rose-600">${inr(Math.max(0, (o.total || 0) - (o.paid || 0)))}</strong></span>
+                    ${isPend ? `<span class="font-bold text-amber-800">⏳ Admin / Operator confirm karne ka intezar hai</span>` : ''}
+                    ${o.confirmedBy ? `<span class="font-bold text-emerald-700">✓ Confirmed by: ${esc(o.confirmedBy)}</span>` : ''}
+                    ${o.mapsUrl ? `<a href="${esc(o.mapsUrl)}" target="_blank" rel="noopener" class="font-bold text-royal hover:underline">📍 Exact Map Pin ↗</a>` : ''}
+                    ${db ? `<span class="font-bold text-indigo-700">🛵 ${esc(db.name)} (${esc(db.phone)})</span>` : ''}
+                    ${o.deliveryOtp && !isDel ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold">OTP: ${esc(o.deliveryOtp)}</span>` : ''}
+                  </div>
+                </div>` : ''}
+            </div>`;
+        }).join('');
+      }
+
+      function placeOrderObject(details, qty, total, payMode, slip, orderPhoto, utr = '') {
+        const ords = load(ORD_KEY, []);
+        const lat = session.lat ? Number(session.lat) : null;
+        const lng = session.lng ? Number(session.lng) : null;
+        const mapsUrl = (lat && lng) ? `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}` : '';
+        const rec = {
+          id: nextOrderId(ords),
+          date: new Date().toISOString().slice(0, 10),
+          orderTime: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+          source: 'ONLINE',
+          customerId: session.id,
+          customer: session.name,
+          phone: session.phone,
+          address: session.address,
+          lat,
+          lng,
+          mapsUrl,
+          branch: 'Online Order',
+          operatorId: 'ONLINE',
+          operator: 'Customer Portal',
+          deliveryBoyId: '',
+          deliveryOtp: String(1000 + Math.floor(Math.random() * 9000)),
+          categoryId: 'online',
+          categoryName: 'Online Shop',
+          details, qty, total, paid: 0, kharch: 0,
+          payMode,
+          payStatus: payMode === 'COD' ? 'COD Pending' : (utr ? 'Verification Pending (UTR)' : 'Verification Pending'),
+          utr: utr || '',
+          status: 'Pending',
+          confirmedBy: '',
+          orderPhoto: orderPhoto || '',
+          paymentSlip: slip || '',
+          statusHistory: [{ status: `Pending — Waiting Admin/Operator Confirmation (${payMode})`, by: session.id, at: new Date().toLocaleString('en-IN') }]
+        };
+        ords.unshift(rec);
+        save(ORD_KEY, ords);
+        return rec;
+      }
+
+      // Payment / COD Confirmation Flow before ANY order is saved!
+      let pendingCheckout = null;
+      let chkSlipUrl = '';
+      function syncChkPayUI() {
+        const m = document.querySelector('input[name="chkPayMethod"]:checked')?.value || 'UPI';
+        $('chkUpiPanel').classList.toggle('hidden', m !== 'UPI');
+        $('chkCodPanel').classList.toggle('hidden', m !== 'COD');
+        $('chkOptUpiLbl').className = `cursor-pointer rounded-2xl border-2 p-3 flex items-center gap-2 transition ${m === 'UPI' ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 bg-white'}`;
+        $('chkOptCodLbl').className = `cursor-pointer rounded-2xl border-2 p-3 flex items-center gap-2 transition ${m === 'COD' ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-white'}`;
+        $('chkErrMsg').classList.add('hidden');
+      }
+      function openCheckoutConfirm(payload) {
+        pendingCheckout = payload;
+        $('chkSummaryTitle').textContent = payload.details;
+        $('chkSummaryMeta').textContent = `Qty: ${payload.qty} · Customer: ${session.name} (${session.phone})`;
+        $('chkSummaryAddr').textContent = `📍 ${session.address}`;
+        if (session.lat && session.lng) {
+          $('chkCoordsBadge').textContent = `Lat/Lng: ${Number(session.lat).toFixed(5)}, ${Number(session.lng).toFixed(5)}`;
+          $('chkCoordsBadge').classList.remove('hidden');
+        } else {
+          $('chkCoordsBadge').classList.add('hidden');
+        }
+        $('chkSummaryTotal').textContent = inr(payload.total);
+        $('chkUtrInput').value = '';
+        $('chkAgreeBox').checked = false;
+        $('chkErrMsg').classList.add('hidden');
+        // Load Admin's uploaded Payment QR Code live
+        const siteCfg = load('rps_site_settings_v1', {});
+        const qrImg = $('chkQrImg');
+        const qrFb = $('chkQrFallback');
+        if (siteCfg.paymentQr) {
+          qrImg.src = siteCfg.paymentQr; qrImg.classList.remove('hidden'); qrFb.classList.add('hidden');
+        } else {
+          qrImg.classList.add('hidden'); qrFb.classList.remove('hidden');
+        }
+        const targetMethod = payload.defaultPayMode === 'COD' ? 'COD' : 'UPI';
+        const rad = document.querySelector(`input[name="chkPayMethod"][value="${targetMethod}"]`);
+        if (rad) rad.checked = true;
+        $('chkConfirmPlaceBtn').textContent = `✅ Confirm & Place (${inr(payload.total)})`;
+        syncChkPayUI();
+        $('checkoutConfirmModal').classList.remove('hidden');
+      }
+
+      function syncAuthUI() {
+        const ok = Boolean(session);
+        $('authSection').classList.toggle('hidden', ok);
+        $('loggedControls').classList.toggle('hidden', !ok);
+        if (ok) {
+          syncHeaderProfile();
+          $('cuService').innerHTML = SERVICES.map((s) => `<option>${s.emoji} ${s.titleEn} / ${s.titleHi}</option>`).join('');
+          setTab(activeTab);
+          renderCart();
+        } else {
+          document.querySelectorAll('.cust-tab').forEach((s) => s.classList.add('hidden'));
+        }
+      }
+
+      // Wire events
+      $('authTabLogin').addEventListener('click', () => {
+        $('loginForm').classList.remove('hidden'); $('regForm').classList.add('hidden');
+        $('authTabLogin').className = 'flex-1 py-2 rounded-lg bg-white text-indigo-600 shadow-sm text-xs font-bold';
+        $('authTabReg').className = 'flex-1 py-2 rounded-lg text-slate-600 text-xs font-bold';
+      });
+      $('authTabReg').addEventListener('click', () => {
+        $('regForm').classList.remove('hidden'); $('loginForm').classList.add('hidden');
+        $('authTabReg').className = 'flex-1 py-2 rounded-lg bg-white text-indigo-600 shadow-sm text-xs font-bold';
+        $('authTabLogin').className = 'flex-1 py-2 rounded-lg text-slate-600 text-xs font-bold';
+      });
+
+      $('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const u = $('lUser').value.trim().toUpperCase();
+        const p = $('lPass').value.trim();
+        const f = customers.find((c) => (c.id.toUpperCase() === u || c.phone === u) && c.pass === p);
+        if (!f) { $('lErr').textContent = 'Invalid ID/Mobile or Password!'; $('lErr').classList.remove('hidden'); return; }
+        $('lErr').classList.add('hidden');
+        session = { id: f.id, name: f.name, phone: f.phone, address: f.address };
+        save(CSESS_KEY, session); syncAuthUI();
+      });
+
+      $('regForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ph = $('rPhone').value.replace(/\D/g, '').slice(0, 10);
+        const aa = $('rAadhaar').value.replace(/\D/g, '').slice(0, 12);
+        if (ph.length !== 10) return toast('Enter exact 10-digit mobile');
+        if (aa.length !== 12) return toast('Enter exact 12-digit Aadhaar');
+        let max = 500;
+        customers.forEach((c) => { const m = String(c.id).match(/(\d+)$/); if (m) max = Math.max(max, Number(m[1])); });
+        const rec = { id: `CST-${max + 1}`, name: $('rName').value.trim(), phone: ph, aadhaar: aa, address: $('rAddr').value.trim(), pass: $('rPass').value.trim() };
+        customers.unshift(rec); save(CUST_KEY, customers);
+        session = { id: rec.id, name: rec.name, phone: rec.phone, address: rec.address };
+        save(CSESS_KEY, session); toast(`ID Created: ${rec.id}`); syncAuthUI();
+      });
+
+      $('custLogoutBtn').addEventListener('click', () => { session = null; localStorage.removeItem(CSESS_KEY); window.location.href = 'index.html'; });
+      $('themeToggleBtn').addEventListener('click', () => document.body.classList.toggle('dark-mode'));
+
+      document.querySelectorAll('.ctab-btn').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.ctab)));
+      $('headerProfileBtn')?.addEventListener('click', () => setTab('profile'));
+      $('profPhotoInput')?.addEventListener('change', async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const img = await compressImg(f);
+        if (img) {
+          pendingProfPhoto = img;
+          $('profAvatarImg').src = img; $('profAvatarImg').classList.remove('hidden');
+          $('profAvatarInitial').classList.add('hidden');
+          $('profPhotoRemoveBtn').classList.remove('hidden');
+        }
+      });
+      $('profPhotoRemoveBtn')?.addEventListener('click', () => {
+        pendingProfPhoto = '';
+        $('profAvatarImg').src = ''; $('profAvatarImg').classList.add('hidden');
+        $('profAvatarInitial').classList.remove('hidden');
+        $('profPhotoRemoveBtn').classList.add('hidden');
+      });
+      $('profileForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const phone = $('profPhone').value.replace(/\D/g, '').slice(0, 10);
+        const aadhaar = $('profAadhaar').value.replace(/\D/g, '').slice(0, 12);
+        if (phone.length !== 10) return toast('Mobile number exactly 10 digits mandatory hai!');
+        if (aadhaar && aadhaar.length !== 12) return toast('Aadhaar 12 digits ka hona chahiye.');
+        const updated = {
+          name: $('profName').value.trim(),
+          phone,
+          email: $('profEmail').value.trim(),
+          aadhaar,
+          address: $('profAddr').value.trim(),
+          city: $('profCity').value.trim(),
+          pincode: $('profPin').value.replace(/\D/g, '').slice(0, 6),
+          lat: session.lat || null,
+          lng: session.lng || null,
+          mapsUrl: (session.lat && session.lng) ? `https://www.google.com/maps?q=${Number(session.lat).toFixed(6)},${Number(session.lng).toFixed(6)}` : '',
+          photo: pendingProfPhoto
+        };
+        const allC = load(CUST_KEY, []);
+        const idx = allC.findIndex((c) => c.id === session.id);
+        if (idx >= 0) allC[idx] = { ...allC[idx], ...updated };
+        else allC.unshift({ id: session.id, pass: '1234', ...updated });
+        save(CUST_KEY, allC);
+        session = { ...session, ...updated };
+        save(CSESS_KEY, session);
+        syncHeaderProfile();
+        renderProfile();
+        toast('✅ Profile saved successfully!');
+      });
+
+      // ---- Interactive Exact Map Location Picker (Leaflet + OpenStreetMap Nominatim + GPS + Google Maps Pin) ----
+      let mapObj = null;
+      let mapMarker = null;
+      let mapTargetMode = 'profile';
+      let pickedLat = 26.8712;
+      let pickedLng = 81.0235;
+      let pickedAddrObj = { city: 'Lucknow', pincode: '' };
+
+      function updateMapCoordsUI(lat, lng, fetchAddr = true) {
+        pickedLat = Number(lat);
+        pickedLng = Number(lng);
+        const lt = pickedLat.toFixed(6);
+        const lg = pickedLng.toFixed(6);
+        $('mapLatLngText').textContent = `${lt}, ${lg}`;
+        $('mapPreviewGLink').href = `https://www.google.com/maps?q=${lt},${lg}`;
+        if (fetchAddr) {
+          $('mapResolvedAddr').value = 'Fetching exact address...';
+          fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lt}&lon=${lg}&zoom=18&addressdetails=1`)
+            .then((r) => r.json())
+            .then((d) => {
+              if (d && d.display_name) {
+                $('mapResolvedAddr').value = d.display_name;
+                const ad = d.address || {};
+                pickedAddrObj = {
+                  city: ad.city || ad.town || ad.village || ad.state_district || 'Lucknow',
+                  pincode: ad.postcode || ''
+                };
+              } else {
+                $('mapResolvedAddr').value = `${lt}, ${lg}`;
+              }
+            })
+            .catch(() => { $('mapResolvedAddr').value = `${lt}, ${lg}`; });
+        }
+      }
+
+      function openMapPicker(targetMode) {
+        mapTargetMode = targetMode;
+        const startLat = session && session.lat ? Number(session.lat) : 26.8712;
+        const startLng = session && session.lng ? Number(session.lng) : 81.0235;
+        $('mapPickerModal').classList.remove('hidden');
+        setTimeout(() => {
+          if (typeof L === 'undefined') {
+            $('mapResolvedAddr').value = session.address || 'Lucknow';
+            return;
+          }
+          if (!mapObj) {
+            mapObj = L.map('leafletMapBox').setView([startLat, startLng], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapObj);
+            mapMarker = L.marker([startLat, startLng], { draggable: true }).addTo(mapObj);
+            mapMarker.on('dragend', () => {
+              const p = mapMarker.getLatLng();
+              updateMapCoordsUI(p.lat, p.lng, true);
+            });
+            mapObj.on('click', (ev) => {
+              mapMarker.setLatLng(ev.latlng);
+              updateMapCoordsUI(ev.latlng.lat, ev.latlng.lng, true);
+            });
+          } else {
+            mapObj.invalidateSize();
+            mapObj.setView([startLat, startLng], 16);
+            mapMarker.setLatLng([startLat, startLng]);
+          }
+          updateMapCoordsUI(startLat, startLng, true);
+        }, 120);
+      }
+
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-open-map]');
+        if (b) openMapPicker(b.dataset.openMap);
+      });
+      $('closeMapPickerBtn')?.addEventListener('click', () => $('mapPickerModal').classList.add('hidden'));
+      $('mapCancelBtn')?.addEventListener('click', () => $('mapPickerModal').classList.add('hidden'));
+
+      $('mapGpsBtn')?.addEventListener('click', () => {
+        if (!navigator.geolocation) return toast('GPS supported nahi hai.');
+        toast('📍 Fetching GPS location...');
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const { latitude, longitude } = pos.coords;
+            if (mapObj && mapMarker) {
+              mapObj.setView([latitude, longitude], 17);
+              mapMarker.setLatLng([latitude, longitude]);
+            }
+            updateMapCoordsUI(latitude, longitude, true);
+          },
+          () => toast('GPS permission denied — map par click karke pin lagayein.'),
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+
+      $('mapSearchBtn')?.addEventListener('click', () => {
+        const q = $('mapSearchInput').value.trim();
+        if (!q) return;
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`)
+          .then((r) => r.json())
+          .then((arr) => {
+            if (arr && arr[0]) {
+              const lt = Number(arr[0].lat), lg = Number(arr[0].lon);
+              if (mapObj && mapMarker) { mapObj.setView([lt, lg], 16); mapMarker.setLatLng([lt, lg]); }
+              updateMapCoordsUI(lt, lg, true);
+            } else toast('Location nahi mili — aur clearly likhein.');
+          })
+          .catch(() => toast('Search failed.'));
+      });
+
+      $('mapUseLocationBtn')?.addEventListener('click', () => {
+        const addr = $('mapResolvedAddr').value.trim() || `${pickedLat.toFixed(6)}, ${pickedLng.toFixed(6)}`;
+        const mapsUrl = `https://www.google.com/maps?q=${pickedLat.toFixed(6)},${pickedLng.toFixed(6)}`;
+        session = { ...session, address: addr, lat: pickedLat, lng: pickedLng, mapsUrl, city: pickedAddrObj.city || session.city || 'Lucknow', pincode: pickedAddrObj.pincode || session.pincode || '' };
+        save(CSESS_KEY, session);
+        const allC = load(CUST_KEY, []);
+        const idx = allC.findIndex((c) => c.id === session.id);
+        if (idx >= 0) {
+          allC[idx] = { ...allC[idx], address: addr, lat: pickedLat, lng: pickedLng, mapsUrl, city: session.city, pincode: session.pincode };
+          save(CUST_KEY, allC);
+        }
+        if ($('profAddr')) $('profAddr').value = addr;
+        if ($('profCity') && session.city) $('profCity').value = session.city;
+        if ($('profPin') && session.pincode) $('profPin').value = session.pincode;
+        syncProfileCoordsUI(pickedLat, pickedLng);
+        if (mapTargetMode === 'checkout') {
+          $('chkSummaryAddr').textContent = `📍 ${addr}`;
+          $('chkCoordsBadge').textContent = `Lat/Lng: ${pickedLat.toFixed(5)}, ${pickedLng.toFixed(5)}`;
+          $('chkCoordsBadge').classList.remove('hidden');
+        }
+        $('mapPickerModal').classList.add('hidden');
+        toast('✅ Exact location (Lat/Lng) saved!');
+      });
+      $('shopSearch').addEventListener('input', renderCatalog);
+      $('shopCatChips').addEventListener('click', (e) => { const b = e.target.closest('[data-scat]'); if (b) { activeShopCat = b.dataset.scat; renderCatalog(); } });
+
+      $('catalogGrid').addEventListener('click', (e) => {
+        const w = e.target.closest('[data-wish-toggle]');
+        if (w) {
+          e.stopPropagation();
+          const id = w.dataset.wishToggle;
+          if (wishlist.has(id)) wishlist.delete(id); else wishlist.add(id);
+          save(WISH_KEY, [...wishlist]); renderCatalog(); return;
+        }
+        const card = e.target.closest('[data-open-prod]');
+        if (card) openProdModal(card.dataset.openProd);
+      });
+
+      $('closeProdModal').addEventListener('click', () => $('prodModal').classList.add('hidden'));
+      $('pmPrevImg').addEventListener('click', () => { pmImgIdx -= 1; renderPmGallery(); });
+      $('pmNextImg').addEventListener('click', () => { pmImgIdx += 1; renderPmGallery(); });
+      $('pmThumbs').addEventListener('click', (e) => { const b = e.target.closest('[data-pm-thumb]'); if (b) { pmImgIdx = Number(b.dataset.pmThumb); renderPmGallery(); } });
+      $('pmQtyDec').addEventListener('click', () => { pmQty = Math.max(1, pmQty - 1); syncPmQty(); });
+      $('pmQtyInc').addEventListener('click', () => { pmQty = Math.min(999, pmQty + 1); syncPmQty(); });
+      $('pmQtyVal').addEventListener('input', (e) => { pmQty = e.target.value; syncPmQty(); });
+      $('pmColors').addEventListener('click', (e) => { const b = e.target.closest('[data-pick-c]'); if (b) { selColor = b.dataset.pickC; drawModalOpts(); } });
+      $('pmSizes').addEventListener('click', (e) => { const b = e.target.closest('[data-pick-s]'); if (b) { selSize = b.dataset.pickS; drawModalOpts(); } });
+      $('pmAddCartBtn').addEventListener('click', () => {
+        if (!modalProduct) return;
+        cart.push({ id: modalProduct.id, name: modalProduct.name, price: modalProduct.price, color: selColor, size: selSize, qty: pmQty });
+        save(CART_KEY, cart); renderCart(); $('prodModal').classList.add('hidden'); toast(`Added ${pmQty} to Cart!`);
+      });
+
+      $('pmBuyNowBtn').addEventListener('click', () => {
+        if (!modalProduct) return;
+        $('prodModal').classList.add('hidden');
+        openCheckoutConfirm({
+          source: 'buynow',
+          details: `${modalProduct.name} (${selColor}, ${selSize})`,
+          qty: pmQty,
+          total: modalProduct.price * pmQty,
+          defaultPayMode: 'UPI'
+        });
+      });
+
+      $('openCartBtn').addEventListener('click', () => { $('cartBg').classList.remove('hidden'); $('cartDrawer').classList.remove('translate-x-full'); });
+      $('closeCartBtn').addEventListener('click', () => { $('cartBg').classList.add('hidden'); $('cartDrawer').classList.add('translate-x-full'); });
+      $('cartBg').addEventListener('click', () => { $('cartBg').classList.add('hidden'); $('cartDrawer').classList.add('translate-x-full'); });
+      $('cartItemsEl').addEventListener('click', (e) => {
+        const dec = e.target.closest('[data-cart-dec]');
+        if (dec) {
+          const idx = Number(dec.dataset.cartDec);
+          if (cart[idx] && cart[idx].qty > 1) { cart[idx].qty -= 1; save(CART_KEY, cart); renderCart(); }
+          return;
+        }
+        const inc = e.target.closest('[data-cart-inc]');
+        if (inc) {
+          const idx = Number(inc.dataset.cartInc);
+          if (cart[idx]) { cart[idx].qty = Math.min(999, (cart[idx].qty || 1) + 1); save(CART_KEY, cart); renderCart(); }
+          return;
+        }
+        const rm = e.target.closest('[data-rm-cart]');
+        if (rm) { cart.splice(Number(rm.dataset.rmCart), 1); save(CART_KEY, cart); renderCart(); }
+      });
+      $('checkoutCartBtn').addEventListener('click', () => {
+        if (!cart.length) return toast('Cart is empty');
+        const tot = cart.reduce((s, x) => s + x.price * x.qty, 0);
+        const det = cart.map((x) => `${x.name} (${x.color}, ${x.size}) ×${x.qty}`).join(' | ');
+        const firstPhoto = (cart.find((x) => x.orderPhoto) || {}).orderPhoto || '';
+        $('cartBg').classList.add('hidden'); $('cartDrawer').classList.add('translate-x-full');
+        openCheckoutConfirm({
+          source: 'cart',
+          details: det,
+          qty: cart.reduce((s, x) => s + x.qty, 0),
+          total: tot,
+          slip: '',
+          orderPhoto: firstPhoto,
+          defaultPayMode: $('cartPayMode').value === 'COD' ? 'COD' : 'UPI'
+        });
+      });
+
+      $('moFilterPills').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-mo]'); if (!b) return;
+        activeMoFilter = b.dataset.mo;
+        document.querySelectorAll('.mo-btn').forEach((p) => {
+          p.className = p.dataset.mo === activeMoFilter
+            ? 'mo-btn px-4 py-1.5 rounded-full text-xs font-bold border border-slate-900 bg-slate-900 text-white'
+            : 'mo-btn px-4 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700';
+        });
+        renderMyOrders();
+      });
+
+      $('myOrdersContainer').addEventListener('click', (e) => {
+        const zb = e.target.closest('[data-zoom-img]');
+        if (zb) {
+          e.stopPropagation();
+          const o = load(ORD_KEY, []).find((x) => x.id === zb.dataset.zoomImg);
+          const isPhoto = zb.dataset.zoomKind === 'photo';
+          const src = o ? (isPhoto ? o.orderPhoto : o.paymentSlip) : '';
+          if (src) {
+            $('imgZoomTitle').textContent = `${isPhoto ? '📸 Order Photo' : '🧾 Payment Slip'} — ${o.id}`;
+            $('imgZoomEl').src = src;
+            $('imgZoomModal').classList.remove('hidden');
+          }
+          return;
+        }
+        const btn = e.target.closest('[data-toggle-ord]'); if (!btn) return;
+        const id = btn.dataset.toggleOrd;
+        expandedOrderId = expandedOrderId === id ? null : id;
+        renderMyOrders();
+      });
+
+      $('closeImgZoom').addEventListener('click', () => $('imgZoomModal').classList.add('hidden'));
+      $('imgZoomModal').addEventListener('click', (e) => { if (e.target.id === 'imgZoomModal') $('imgZoomModal').classList.add('hidden'); });
+
+      $('customOrderForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const det = `${$('cuService').value} — ${$('cuDetails').value.trim()}`;
+        openCheckoutConfirm({
+          source: 'custom',
+          details: det,
+          qty: Math.max(1, Number($('cuQty').value) || 1),
+          total: Math.max(0, Number($('cuBudget').value) || 0),
+          defaultPayMode: 'UPI'
+        });
+      });
+
+      // Wire Checkout Confirmation Modal Events
+      document.querySelectorAll('input[name="chkPayMethod"]').forEach((r) => r.addEventListener('change', syncChkPayUI));
+      $('closeCheckoutConfirm').addEventListener('click', () => $('checkoutConfirmModal').classList.add('hidden'));
+      $('chkCancelBtn').addEventListener('click', () => $('checkoutConfirmModal').classList.add('hidden'));
+      $('chkCopyUpiBtn').addEventListener('click', () => {
+        navigator.clipboard?.writeText('8765951002').catch(() => {});
+        $('chkCopyUpiBtn').textContent = '✓ Copied';
+        setTimeout(() => { $('chkCopyUpiBtn').textContent = 'Copy No.'; }, 1500);
+      });
+      $('chkConfirmPlaceBtn').addEventListener('click', () => {
+        if (!pendingCheckout) return;
+        const method = document.querySelector('input[name="chkPayMethod"]:checked')?.value || 'UPI';
+        const utr = $('chkUtrInput').value.trim();
+        const err = $('chkErrMsg');
+        if (!$('chkAgreeBox').checked) {
+          err.textContent = 'Kripya confirmation checkbox tick karein.';
+          err.classList.remove('hidden');
+          return;
+        }
+        err.classList.add('hidden');
+        const ord = placeOrderObject(pendingCheckout.details, pendingCheckout.qty, pendingCheckout.total, method, '', '', utr);
+        if (pendingCheckout.source === 'cart') {
+          cart = []; save(CART_KEY, cart); renderCart();
+        } else if (pendingCheckout.source === 'custom') {
+          $('customOrderForm').reset();
+        }
+        pendingCheckout = null;
+        $('checkoutConfirmModal').classList.add('hidden');
+        expandedOrderId = ord.id;
+        setTab('orders');
+        toast(`⏳ Order ${ord.id} received! Status: Pending (Admin / Operator confirm hone ka intezar).`);
+      });
+
+      // Live auto-sync when Admin or Delivery Boy updates status or catalog photos
+      window.addEventListener('storage', (e) => {
+        if (e.key === ORD_KEY && session && activeTab === 'orders') renderMyOrders();
+        if ((e.key === CAT_KEY || e.key === ITEM_PHOTOS_KEY || e.key === 'rps_services_override_v1') && session && activeTab === 'shop') renderCatalog();
+      });
+
+      // Handle ?tab=... and ?buy=<productId> seamless handoff from index.html catalog!
+      const urlParams = new URLSearchParams(window.location.search);
+      const qTab = urlParams.get('tab');
+      if (qTab && ['shop', 'orders', 'custom', 'profile', 'help'].includes(qTab)) activeTab = qTab;
+      const buyId = urlParams.get('buy');
+      const buyCol = urlParams.get('color');
+      const buySiz = urlParams.get('size');
+      const buyQty = Number(urlParams.get('qty')) || 1;
+      let buyOpened = false;
+
+      const origSync = syncAuthUI;
+      syncAuthUI = function () {
+        origSync();
+        if (session && buyId && !buyOpened) {
+          buyOpened = true;
+          openProdModal(buyId);
+          if (buyCol && modalProduct && modalProduct.colors.includes(buyCol)) selColor = buyCol;
+          if (buySiz && modalProduct && modalProduct.sizes.includes(buySiz)) selSize = buySiz;
+          pmQty = Math.max(1, Math.min(999, buyQty));
+          if (modalProduct) { drawModalOpts(); syncPmQty(); }
+        }
+      };
+
+      // Redirect to SINGLE unified login.html if not logged in as Customer!
+      if (!session) {
+        const back = 'customer.html' + window.location.search;
+        window.location.replace(`login.html?next=${encodeURIComponent(back)}&msg=${encodeURIComponent('Shopping & My Orders ke liye pehle Login karein!')}`);
+        return;
+      }
+
+      syncAuthUI();
+      if (urlParams.get('cart') === '1') {
+        $('cartBg').classList.remove('hidden'); $('cartDrawer').classList.remove('translate-x-full');
+      }
+    })();
+  </script>
+</body>
+</html>
