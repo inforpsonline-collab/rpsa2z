@@ -909,14 +909,22 @@
               <div class="flex flex-wrap items-center gap-2 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-amber-950">
                 <span>Assign Duration / अवधि:</span>
                 <select id="adminStudioMonths" class="px-2 py-1 rounded border border-amber-300 bg-white font-bold">
-                  <option value="1">1 Month</option>
-                  <option value="3" selected>3 Months (₹75 Plan)</option>
-                  <option value="6">6 Months</option>
-                  <option value="12">12 Months (1 Year)</option>
+                  <option value="3" selected>3 Months — ₹75</option>
+                  <option value="6">6 Months — ₹150</option>
+                  <option value="9">9 Months — ₹225</option>
+                  <option value="12">1 Year (12 Months) — ₹300</option>
                 </select>
                 <span class="text-[10px] text-amber-800">Renewal par bache hue din mein naye months jud jayenge!</span>
               </div>
               <div id="adminStudioAccessList" class="divide-y divide-slate-200 max-h-60 overflow-y-auto border border-slate-200 rounded-lg text-xs"></div>
+              <!-- Dedicated List: Designer Studio Prime Subscribers -->
+              <div class="pt-3 border-t border-slate-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <h4 class="font-display font-extrabold text-xs sm:text-sm text-indigo-800">👑 Designer Studio Prime Subscribers (Payment Requests &amp; Active List)</h4>
+                  <span id="primeSubsCount" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-bold">0</span>
+                </div>
+                <div id="studioSubscribersList" class="divide-y divide-slate-200 max-h-56 overflow-y-auto border border-indigo-200 rounded-lg bg-indigo-50/30 text-xs"></div>
+              </div>
             </div>
           </div>
 
