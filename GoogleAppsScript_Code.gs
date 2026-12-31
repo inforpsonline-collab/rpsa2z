@@ -15,6 +15,7 @@
  */
 
 const FOLDER_NAME = 'RPS_A2Z_DATABASE';
+const SHEET_ID = '15EPCSxa59b5yYs4waU7HjpDiKFH_8qXWO50JJZi3J3g';
 const SHEET_NAME = 'RPS_A2Z_MASTER_DB';
 
 function getOrCreateFolder_() {
@@ -30,6 +31,13 @@ function getOrCreateFolder_() {
 }
 
 function getOrCreateSheet_() {
+  if (SHEET_ID) {
+    try { return SpreadsheetApp.openById(SHEET_ID); } catch (e) {}
+  }
+  try {
+    const active = SpreadsheetApp.getActiveSpreadsheet();
+    if (active) return active;
+  } catch (e) {}
   const props = PropertiesService.getScriptProperties();
   const savedId = props.getProperty('RPS_SHEET_ID');
   if (savedId) {
