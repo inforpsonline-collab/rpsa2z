@@ -39,8 +39,8 @@
       <!-- Left: Back + Clean Brand Wordmark (No Duplicate Icon!) -->
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" onclick="history.length > 1 ? history.back() : (location.href='index.html')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">←</button>
-        <a href="index.html" class="font-display font-extrabold text-sm sm:text-base tracking-tight whitespace-nowrap">
-          <span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span> <span style="color:#1D3B8B">A2Z</span>
+        <a href="index.html" class="font-display font-extrabold text-xs sm:text-sm tracking-tight whitespace-nowrap">
+          <span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span> <span style="color:#1D3B8B">A2Z SERVICES</span>
         </a>
       </div>
 
@@ -924,6 +924,7 @@
                     </div>` : `<div class="text-xs font-bold text-rose-600">Order cancelled / failed${o.failReason ? ': ' + esc(o.failReason) : ''}</div>`}
                   <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
                     <span>Pay: <strong>${esc(o.payMode || 'UPI')}</strong>${o.utr ? ` · UTR: <strong>${esc(o.utr)}</strong>` : ''} · Paid: <strong class="text-emerald-700">${inr(o.paid)}</strong> · Due: <strong class="text-rose-600">${inr(Math.max(0, (o.total || 0) - (o.paid || 0)))}</strong></span>
+                    <button type="button" data-dl-cust-pdf="${esc(o.id)}" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-extrabold">📄 Download PDF Invoice</button>
                     ${isPend ? `<span class="font-bold text-amber-800">⏳ Admin / Operator confirm karne ka intezar hai</span>` : ''}
                     ${o.confirmedBy ? `<span class="font-bold text-emerald-700">✓ Confirmed by: ${esc(o.confirmedBy)}</span>` : ''}
                     ${o.mapsUrl ? `<a href="${esc(o.mapsUrl)}" target="_blank" rel="noopener" class="font-bold text-royal hover:underline">📍 Exact Map Pin ↗</a>` : ''}
@@ -1359,6 +1360,46 @@
       });
 
       $('myOrdersContainer').addEventListener('click', (e) => {
+        const pdfBtn = e.target.closest('[data-dl-cust-pdf]');
+        if (pdfBtn) {
+          e.stopPropagation();
+          const o = load(ORD_KEY, []).find((x) => x.id === pdfBtn.dataset.dlCustPdf);
+          if (o) {
+            const tot = Number(o.total) || 0, pd = Number(o.paid) || 0, due = Math.max(0, tot - pd);
+            const w = window.open('', '_blank', 'width=520,height=720');
+            if (!w) return toast('Popup allow karein PDF print karne ke liye.');
+            w.document.write(`<!DOCTYPE html><html><head><title>Invoice ${esc(o.id)}</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#0F172A}</style></head><body>
+              <div style="border:2px solid #0F172A;border-radius:14px;overflow:hidden;max-width:440px;margin:auto">
+                <div style="height:6px;background:linear-gradient(90deg,#FF2E7E,#00B4FF,#FBBF24,#10B981)"></div>
+                <div style="background:linear-gradient(135deg,#0F172A,#1D3B8B);color:#fff;padding:16px;text-align:center">
+                  <div style="display:inline-block;background:#fff;padding:4px 12px;border-radius:8px;font-weight:900;font-size:18px"><span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span> <span style="color:#1D3B8B">A2Z SERVICES</span></div>
+                  <div style="font-size:11px;margin-top:6px;color:#CBD5E1">Kamta (Gomti Nagar) &amp; Verma Market (Samesi-Nagram), Lucknow</div>
+                  <div style="font-size:11px;color:#FCD34D;font-weight:700">Helpdesk: 8765951002 · 9112559641</div>
+                </div>
+                <div style="padding:14px;background:#F1F5F9;display:flex;justify-content:space-between;font-size:12px">
+                  <div><strong>Order ID:</strong> <span style="color:#AD1D6B;font-weight:900">${esc(o.id)}</span></div>
+                  <div><strong>${esc(o.status || 'Pending')}</strong></div>
+                  <div>${esc(o.date || '')}</div>
+                </div>
+                <div style="padding:14px;font-size:12px;line-height:1.6">
+                  <div><strong>Customer:</strong> ${esc(o.customer)} (${esc(o.phone)})</div>
+                  <div><strong>Address:</strong> ${esc(o.address || '')}</div>
+                  <hr style="border:none;border-top:1px dashed #CBD5E1;margin:10px 0"/>
+                  <div><strong>Item / Work:</strong> ${esc(o.details)}</div>
+                  <div><strong>Quantity:</strong> ${o.qty || 1}</div>
+                  <hr style="border:none;border-top:1px dashed #CBD5E1;margin:10px 0"/>
+                  <div style="display:flex;justify-content:space-between"><span>Total Amount</span><strong>${inr(tot)}</strong></div>
+                  <div style="display:flex;justify-content:space-between;color:#059669"><span>Paid (${esc(o.payMode || 'UPI')})</span><strong>${inr(pd)}</strong></div>
+                  <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:900;color:${due > 0 ? '#E11D48' : '#059669'};margin-top:6px"><span>${due > 0 ? 'Pending Due' : 'Status'}</span><span>${due > 0 ? inr(due) : 'PAID ✓'}</span></div>
+                  ${o.deliveryOtp ? `<div style="margin-top:10px;text-align:center;background:#FEF3C7;border:1px solid #F59E0B;border-radius:8px;padding:5px;font-weight:800">Delivery OTP: ${esc(o.deliveryOtp)}</div>` : ''}
+                  <div style="margin-top:12px;text-align:center;font-size:10px;color:#64748B">Thank you for shopping with RPS A2Z SERVICES!</div>
+                </div>
+              </div>
+              <script>window.onload=function(){window.print();};<\/script></body></html>`);
+            w.document.close();
+          }
+          return;
+        }
         const zb = e.target.closest('[data-zoom-img]');
         if (zb) {
           e.stopPropagation();
