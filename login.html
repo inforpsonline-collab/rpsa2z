@@ -136,6 +136,12 @@
     © 2026 <strong>RPS A2Z SERVICES</strong> · Lucknow · Help: <a href="tel:+918765951002" class="text-royal font-bold">8765951002</a>
   </footer>
 
+  <script>
+    // Single-URL consolidation: redirect standalone login.html visits into index.html unified modal!
+    if (window.top === window.self && !new URLSearchParams(window.location.search).get('standalone')) {
+      window.location.replace('./?open=login');
+    }
+  </script>
   <script src="google-sync.js"></script>
   <script>
     (() => {
