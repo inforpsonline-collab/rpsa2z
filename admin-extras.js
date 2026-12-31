@@ -161,10 +161,10 @@
           </div>
           <form id="cloudSettingsForm" class="space-y-2 text-xs">
             <div>
-              <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Your Google Drive Link (Master Server Reference)</label>
+              <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Your Google Sheet Link (Data Master DB)</label>
               <div class="flex gap-1.5">
-                <input id="clDriveUrl" type="url" value="https://drive.google.com/drive/my-drive" placeholder="https://drive.google.com/drive/my-drive" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50" />
-                <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy font-bold whitespace-nowrap">Open ↗</a>
+                <input id="clDriveUrl" type="url" value="https://docs.google.com/spreadsheets/d/1w7I4YtKEJDrmDS4vyPGs0pC6OA4GNSvE0SWfWmGTYyU/edit" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50" />
+                <a href="https://docs.google.com/spreadsheets/d/1w7I4YtKEJDrmDS4vyPGs0pC6OA4GNSvE0SWfWmGTYyU/edit" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold whitespace-nowrap">Open Sheet ↗</a>
               </div>
             </div>
             <div>
@@ -393,11 +393,15 @@
       : `<tr><td colspan="${lastReportRows.head.length}" class="p-4 text-center text-slate-500">No data for this report yet.</td></tr>`;
   }
 
+  const DEFAULT_SHEET_WEBAPP = 'https://script.google.com/macros/s/AKfycbzfEs4mnwi595zfRFLZ99IJkxzpQKMnb9XsQcurpCnbFfA7QjXvzu1JQw6xD4TJOvjH/exec';
+  const DEFAULT_SHEET_LINK = 'https://docs.google.com/spreadsheets/d/1w7I4YtKEJDrmDS4vyPGs0pC6OA4GNSvE0SWfWmGTYyU/edit';
+
   function syncDrivePill() {
     const pill = document.getElementById('driveSyncPill');
     const badge = document.getElementById('cloudSyncStatusBadge');
-    const cs = load(CLOUD_KEY, { sheetUrl: '', lastSync: '' });
-    const connected = Boolean(cs.sheetUrl && /^https:\/\/script\.google\.com\//i.test(cs.sheetUrl));
+    const cs = load(CLOUD_KEY, { sheetUrl: DEFAULT_SHEET_WEBAPP, lastSync: '' });
+    const effUrl = (cs.sheetUrl || '').trim() || DEFAULT_SHEET_WEBAPP;
+    const connected = Boolean(effUrl && /^https:\/\/script\.google\.com\//i.test(effUrl));
     if (pill) {
       pill.textContent = connected ? `☁️ Drive Synced` : '☁️ Drive Setup';
       pill.className = connected
@@ -405,7 +409,7 @@
         : 'hidden md:inline-flex items-center gap-1 px-2 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold';
     }
     if (badge) {
-      badge.textContent = connected ? (cs.lastSync ? `Synced: ${cs.lastSync}` : 'Connected') : 'Setup Needed';
+      badge.textContent = connected ? (cs.lastSync ? `Synced: ${cs.lastSync}` : 'Connected Live') : 'Setup Needed';
       badge.className = connected
         ? 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold'
         : 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold';
@@ -413,10 +417,10 @@
   }
 
   function renderCloud() {
-    const cs = load(CLOUD_KEY, { driveUrl: 'https://drive.google.com/drive/my-drive', sheetUrl: '', driveId: '', autoSync: true, autoBackup: true });
+    const cs = load(CLOUD_KEY, { driveUrl: DEFAULT_SHEET_LINK, sheetUrl: DEFAULT_SHEET_WEBAPP, driveId: '', autoSync: true, autoBackup: true });
     const du = document.getElementById('clDriveUrl');
-    if (du) du.value = cs.driveUrl || 'https://drive.google.com/drive/my-drive';
-    document.getElementById('clSheetUrl').value = cs.sheetUrl || '';
+    if (du) du.value = cs.driveUrl || DEFAULT_SHEET_LINK;
+    document.getElementById('clSheetUrl').value = cs.sheetUrl || DEFAULT_SHEET_WEBAPP;
     document.getElementById('clDriveId').value = cs.driveId || '';
     document.getElementById('clAutoBackup').checked = cs.autoSync !== false;
     syncDrivePill();
