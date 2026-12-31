@@ -8,8 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -1157,11 +1156,31 @@
         }
       }
 
-      function openMapPicker(targetMode) {
+      let leafletLoadingPromise = null;
+      function loadLeafletLazy() {
+        if (typeof L !== 'undefined') return Promise.resolve();
+        if (leafletLoadingPromise) return leafletLoadingPromise;
+        leafletLoadingPromise = new Promise((resolve) => {
+          const css = document.createElement('link');
+          css.rel = 'stylesheet';
+          css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+          document.head.appendChild(css);
+          const js = document.createElement('script');
+          js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+          js.onload = resolve;
+          js.onerror = resolve;
+          document.head.appendChild(js);
+        });
+        return leafletLoadingPromise;
+      }
+
+      async function openMapPicker(targetMode) {
         mapTargetMode = targetMode;
         const startLat = session && session.lat ? Number(session.lat) : 26.8712;
         const startLng = session && session.lng ? Number(session.lng) : 81.0235;
         $('mapPickerModal').classList.remove('hidden');
+        $('mapResolvedAddr').value = 'Loading map...';
+        await loadLeafletLazy();
         setTimeout(() => {
           if (typeof L === 'undefined') {
             $('mapResolvedAddr').value = session.address || 'Lucknow';
@@ -1441,6 +1460,12 @@
         const back = 'customer.html' + window.location.search;
         window.location.replace(`login.html?next=${encodeURIComponent(back)}&msg=${encodeURIComponent('Shopping & My Orders ke liye pehle Login karein!')}`);
         return;
+      }
+
+      // Hide duplicate back/logout when running inside index.html unified workspace overlay
+      if (window.top !== window.self) {
+        $('custLogoutBtn')?.classList.add('hidden');
+        document.querySelector('header button[onclick*="history"]')?.classList.add('hidden');
       }
 
       syncAuthUI();
