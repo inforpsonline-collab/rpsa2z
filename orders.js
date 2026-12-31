@@ -1859,11 +1859,24 @@
     a.click();
     toast('Full JSON backup downloaded!');
   });
+  function loadXlsxLazy() {
+    if (typeof XLSX !== 'undefined') return Promise.resolve(true);
+    return new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+      s.onload = () => resolve(typeof XLSX !== 'undefined');
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+  }
+
   // Excel / CSV Upload (.xlsx, .xls, .csv) -> Normalizes ALL Order IDs with RPS- prefix & syncs to Google Drive!
-  $('uploadExcelInput')?.addEventListener('change', (e) => {
+  $('uploadExcelInput')?.addEventListener('change', async (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
-    if (typeof XLSX === 'undefined') {
+    toast('Loading Excel reader...');
+    const okLib = await loadXlsxLazy();
+    if (!okLib) {
       toast('Excel library load nahi hui — internet check karein.');
       e.target.value = '';
       return;
