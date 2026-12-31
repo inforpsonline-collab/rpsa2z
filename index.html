@@ -6,6 +6,8 @@
   <title>RPS A2Z SERVICES | Printing, Photo Frames, Design &amp; Digital Solutions in Lucknow</title>
   <meta name="description" content="RPS A2Z SERVICES Lucknow — Printing, Wedding Cards, Photo Frames, Acrylic Frames, Graphic Designing, Videography, Excel MIS &amp; Google Apps Script Solutions. 2 Branches: Kamta &amp; Verma Market." />
   <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" media="print" onload="this.media='all'" />
@@ -73,9 +75,8 @@
         <input id="catSearch" type="search" placeholder="Search photo frames, wedding cards, mugs, MIS..." class="w-full px-4 py-2 rounded-full border border-slate-300 bg-slate-50 text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
       </div>
 
-      <!-- Clean Nav Actions: Default shows ONLY Help + Login! -->
+      <!-- Clean Nav Actions: Single button per role (NO duplicate options!) -->
       <nav class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button type="button" id="navMyOrdersBtn" class="hidden px-2.5 sm:px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold whitespace-nowrap">📦 My Orders</button>
         <a href="#help" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold whitespace-nowrap">💬 Helpdesk</a>
         <button type="button" id="loginAccountBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:brightness-105 text-white text-xs font-bold whitespace-nowrap">👤 Login</button>
       </nav>
@@ -517,27 +518,18 @@
       const isAdmin = Boolean(adminSess && adminSess.role === 'admin');
       let pendingLoginTarget = '';
 
-      // Unified Workspace Overlay Controller (Everything inside ONE URL!)
+      // Unified Workspace Overlay Controller (Everything inside ONE URL, zero duplicate nav bars!)
       function openWorkspace(url, label) {
         $('wsTitleLabel').textContent = label || 'RPS A2Z Workspace';
         const curAdmin = load(ASESS_KEY, null);
-        const curCust = load(CSESS_KEY, null);
+        // Only show workspace switcher pills for Admin (switching between separate modules);
+        // Customer dashboard already has its own single Shop|My Orders|Custom|Profile|Helpdesk bar!
         if (curAdmin && curAdmin.role === 'admin') {
           $('wsQuickPills').innerHTML = [
             ['orders.html?tab=dashboard', '📊 Admin'],
-            ['orders.html?tab=add-order', '📝 Entry'],
-            ['orders.html?tab=customers', '👥 Orders'],
-            ['orders.html?tab=admin', '🛍️ Catalog'],
             ['delivery.html', '🛵 Delivery'],
             ['seller-register.html', '🏪 Seller']
-          ].map(([u, t]) => `<button type="button" data-ws-nav="${u}" class="px-2 py-1 rounded bg-white/10 hover:bg-white/25">${t}</button>`).join('');
-        } else if (curCust) {
-          $('wsQuickPills').innerHTML = [
-            ['customer.html?tab=shop', '🏪 Shop'],
-            ['customer.html?tab=orders', '📦 My Orders'],
-            ['customer.html?tab=profile', '👤 Profile'],
-            ['customer.html?tab=help', '💬 Helpdesk']
-          ].map(([u, t]) => `<button type="button" data-ws-nav="${u}" class="px-2 py-1 rounded bg-white/10 hover:bg-white/25">${t}</button>`).join('');
+          ].map(([u, t]) => `<button type="button" data-ws-nav="${u}" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/25">${t}</button>`).join('');
         } else {
           $('wsQuickPills').innerHTML = '';
         }
@@ -568,10 +560,8 @@
         const av = sess.photo
           ? `<img src="${esc(sess.photo)}" class="w-5 h-5 rounded-full object-cover border border-white/70" alt="" />`
           : `<span class="w-5 h-5 rounded-full bg-white/25 flex items-center justify-center text-[10px] font-extrabold">${esc(sess.name.charAt(0).toUpperCase())}</span>`;
-        $('loginAccountBtn').innerHTML = `${av}<span>${esc(sess.name.split(' ')[0])}</span>`;
-        $('loginAccountBtn').addEventListener('click', () => openWorkspace('customer.html?tab=profile', `👤 ${sess.name} — Customer Portal`));
-        $('navMyOrdersBtn')?.classList.remove('hidden');
-        $('navMyOrdersBtn')?.addEventListener('click', () => openWorkspace('customer.html?tab=orders', '📦 My Orders'));
+        $('loginAccountBtn').innerHTML = `${av}<span>${esc(sess.name.split(' ')[0])} · Shop</span>`;
+        $('loginAccountBtn').addEventListener('click', () => openWorkspace('customer.html?tab=shop', `🏪 ${sess.name} — Shopping Dashboard`));
       } else if (isAdmin) {
         $('loginAccountBtn').textContent = '👑 Admin';
         $('loginAccountBtn').addEventListener('click', () => openWorkspace('orders.html?tab=dashboard', '👑 Admin CRM Dashboard'));
@@ -1026,6 +1016,13 @@
       window.addEventListener('storage', (e) => {
         if (e.key === CAT_KEY || e.key === ITEM_PHOTOS_KEY || e.key === 'rps_services_override_v1') render();
       });
+      // Single-URL query trigger (?open=login | ?open=shop | ?open=orders | ?open=admin | ?open=delivery)
+      const _openQ = new URLSearchParams(window.location.search).get('open');
+      if (_openQ === 'login') openLoginModal('', '');
+      else if (_openQ === 'shop' && sess) openWorkspace('customer.html?tab=shop', `🏪 ${sess.name} — Shopping Dashboard`);
+      else if (_openQ === 'orders' && sess) openWorkspace('customer.html?tab=orders', '📦 My Orders');
+      else if (_openQ === 'admin' && isAdmin) openWorkspace('orders.html?tab=dashboard', '👑 Admin CRM Dashboard');
+      else if (_openQ === 'delivery') openWorkspace('delivery.html', '🛵 Delivery Partner Panel');
       render();
     })();
   </script>
