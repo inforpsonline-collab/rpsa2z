@@ -197,6 +197,9 @@
       </div>
     </section>
 
+    <!-- LIVE WEBSITE ADS / PROMO BANNERS STRIP (Managed from Admin Panel) -->
+    <section id="websiteAdsStrip" class="hidden max-w-7xl mx-auto px-3 sm:px-6 pt-6"></section>
+
     <!-- PRODUCT CATALOG SECTION (Click product -> Order Details Modal -> Customer Dashboard!) -->
     <section id="catalog" class="max-w-7xl mx-auto px-3 sm:px-6 py-10 sm:py-12 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
@@ -449,8 +452,8 @@
       <button type="button" id="closeUnifiedLoginBtn" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-lg font-bold">&times;</button>
       <div class="p-6">
         <div class="text-center mb-4">
-          <h2 class="font-display font-extrabold text-2xl text-navy">
-            Login to <span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span> <span style="color:#1D3B8B">A2Z</span>
+          <h2 class="font-display font-extrabold text-xl text-navy">
+            Login to <span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span> <span style="color:#1D3B8B">A2Z SERVICES</span>
           </h2>
           <p id="ulNotice" class="text-xs text-slate-500 mt-1">Apni ID ya Mobile Number aur Password dalein</p>
         </div>
@@ -518,8 +521,12 @@
       const isAdmin = Boolean(adminSess && adminSess.role === 'admin');
       let pendingLoginTarget = '';
 
-      // Unified Workspace Overlay Controller (Everything inside ONE URL, zero duplicate nav bars!)
+      // Unified Workspace Overlay Controller (Everything inside ONE URL, zero duplicate/nested bars!)
       function openWorkspace(url, label) {
+        if (window.top !== window.self) {
+          window.top.location.href = url;
+          return;
+        }
         $('wsTitleLabel').textContent = label || 'RPS A2Z Workspace';
         const curAdmin = load(ASESS_KEY, null);
         // Only show workspace switcher pills for Admin (switching between separate modules);
@@ -1013,8 +1020,28 @@
       });
 
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('prodModal').classList.add('hidden'); });
+      // Render live Website Ads / Promo Banners from Admin Panel
+      function renderWebsiteAds() {
+        const ads = load('rps_website_ads_v1', []);
+        const box = $('websiteAdsStrip');
+        if (!box) return;
+        if (!ads.length) { box.classList.add('hidden'); return; }
+        box.classList.remove('hidden');
+        box.innerHTML = `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">${ads.map((a) => `
+          <a href="${esc(a.link || '#catalog')}" ${a.link && /^https?:\/\//i.test(a.link) ? 'target="_blank" rel="noopener"' : ''} class="group rounded-2xl bg-gradient-to-r from-[#0F172A] via-[#1D3B8B] to-[#AD1D6B] text-white p-3.5 flex items-center gap-3 shadow-md hover:brightness-110 transition overflow-hidden">
+            ${a.image ? `<img src="${esc(a.image)}" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-white/25" alt="" />` : `<div class="w-14 h-14 rounded-xl bg-white/15 flex items-center justify-center text-2xl shrink-0">📢</div>`}
+            <div class="min-w-0 flex-1">
+              ${a.tag ? `<span class="inline-block px-2 py-0.5 rounded-full bg-amber text-navy text-[9px] font-extrabold uppercase mb-1">${esc(a.tag)}</span>` : ''}
+              <div class="font-display font-extrabold text-sm leading-tight truncate">${esc(a.title)}</div>
+              ${a.subtitle ? `<div class="text-[11px] text-slate-200 truncate mt-0.5">${esc(a.subtitle)}</div>` : ''}
+            </div>
+          </a>`).join('')}</div>`;
+      }
+      renderWebsiteAds();
+
       window.addEventListener('storage', (e) => {
         if (e.key === CAT_KEY || e.key === ITEM_PHOTOS_KEY || e.key === 'rps_services_override_v1') render();
+        if (e.key === 'rps_website_ads_v1') renderWebsiteAds();
       });
       // Single-URL query trigger (?open=login | ?open=shop | ?open=orders | ?open=admin | ?open=delivery)
       const _openQ = new URLSearchParams(window.location.search).get('open');
