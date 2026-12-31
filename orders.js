@@ -1,0 +1,1996 @@
+(() => {
+  const KEYS = {
+    orders: 'rps_customer_orders_v1',
+    expenses: 'rps_shop_expenses_v1',
+    stock: 'rps_stock_items_v1',
+    sellers: 'rps_seller_purchases_v1',
+    rent: 'rps_shop_rent_v1',
+    operators: 'rps_operator_ids_v1',
+    delivery: 'rps_delivery_ids_v1',
+    session: 'rps_active_session_v1',
+    allow: 'rps_home_allowed_v1',
+    regSellers: 'rps_registered_sellers_v1',
+    catalog: 'rps_photo_catalog_v1',
+    itemPhotos: 'rps_item_photos_v1',
+    siteSettings: 'rps_site_settings_v1',
+    adminCreds: 'rps_admin_creds_v1'
+  };
+
+  let SERVICES = window.loadSyncedServices();
+  const CFG = window.RPS_CONFIG;
+  const THEMES = window.RPS_THEME_PRESETS;
+  const $ = (id) => document.getElementById(id);
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function inr(num) {
+    return '₹' + Math.round(Number(num) || 0).toLocaleString('en-IN');
+  }
+
+  function todayISO() {
+    const d = new Date();
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  }
+
+  function monthISO() {
+    return todayISO().slice(0, 7);
+  }
+
+  function slug(str) {
+    return String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'id-' + Date.now();
+  }
+
+  function load(key, fallback) {
+    try {
+      const r = localStorage.getItem(key);
+      return r ? JSON.parse(r) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function save(key, val) {
+    localStorage.setItem(key, JSON.stringify(val));
+  }
+
+  // Default seed records so Operator & Delivery Boy IDs are immediately ready
+  let orders = load(KEYS.orders, []);
+  let expenses = load(KEYS.expenses, []);
+  let stock = load(KEYS.stock, [
+    { id: 'STK-1', name: '12×18 NT HD Sheet Frame', qty: 10, min: 4, unit: 'Pcs', rate: 260 },
+    { id: 'STK-2', name: 'A4 (8×12) Frame', qty: 15, min: 5, unit: 'Pcs', rate: 110 },
+    { id: 'STK-3', name: 'Glossy Photo Paper A4', qty: 3, min: 5, unit: 'Pack', rate: 320 }
+  ]);
+  let sellers = load(KEYS.sellers, []);
+  let rentRecords = load(KEYS.rent, []);
+  let operatorIds = load(KEYS.operators, [
+    { id: 'OP-101', name: 'Admin', pin: '1234', branch: 'Kamta, Gomti Nagar' }
+  ]);
+  let deliveryBoys = load(KEYS.delivery, [
+    { id: 'DB-201', name: 'Delivery Boy 1', phone: '8765951002', pin: '1234' }
+  ]);
+  let session = load(KEYS.session, null);
+  if (!session || !session.role || !['admin', 'operator', 'delivery'].includes(session.role)) {
+    window.location.replace(`login.html?next=${encodeURIComponent('orders.html' + window.location.search)}`);
+    return;
+  }
+  let regSellers = load(KEYS.regSellers, []);
+  let photoCatalog = load(KEYS.catalog, []);
+  let itemPhotos = load(KEYS.itemPhotos, {});
+  let siteSettings = load(KEYS.siteSettings, { headline: '', subtext: '', offerText: '' });
+  let editingOrderId = null;
+  let editingCatProdId = null;
+  let pendingCatPhotos = [];
+  let pendingOrderPhoto = '';
+  let activeOperatorFilter = 'All';
+  let activeDbStatusPill = 'All';
+
+  function getImgs(val) {
+    if (Array.isArray(val)) return val.filter(Boolean).slice(0, 4);
+    if (typeof val === 'string' && val) return [val];
+    return [];
+  }
+  function getProdImgs(p) {
+    if (Array.isArray(p.images) && p.images.length) return p.images.filter(Boolean).slice(0, 4);
+    if (p.image) return [p.image];
+    return getImgs(itemPhotos[p.id]);
+  }
+  function renderCatFormPreviews() {
+    const box = $('catProdPhotosPreview');
+    if (!box) return;
+    box.innerHTML = pendingCatPhotos.map((src, i) => `
+      <div class="relative w-12 h-12 rounded-lg overflow-hidden border border-indigo-300 bg-white">
+        <img src="${esc(src)}" class="w-full h-full object-cover" alt="Photo ${i + 1}" />
+        <button type="button" data-rm-form-photo="${i}" class="absolute top-0 right-0 w-4 h-4 bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center rounded-bl">&times;</button>
+      </div>`).join('') + (pendingCatPhotos.length < 4 ? `<span class="text-[10px] text-slate-500 self-center">${pendingCatPhotos.length}/4 photos</span>` : `<span class="text-[10px] text-emerald-700 font-bold self-center">4/4 Max</span>`);
+  }
+  function resetCatProdForm() {
+    editingCatProdId = null;
+    pendingCatPhotos = [];
+    $('catalogForm')?.reset();
+    if ($('catProdSubmitBtn')) $('catProdSubmitBtn').textContent = '+ Add Catalog Product';
+    $('catProdCancelEdit')?.classList.add('hidden');
+    renderCatFormPreviews();
+  }
+
+  // Persist initial stock/operator defaults once
+  if (!localStorage.getItem(KEYS.stock)) save(KEYS.stock, stock);
+  if (!localStorage.getItem(KEYS.operators)) save(KEYS.operators, operatorIds);
+  if (!localStorage.getItem(KEYS.delivery)) save(KEYS.delivery, deliveryBoys);
+
+  // ---- Loader (ONLY for Refresh / Save / Import!) ----
+  let loaderTimer = null;
+  function showLoader(label = 'Refreshing Data...', ms = 480, cb = null) {
+    const ov = $('rpsLoader');
+    $('rpsLoaderText').textContent = label;
+    ov.classList.remove('hidden');
+    clearTimeout(loaderTimer);
+    loaderTimer = setTimeout(() => {
+      if (cb) cb();
+      ov.classList.add('hidden');
+    }, ms);
+  }
+
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(window.__rpsT);
+    window.__rpsT = setTimeout(() => el.classList.add('hidden'), 2400);
+  }
+
+  // ---- Tabs (Instant — zero spinner!) ----
+  const TAB_TITLES = {
+    dashboard: '📊 Dashboard',
+    'add-order': '📝 Add New Order',
+    customers: '👥 Customers Details',
+    stock: '📦 Stock Available',
+    sellers: '🏪 Seller / Purchase Ledger',
+    rent: '🏠 Shop Rent Manager',
+    operators: '🧑‍💼 Operator & Delivery Summary',
+    monthly: '📅 Monthly Summary & Expenses',
+    admin: '⚙️ Admin Panel'
+  };
+
+  function switchTab(tabId) {
+    if (session.role === 'delivery' && !['customers', 'dashboard'].includes(tabId)) {
+      toast('Delivery Boy view: Customers Details & Dashboard only');
+      tabId = 'customers';
+    }
+    document.querySelectorAll('.dash-view').forEach((v) => v.classList.add('hidden'));
+    $(`view-${tabId}`)?.classList.remove('hidden');
+    document.querySelectorAll('.dash-nav-btn[data-tab]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tab === tabId);
+    });
+    $('activeViewTitle').textContent = TAB_TITLES[tabId] || 'Dashboard';
+    closeSidebar();
+    renderAll();
+  }
+
+  function openSidebar() {
+    $('dashSidebar').classList.remove('-translate-x-full');
+    $('sidebarBackdrop').classList.remove('hidden');
+  }
+  function closeSidebar() {
+    $('dashSidebar').classList.add('-translate-x-full');
+    $('sidebarBackdrop').classList.add('hidden');
+  }
+
+  function updateSessionUI() {
+    const badge = $('activeSessionBadge');
+    const roleLabel = $('sidebarRoleLabel');
+    if (session.role === 'admin') {
+      badge.textContent = '👑 Admin';
+      roleLabel.textContent = 'Admin';
+    } else if (session.role === 'operator') {
+      badge.textContent = `🧑‍💼 ${session.id} (${session.name})`;
+      roleLabel.textContent = session.id;
+    } else {
+      badge.textContent = `🛵 ${session.id} (${session.name})`;
+      roleLabel.textContent = session.id;
+    }
+  }
+
+  // ---- Helpers ----
+  function nextOrderId() {
+    let maxNum = 1000;
+    orders.forEach((o) => {
+      const m = String(o.id || '').match(/(\d+)$/);
+      if (m) maxNum = Math.max(maxNum, Number(m[1]));
+    });
+    return `RPS-${maxNum + 1}`;
+  }
+
+  function statusClass(st) {
+    const map = {
+      New: 'bg-sky-50 text-sky-700 border-sky-200',
+      Pending: 'bg-amber-50 text-amber-800 border-amber-200',
+      Confirmed: 'bg-blue-50 text-blue-700 border-blue-200',
+      Processing: 'bg-purple-50 text-purple-700 border-purple-200',
+      Designing: 'bg-purple-50 text-purple-700 border-purple-200',
+      Printing: 'bg-amber-50 text-amber-800 border-amber-200',
+      Ready: 'bg-cyan-50 text-cyan-800 border-cyan-200',
+      Shipped: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+      Assigned: 'bg-sky-50 text-sky-700 border-sky-200',
+      Accepted: 'bg-cyan-50 text-cyan-800 border-cyan-200',
+      'Picked Up': 'bg-violet-50 text-violet-700 border-violet-200',
+      'Out for Delivery': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+      Delivered: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      Cancelled: 'bg-rose-50 text-rose-700 border-rose-200',
+      Returned: 'bg-orange-50 text-orange-700 border-orange-200',
+      Failed: 'bg-rose-100 text-rose-800 border-rose-300'
+    };
+    return map[st] || 'bg-slate-100 text-slate-700 border-slate-200';
+  }
+
+  function loadAllowedSetLocal() {
+    try {
+      const r = localStorage.getItem(KEYS.allow);
+      if (r) {
+        const p = JSON.parse(r);
+        if (Array.isArray(p)) return new Set(p);
+      }
+    } catch {}
+    const d = [];
+    SERVICES.forEach((s) => s.items.forEach((i) => { if (i.showOnHome) d.push(i.id); }));
+    return new Set(d);
+  }
+
+  function populateDropdowns() {
+    $('ordCategory').innerHTML = SERVICES.map(
+      (s) => `<option value="${esc(s.id)}">${esc(s.emoji)} ${esc(s.titleEn)} / ${esc(s.titleHi)}</option>`
+    ).join('');
+    populateSubItems();
+
+    $('ordOperator').innerHTML = operatorIds
+      .map((op) => `<option value="${esc(op.id)}">${esc(op.id)} — ${esc(op.name)}</option>`)
+      .join('');
+    if (session.role === 'operator' && operatorIds.some((o) => o.id === session.id)) {
+      $('ordOperator').value = session.id;
+    }
+
+    const dbOptions = `<option value="">-- Unassigned --</option>` + deliveryBoys
+      .map((d) => `<option value="${esc(d.id)}">${esc(d.id)} — ${esc(d.name)}</option>`)
+      .join('');
+    $('ordDeliveryBoy').innerHTML = dbOptions;
+    $('filterDeliveryBoy').innerHTML = `<option value="All">All Delivery Boys</option>` +
+      `<option value="__none">Unassigned</option>` +
+      deliveryBoys.map((d) => `<option value="${esc(d.id)}">${esc(d.name)} (${esc(d.id)})</option>`).join('');
+
+    $('stockItemsDatalist').innerHTML = stock.map((st) => `<option value="${esc(st.name)}"></option>`).join('');
+  }
+
+  function populateSubItems(selId = null) {
+    const svc = SERVICES.find((s) => s.id === $('ordCategory').value) || SERVICES[0];
+    if (!svc) return;
+    $('ordSubItem').innerHTML = svc.items
+      .map((it) => `<option value="${esc(it.id)}">${esc(it.nameEn)} / ${esc(it.nameHi)}</option>`)
+      .join('');
+    if (selId && svc.items.some((i) => i.id === selId)) $('ordSubItem').value = selId;
+  }
+
+  function updateBalancePreview() {
+    const total = Number($('ordTotal').value) || 0;
+    const paid = Number($('ordPaid').value) || 0;
+    const due = Math.max(0, total - paid);
+    const el = $('ordBalancePreview');
+    el.textContent = due === 0 && total > 0 ? '₹0 (Paid)' : inr(due);
+    el.className = due === 0 && total > 0
+      ? 'w-full px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-extrabold text-emerald-700'
+      : 'w-full px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-xs font-extrabold text-rose-600';
+  }
+
+  function updateSellerDuePreview() {
+    const total = (Number($('selPrice').value) || 0) + (Number($('selKharcha').value) || 0);
+    const paid = Number($('selPaid').value) || 0;
+    $('selDuePreview').textContent = inr(Math.max(0, total - paid));
+  }
+
+  function syncOrderPhotoPreview(url) {
+    pendingOrderPhoto = url || '';
+    const img = $('ordPhotoPreview');
+    const clr = $('ordPhotoClearBtn');
+    if (img) {
+      if (pendingOrderPhoto) { img.src = pendingOrderPhoto; img.classList.remove('hidden'); }
+      else { img.src = ''; img.classList.add('hidden'); }
+    }
+    if (clr) clr.classList.toggle('hidden', !pendingOrderPhoto);
+  }
+
+  function resetOrderForm() {
+    editingOrderId = null;
+    $('manualOrderForm').reset();
+    $('ordDate').value = todayISO();
+    $('ordQty').value = 1;
+    $('ordTotal').value = 0;
+    $('ordPaid').value = 0;
+    syncOrderPhotoPreview('');
+    populateDropdowns();
+    $('orderFormTitle').textContent = '+ Add New Customer Order';
+    $('formOrderIdBadge').textContent = `Next: ${nextOrderId()}`;
+    $('saveOrderBtn').textContent = '💾 Save Order';
+    $('cancelEditBtn').classList.add('hidden');
+    updateBalancePreview();
+  }
+
+  function findOperatorLabel(idOrName) {
+    const f = operatorIds.find((o) => o.id === idOrName || o.name === idOrName);
+    return f ? `${f.name} (${f.id})` : (idOrName || 'Admin');
+  }
+
+  function findDeliveryBoy(dbId) {
+    return deliveryBoys.find((d) => d.id === dbId) || null;
+  }
+
+  // ---- Dashboard KPIs (Expenses = Manual Exp + Rent + Seller Purchases) ----
+  function renderDashboard() {
+    const uniqueCust = new Set();
+    let totalBilling = 0;
+    let totalPaid = 0;
+    orders.forEach((o) => {
+      const k = (String(o.phone || '').replace(/\D/g, '').slice(-10) || o.customer || '').toLowerCase();
+      if (k) uniqueCust.add(k);
+      if (o.status !== 'Cancelled') {
+        totalBilling += Number(o.total) || 0;
+        totalPaid += Number(o.paid) || 0;
+      }
+    });
+    const totalDue = Math.max(0, totalBilling - totalPaid);
+    const manualExp = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const rentExp = rentRecords.reduce((s, r) => s + (Number(r.rent) || 0) + (Number(r.light) || 0), 0);
+    const sellerExp = sellers.reduce((s, p) => s + (Number(p.price) || 0) + (Number(p.kharcha) || 0), 0);
+    const totalExpense = manualExp + rentExp + sellerExp;
+    const totalSavings = totalBilling - totalExpense;
+
+    $('kpiCustomers').textContent = uniqueCust.size;
+    $('kpiReceived').textContent = inr(totalPaid);
+    $('kpiDue').textContent = inr(totalDue);
+    $('kpiTotalBilling').textContent = inr(totalBilling);
+    $('kpiExpenses').textContent = inr(totalExpense);
+    $('kpiSavings').textContent = inr(totalSavings);
+
+    // Compact Mini Alerts
+    const lowStock = stock.filter((s) => (Number(s.qty) || 0) <= (Number(s.min) || 0)).length;
+    const rentDue = rentRecords.reduce((s, r) => s + Math.max(0, (Number(r.rent) || 0) + (Number(r.light) || 0) - (Number(r.paid) || 0)), 0);
+    const selDue = sellers.reduce((s, p) => s + Math.max(0, (Number(p.price) || 0) + (Number(p.kharcha) || 0) - (Number(p.paid) || 0)), 0);
+    $('dashMiniAlerts').innerHTML = [
+      lowStock > 0 ? `<button type="button" data-go-tab="stock" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">⚠️ ${lowStock} Low Stock</button>` : '',
+      rentDue > 0 ? `<button type="button" data-go-tab="rent" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">🏠 Rent Due ${inr(rentDue)}</button>` : '',
+      selDue > 0 ? `<button type="button" data-go-tab="sellers" class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800">🏪 Seller Baki ${inr(selDue)}</button>` : ''
+    ].join('');
+
+    // Work-wise Summary (🛠️ कार्यवार सारांश)
+    const workMap = new Map();
+    orders.forEach((o) => {
+      if (o.status === 'Cancelled') return;
+      const k = o.categoryName || 'Other';
+      const cur = workMap.get(k) || { entries: 0, qty: 0, total: 0, paid: 0, kharch: 0, delivered: 0, pending: 0 };
+      cur.entries += 1;
+      cur.qty += Number(o.qty) || 1;
+      cur.total += Number(o.total) || 0;
+      cur.paid += Number(o.paid) || 0;
+      cur.kharch += Number(o.kharch) || 0;
+      if (o.status === 'Delivered') cur.delivered += 1;
+      else cur.pending += 1;
+      workMap.set(k, cur);
+    });
+    const workBody = $('workSummaryBody');
+    if (workBody) {
+      workBody.innerHTML = workMap.size
+        ? [...workMap.entries()].sort((a, b) => b[1].total - a[1].total).map(([k, v]) => {
+            const due = Math.max(0, v.total - v.paid);
+            const bachat = v.total - v.kharch;
+            return `<tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-bold text-navy">${esc(k)}</td>
+              <td class="px-3 py-2 text-center font-semibold">${v.entries}</td>
+              <td class="px-3 py-2 text-center font-semibold">${v.qty}</td>
+              <td class="px-3 py-2 text-right font-bold text-navy">${inr(v.total)}</td>
+              <td class="px-3 py-2 text-right font-bold text-emerald-600">${inr(v.paid)}</td>
+              <td class="px-3 py-2 text-right font-bold ${due > 0 ? 'text-rose-600' : 'text-slate-500'}">${inr(due)}</td>
+              <td class="px-3 py-2 text-right font-semibold text-purple-700">${inr(v.kharch)}</td>
+              <td class="px-3 py-2 text-right font-bold text-teal-700">${inr(bachat)}</td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">${v.delivered}</td>
+              <td class="px-3 py-2 text-center font-bold text-rose-600">${v.pending}</td>
+            </tr>`;
+          }).join('')
+        : `<tr><td colspan="10" class="px-3 py-5 text-center text-slate-500">No orders yet.</td></tr>`;
+    }
+
+    // Recent 10 Entries Orders
+    const tbody = $('recentOrdersBody');
+    const recent = orders.slice(0, 10);
+    if (!recent.length) {
+      tbody.innerHTML = `<tr><td colspan="6" class="px-3 py-6 text-center text-slate-500">No orders yet. Click "+ Add Order" to start.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = recent.map((o) => {
+      const due = Math.max(0, (Number(o.total) || 0) - (Number(o.paid) || 0));
+      const db = findDeliveryBoy(o.deliveryBoyId);
+      return `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 whitespace-nowrap"><div class="flex items-center gap-2">${o.orderPhoto ? `<button type="button" data-view-photo="${esc(o.id)}" class="shrink-0 w-9 h-9 rounded-lg overflow-hidden border border-indigo-200 hover:scale-105 transition" title="View Order Photo"><img src="${o.orderPhoto}" class="w-full h-full object-cover" alt="" /></button>` : ''}<div><span class="font-extrabold text-royal">${esc(o.id)}</span><div class="text-[10px] text-slate-500">${esc(o.date)}</div></div></div></td>
+          <td class="px-3 py-2"><div class="font-bold text-navy">${esc(o.customer)}</div><div class="text-[10px] text-slate-500">${esc(o.phone)}</div></td>
+          <td class="px-3 py-2"><div class="font-semibold text-navy truncate max-w-[180px]">${esc(o.details)}</div><div class="text-[10px] text-slate-500">${esc(o.categoryName)}</div></td>
+          <td class="px-3 py-2 text-[11px]"><div>🧑‍💼 ${esc(findOperatorLabel(o.operatorId || o.operator))}</div>${db ? `<div class="text-emerald-700 font-semibold">🛵 ${esc(db.name)}</div>` : `<div class="text-slate-400">Unassigned</div>`}</td>
+          <td class="px-3 py-2 whitespace-nowrap"><strong>${inr(o.total)}</strong> / <span class="text-emerald-600 font-semibold">${inr(o.paid)}</span> / <span class="${due > 0 ? 'text-rose-600 font-bold' : 'text-emerald-700'}">${inr(due)}</span></td>
+          <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${statusClass(o.status)}">${esc(o.status)}</span></td>
+        </tr>`;
+    }).join('');
+  }
+
+  // ---- Customers Details Table (Admin 8 Filters + Delivery Boy 6 Pills + Payment Slip!) ----
+  function renderCustomers() {
+    const fId = ($('filterOrderId')?.value || '').trim().toLowerCase();
+    const q = ($('filterSearch')?.value || '').trim().toLowerCase();
+    const fMob = ($('filterMobile')?.value || '').replace(/\D/g, '');
+    const fFrom = $('filterDateFrom')?.value || '';
+    const fTo = $('filterDateTo')?.value || '';
+    const fPay = $('filterPayment')?.value || 'All';
+    const dbF = $('filterDeliveryBoy')?.value || 'All';
+    const st = $('filterStatus')?.value || 'All';
+    const fProd = ($('filterProduct')?.value || '').trim().toLowerCase();
+    const dueOnly = $('filterDueOnly')?.checked;
+
+    const list = orders.filter((o) => {
+      if (session.role === 'delivery' && o.deliveryBoyId !== session.id) return false;
+      if (activeOperatorFilter !== 'All' && (o.operatorId || o.operator || 'Admin') !== activeOperatorFilter) return false;
+      if (fId && !String(o.id || '').toLowerCase().includes(fId)) return false;
+      if (q && !String(o.customer || '').toLowerCase().includes(q)) return false;
+      if (fMob && !String(o.phone || '').replace(/\D/g, '').includes(fMob)) return false;
+      if (fFrom && String(o.date || '') < fFrom) return false;
+      if (fTo && String(o.date || '') > fTo) return false;
+      if (fProd && !`${o.details || ''} ${o.categoryName || ''} ${o.subItemName || ''}`.toLowerCase().includes(fProd)) return false;
+      if (st !== 'All' && o.status !== st) return false;
+      if (activeDbStatusPill !== 'All') {
+        const dst = o.deliveryStatus || (o.deliveryBoyId ? 'Assigned' : '');
+        if (activeDbStatusPill === 'Delivered') {
+          if (o.status !== 'Delivered' && dst !== 'Delivered') return false;
+        } else if (dst !== activeDbStatusPill) return false;
+      }
+      if (dbF === '__none' && o.deliveryBoyId) return false;
+      if (dbF !== 'All' && dbF !== '__none' && o.deliveryBoyId !== dbF) return false;
+      const tot = Number(o.total) || 0;
+      const pd = Number(o.paid) || 0;
+      const due = Math.max(0, tot - pd);
+      if (dueOnly && due <= 0) return false;
+      if (fPay === 'Paid' && due > 0) return false;
+      if (fPay === 'Partial' && (pd <= 0 || due <= 0)) return false;
+      if (fPay === 'Due' && pd > 0) return false;
+      if (fPay === 'Slip' && !o.paymentSlip) return false;
+      return true;
+    });
+
+    $('tableCountLabel').textContent = `Showing ${list.length} of ${orders.length} orders`;
+    const body = $('ordersTableBody');
+    const empty = $('ordersEmptyState');
+    if (!list.length) {
+      body.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+    body.innerHTML = list.map((o, idx) => {
+      const total = Number(o.total) || 0;
+      const paid = Number(o.paid) || 0;
+      const kharch = Number(o.kharch) || 0;
+      const due = Math.max(0, total - paid);
+      const bachat = total - kharch;
+      const custPhone = String(o.phone || '').replace(/\D/g, '').slice(-10);
+      const db = findDeliveryBoy(o.deliveryBoyId);
+
+      // Days elapsed between order date & delivery date (or today)
+      let daysText = '—';
+      if (o.date) {
+        const d1 = new Date(o.date);
+        const d2 = o.deliveredDate ? new Date(o.deliveredDate) : (o.deliveryDate ? new Date(o.deliveryDate) : new Date());
+        const diff = Math.max(0, Math.round((d2 - d1) / 86400000));
+        daysText = `${diff} दिन`;
+      }
+
+      const custWa = `https://wa.me/91${custPhone}?text=${encodeURIComponent(`*${CFG.brandName}*\nOrder: ${o.id}\nCustomer: ${o.customer}\nItem: ${o.details} (Qty ${o.qty})\nTotal: ${inr(total)}\nPaid: ${inr(paid)}\nDue: ${inr(due)}\nStatus: ${o.status}`)}`;
+      const opObj = operatorIds.find((x) => x.id === o.operatorId || x.name === o.operator);
+      const opText = opObj ? `${opObj.name} - ${opObj.id}` : (o.operator || 'Admin');
+
+      return `
+        <tr class="hover:bg-slate-50 align-middle">
+          <td class="px-2.5 py-2.5 text-slate-500 font-semibold">${idx + 1}</td>
+          <td class="px-2.5 py-2.5 whitespace-nowrap">
+            <div class="flex items-center gap-1.5">
+              ${o.orderPhoto ? `<button type="button" data-view-photo="${esc(o.id)}" title="View Order Photo" class="shrink-0 w-7 h-7 rounded-md overflow-hidden border border-indigo-300 hover:scale-110 transition"><img src="${o.orderPhoto}" class="w-full h-full object-cover" alt="" /></button>` : ''}
+              <span class="font-extrabold text-rose-600">${esc(o.id)}</span>
+            </div>
+          </td>
+          <td class="px-2.5 py-2.5 font-bold text-navy whitespace-nowrap">${esc(o.customer)}</td>
+          <td class="px-2.5 py-2.5 whitespace-nowrap"><a href="tel:+91${custPhone}" class="text-slate-700 hover:text-royal font-medium">${esc(o.phone)}</a></td>
+          <td class="px-2.5 py-2.5 text-slate-700 max-w-[140px]">
+            <div class="truncate" title="${esc(o.address || o.branch || '')}">${esc(o.address || o.branch || '—')}</div>
+            ${(o.mapsUrl || (o.lat && o.lng)) ? `<a href="${esc(o.mapsUrl || `https://www.google.com/maps?q=${o.lat},${o.lng}`)}" target="_blank" rel="noopener" class="text-[9px] font-bold text-royal hover:underline">📍 Map Pin</a>` : ''}
+          </td>
+          <td class="px-2.5 py-2.5 text-navy font-semibold max-w-[130px] leading-snug">${esc(o.subItemName || o.categoryName || o.details)}</td>
+          <td class="px-2.5 py-2.5 text-center font-bold text-navy">${o.qty}</td>
+          <td class="px-2.5 py-2.5 text-right font-bold text-emerald-600 whitespace-nowrap">${inr(paid)}</td>
+          <td class="px-2.5 py-2.5 text-right whitespace-nowrap">
+            <span class="inline-block px-2 py-0.5 rounded-full font-bold text-[11px] ${due > 0 ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}">${inr(due)}</span>
+          </td>
+          <td class="px-2.5 py-2.5 text-right font-extrabold text-navy whitespace-nowrap">${inr(total)}</td>
+          <td class="px-2.5 py-2.5 text-right font-semibold text-purple-600 whitespace-nowrap">${inr(kharch)}</td>
+          <td class="px-2.5 py-2.5 text-right font-semibold text-teal-600 whitespace-nowrap">${inr(bachat)}</td>
+          <td class="px-2.5 py-2.5 text-[10px] text-slate-600 whitespace-nowrap leading-tight">${esc(o.date || '')}<br/><span class="text-slate-400">${esc(o.orderTime || '—')}</span></td>
+          <td class="px-2.5 py-2.5 whitespace-nowrap text-[10px] leading-tight">
+            ${o.status === 'Delivered' ? `<span class="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold mb-0.5">✅ Delivered</span><br/>` : ''}
+            <select data-assign-db="${esc(o.id)}" class="px-1 py-0.5 rounded border border-emerald-200 bg-emerald-50 text-[10px] font-bold text-emerald-800 max-w-[105px]">
+              <option value="">Assign Boy</option>
+              ${deliveryBoys.map((d) => `<option value="${esc(d.id)}" ${o.deliveryBoyId === d.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}
+            </select>
+            ${o.deliveryDate ? `<div class="text-slate-500 mt-0.5">${esc(o.deliveryDate)}</div>` : ''}
+          </td>
+          <td class="px-2.5 py-2.5 text-center text-[11px] font-semibold text-slate-700 whitespace-nowrap">${daysText}</td>
+          <td class="px-2.5 py-2.5 text-[11px] text-slate-700 max-w-[115px] leading-tight">${esc(opText)}</td>
+          <td class="px-2.5 py-2.5 text-[11px] text-slate-600 max-w-[130px] truncate" title="${esc(o.notes || o.details || '')}">${esc(o.notes || o.details || '—')}</td>
+          <td class="px-2.5 py-2.5 whitespace-nowrap text-right">
+            <div class="inline-flex items-center gap-1">
+              ${o.status === 'Pending' ? `<button type="button" data-confirm-order="${esc(o.id)}" class="px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold" title="Confirm Order">✓ Confirm</button>` : ''}
+              <select data-quick-status="${esc(o.id)}" class="px-1 py-0.5 rounded border text-[10px] font-bold ${statusClass(o.status)}">
+                ${['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled', 'Returned'].map((s) => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+              ${o.orderPhoto ? `<button type="button" data-view-photo="${esc(o.id)}" title="View Order Photo" class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold">📸</button>` : ''}
+              ${o.paymentSlip ? `<button type="button" data-view-slip="${esc(o.id)}" title="View Payment Slip" class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold">🧾</button>` : ''}
+              ${custPhone.length === 10 ? `<a href="${custWa}" target="_blank" rel="noopener" class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">WA</a>` : ''}
+              <button type="button" data-print-order="${esc(o.id)}" class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">🖨</button>
+              <button type="button" data-edit-order="${esc(o.id)}" class="px-1.5 py-0.5 rounded bg-royal-light text-royal text-[10px] font-bold">Edit</button>
+              <button type="button" data-del-order="${esc(o.id)}" class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  // ---- Stock Available ----
+  function renderStock() {
+    const q = $('stockSearch').value.trim().toLowerCase();
+    const list = stock.filter((s) => !q || s.name.toLowerCase().includes(q));
+    let valSum = 0;
+    let lowCount = 0;
+    stock.forEach((s) => {
+      valSum += (Number(s.qty) || 0) * (Number(s.rate) || 0);
+      if ((Number(s.qty) || 0) <= (Number(s.min) || 0)) lowCount += 1;
+    });
+    $('stockKpiCount').textContent = stock.length;
+    $('stockKpiValue').textContent = inr(valSum);
+    $('stockKpiLow').textContent = lowCount;
+
+    $('stockTableBody').innerHTML = list.length
+      ? list.map((s) => {
+          const qty = Number(s.qty) || 0;
+          const min = Number(s.min) || 0;
+          const rate = Number(s.rate) || 0;
+          const stBadge = qty === 0
+            ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">Out of Stock</span>`
+            : qty <= min
+              ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Low Stock</span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">Available</span>`;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-bold text-navy">${esc(s.name)}</td>
+              <td class="px-3 py-2 font-extrabold text-royal">${qty} ${esc(s.unit || 'Pcs')}</td>
+              <td class="px-3 py-2 text-slate-500">${min}</td>
+              <td class="px-3 py-2">${inr(rate)}</td>
+              <td class="px-3 py-2 font-bold">${inr(qty * rate)}</td>
+              <td class="px-3 py-2">${stBadge}</td>
+              <td class="px-3 py-2 text-right whitespace-nowrap">
+                <div class="inline-flex gap-1">
+                  <button type="button" data-stk-dec="${esc(s.id)}" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 font-bold">−</button>
+                  <button type="button" data-stk-inc="${esc(s.id)}" class="w-6 h-6 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold">+</button>
+                  <button type="button" data-stk-del="${esc(s.id)}" class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
+                </div>
+              </td>
+            </tr>`;
+        }).join('')
+      : `<tr><td colspan="7" class="px-3 py-6 text-center text-slate-500">No stock items found.</td></tr>`;
+  }
+
+  // ---- Seller / Purchase Ledger ----
+  function renderSellers() {
+    const q = $('sellerSearch').value.trim().toLowerCase();
+    let totP = 0, totK = 0, totPaid = 0;
+    sellers.forEach((p) => {
+      totP += (Number(p.price) || 0) + (Number(p.kharcha) || 0);
+      totK += Number(p.kharcha) || 0;
+      totPaid += Number(p.paid) || 0;
+    });
+    $('selKpiTotal').textContent = inr(totP);
+    $('selKpiKharcha').textContent = inr(totK);
+    $('selKpiPaid').textContent = inr(totPaid);
+    $('selKpiDue').textContent = inr(Math.max(0, totP - totPaid));
+
+    const list = sellers.filter((p) => !q || `${p.name} ${p.item} ${p.phone || ''}`.toLowerCase().includes(q));
+    $('sellerTableBody').innerHTML = list.length
+      ? list.map((p) => {
+          const total = (Number(p.price) || 0) + (Number(p.kharcha) || 0);
+          const paid = Number(p.paid) || 0;
+          const due = Math.max(0, total - paid);
+          const ph = String(p.phone || '').replace(/\D/g, '').slice(-10);
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 whitespace-nowrap text-slate-600">${esc(p.date)}</td>
+              <td class="px-3 py-2"><div class="font-bold text-navy">${esc(p.name)}</div>${ph ? `<a href="tel:+91${ph}" class="text-[10px] text-royal">📞 ${esc(p.phone)}</a>` : ''}</td>
+              <td class="px-3 py-2"><strong>${esc(p.item)}</strong><div class="text-[10px] text-slate-500">Qty: ${p.qty}</div></td>
+              <td class="px-3 py-2">${inr(p.price)}</td>
+              <td class="px-3 py-2 text-purple-700 font-semibold">${inr(p.kharcha)}</td>
+              <td class="px-3 py-2 font-bold">${inr(total)}</td>
+              <td class="px-3 py-2 text-emerald-700 font-bold">${inr(paid)}</td>
+              <td class="px-3 py-2 font-extrabold ${due > 0 ? 'text-rose-600' : 'text-emerald-700'}">${due > 0 ? inr(due) : '✓ Paid'}</td>
+              <td class="px-3 py-2 text-right whitespace-nowrap">
+                <div class="inline-flex gap-1">
+                  ${due > 0 ? `<button type="button" data-sel-pay="${esc(p.id)}" class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Mark Paid</button>` : ''}
+                  ${ph.length === 10 ? `<a href="https://wa.me/91${ph}?text=${encodeURIComponent(`Hello ${p.name}, regarding ${p.item} (Total ${inr(total)}, Paid ${inr(paid)}, Due ${inr(due)}) — ${CFG.brandName}`)}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 text-[10px] font-bold">WA</a>` : ''}
+                  <button type="button" data-sel-del="${esc(p.id)}" class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
+                </div>
+              </td>
+            </tr>`;
+        }).join('')
+      : `<tr><td colspan="9" class="px-3 py-6 text-center text-slate-500">No supplier purchases added yet.</td></tr>`;
+    // Render Registered Sellers from seller-register.html
+    const regEl = $('registeredSellersList');
+    if (regEl) {
+      regEl.innerHTML = regSellers.length
+        ? regSellers.map((s) => `
+          <div class="px-3.5 py-2 flex items-center justify-between gap-2 hover:bg-slate-50">
+            <div>
+              <span class="font-extrabold text-royal">${esc(s.id)}</span> · <strong class="text-navy">${esc(s.shop)}</strong>
+              <div class="text-[10px] text-slate-500">${esc(s.name)} · 📞 ${esc(s.phone)} · ${esc(s.city)} · Items: ${esc(s.items)}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">Active</span>
+          </div>`).join('')
+        : `<div class="p-4 text-center text-slate-500">No registered sellers yet. Share <strong>seller-register.html</strong> link.</div>`;
+    }
+  }
+  function renderRent() {
+    let tot = 0, paid = 0;
+    rentRecords.forEach((r) => {
+      tot += (Number(r.rent) || 0) + (Number(r.light) || 0);
+      paid += Number(r.paid) || 0;
+    });
+    $('rentKpiTotal').textContent = inr(tot);
+    $('rentKpiPaid').textContent = inr(paid);
+    $('rentKpiDue').textContent = inr(Math.max(0, tot - paid));
+
+    $('rentTableBody').innerHTML = rentRecords.length
+      ? rentRecords.map((r) => {
+          const t = (Number(r.rent) || 0) + (Number(r.light) || 0);
+          const p = Number(r.paid) || 0;
+          const d = Math.max(0, t - p);
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-bold text-navy">${esc(r.month)}</td>
+              <td class="px-3 py-2">${esc(r.branch)}</td>
+              <td class="px-3 py-2">${inr(r.rent)}</td>
+              <td class="px-3 py-2">${inr(r.light)}</td>
+              <td class="px-3 py-2 font-bold">${inr(t)}</td>
+              <td class="px-3 py-2 text-emerald-700 font-bold">${inr(p)}</td>
+              <td class="px-3 py-2 font-extrabold ${d > 0 ? 'text-rose-600' : 'text-emerald-700'}">${d > 0 ? inr(d) : '✓ Paid'}</td>
+              <td class="px-3 py-2 text-right whitespace-nowrap">
+                <div class="inline-flex gap-1">
+                  ${d > 0 ? `<button type="button" data-rent-pay="${esc(r.id)}" class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Mark Paid</button>` : ''}
+                  <button type="button" data-rent-del="${esc(r.id)}" class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
+                </div>
+              </td>
+            </tr>`;
+        }).join('')
+      : `<tr><td colspan="8" class="px-3 py-6 text-center text-slate-500">No rent entries saved yet.</td></tr>`;
+  }
+
+  // ---- Detailed Operator Summary (Screenshot 1) & Delivery Boy Summary ----
+  function renderOperatorAndDeliverySummary() {
+    const opMap = new Map();
+    const dbMap = new Map();
+
+    orders.forEach((o) => {
+      if (o.status === 'Cancelled') return;
+      const opKey = o.operatorId || o.operator || 'Admin';
+      const oc = opMap.get(opKey) || { entries: 0, qty: 0, total: 0, paid: 0, kharch: 0, delivered: 0, pending: 0, pendingAmt: 0 };
+      const tot = Number(o.total) || 0;
+      const pd = Number(o.paid) || 0;
+      const due = Math.max(0, tot - pd);
+      oc.entries += 1;
+      oc.qty += Number(o.qty) || 1;
+      oc.total += tot;
+      oc.paid += pd;
+      oc.kharch += Number(o.kharch) || 0;
+      if (o.status === 'Delivered') oc.delivered += 1;
+      else {
+        oc.pending += 1;
+        oc.pendingAmt += due;
+      }
+      opMap.set(opKey, oc);
+
+      if (o.deliveryBoyId) {
+        const dc = dbMap.get(o.deliveryBoyId) || { assigned: 0, delivered: 0, due: 0 };
+        dc.assigned += 1;
+        if (o.status === 'Delivered') dc.delivered += 1;
+        else dc.due += due;
+        dbMap.set(o.deliveryBoyId, dc);
+      }
+    });
+
+    const g = { entries: 0, qty: 0, total: 0, paid: 0, kharch: 0, delivered: 0, pending: 0, pendingAmt: 0 };
+    $('operatorSummaryBody').innerHTML = opMap.size
+      ? [...opMap.entries()].sort((a, b) => b[1].total - a[1].total).map(([k, v]) => {
+          const due = Math.max(0, v.total - v.paid);
+          const bachat = v.total - v.kharch;
+          g.entries += v.entries; g.qty += v.qty; g.total += v.total; g.paid += v.paid;
+          g.kharch += v.kharch; g.delivered += v.delivered; g.pending += v.pending; g.pendingAmt += v.pendingAmt;
+          return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5"><button type="button" data-view-op="${esc(k)}" class="font-bold text-rose-600 underline hover:text-royal text-left">${esc(findOperatorLabel(k))}</button></td>
+            <td class="px-3 py-2.5 text-center font-semibold">${v.entries}</td>
+            <td class="px-3 py-2.5 text-center font-semibold">${v.qty}</td>
+            <td class="px-3 py-2.5 text-right font-bold text-navy">${inr(v.total)}</td>
+            <td class="px-3 py-2.5 text-right font-bold text-emerald-600">${inr(v.paid)}</td>
+            <td class="px-3 py-2.5 text-right font-bold text-rose-600">${inr(due)}</td>
+            <td class="px-3 py-2.5 text-right font-semibold text-navy">${inr(v.kharch)}</td>
+            <td class="px-3 py-2.5 text-right font-bold text-navy">${inr(bachat)}</td>
+            <td class="px-3 py-2.5 text-center font-bold text-emerald-600">${v.delivered}</td>
+            <td class="px-3 py-2.5 text-center font-bold text-rose-600">${v.pending}</td>
+            <td class="px-3 py-2.5 text-right font-bold text-rose-600">${inr(v.pendingAmt)}</td>
+            <td class="px-3 py-2.5 text-center"><button type="button" data-view-op="${esc(k)}" title="View Operator Orders" class="w-8 h-7 rounded-md bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold">👁</button></td>
+          </tr>`;
+        }).join('')
+      : `<tr><td colspan="12" class="px-3 py-5 text-center text-slate-500">No operator orders yet.</td></tr>`;
+
+    const foot = $('operatorSummaryFoot');
+    if (foot) {
+      foot.innerHTML = opMap.size
+        ? `<tr>
+            <td class="px-3 py-2.5">GRAND TOTAL</td>
+            <td class="px-3 py-2.5 text-center">${g.entries}</td>
+            <td class="px-3 py-2.5 text-center">${g.qty}</td>
+            <td class="px-3 py-2.5 text-right">${inr(g.total)}</td>
+            <td class="px-3 py-2.5 text-right text-emerald-700">${inr(g.paid)}</td>
+            <td class="px-3 py-2.5 text-right text-rose-700">${inr(Math.max(0, g.total - g.paid))}</td>
+            <td class="px-3 py-2.5 text-right">${inr(g.kharch)}</td>
+            <td class="px-3 py-2.5 text-right">${inr(g.total - g.kharch)}</td>
+            <td class="px-3 py-2.5 text-center text-emerald-700">${g.delivered}</td>
+            <td class="px-3 py-2.5 text-center text-rose-700">${g.pending}</td>
+            <td class="px-3 py-2.5 text-right text-rose-700">${inr(g.pendingAmt)}</td>
+            <td></td>
+          </tr>`
+        : '';
+    }
+
+    $('deliverySummaryBody').innerHTML = dbMap.size
+      ? [...dbMap.entries()].map(([id, v]) => {
+          const d = findDeliveryBoy(id);
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-bold text-navy">🛵 ${esc(d ? `${d.name} (${d.id})` : id)}</td>
+              <td class="px-3 py-2 font-semibold">${v.assigned}</td>
+              <td class="px-3 py-2 font-bold text-emerald-600">${v.delivered}</td>
+              <td class="px-3 py-2 font-bold text-amber-dark">${v.assigned - v.delivered}</td>
+              <td class="px-3 py-2 font-bold text-rose-600">${inr(v.due)}</td>
+            </tr>`;
+        }).join('')
+      : `<tr><td colspan="5" class="px-3 py-5 text-center text-slate-500">No orders assigned to a Delivery Boy yet.</td></tr>`;
+  }
+
+  // ---- Monthly Summary (Orders + Expenses + Rent + Seller Purchases) ----
+  function renderMonthly() {
+    const map = new Map();
+    const ensure = (ym) => {
+      if (!map.has(ym)) map.set(ym, { count: 0, total: 0, paid: 0, expense: 0 });
+      return map.get(ym);
+    };
+    orders.forEach((o) => {
+      if (o.status === 'Cancelled') return;
+      const c = ensure(String(o.date || todayISO()).slice(0, 7));
+      c.count += 1;
+      c.total += Number(o.total) || 0;
+      c.paid += Number(o.paid) || 0;
+    });
+    expenses.forEach((e) => { ensure(String(e.date || todayISO()).slice(0, 7)).expense += Number(e.amount) || 0; });
+    rentRecords.forEach((r) => { ensure(String(r.month || monthISO())).expense += (Number(r.rent) || 0) + (Number(r.light) || 0); });
+    sellers.forEach((s) => { ensure(String(s.date || todayISO()).slice(0, 7)).expense += (Number(s.price) || 0) + (Number(s.kharcha) || 0); });
+
+    $('monthlySummaryBody').innerHTML = map.size
+      ? [...map.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([ym, v]) => {
+          const due = Math.max(0, v.total - v.paid);
+          const sav = v.total - v.expense;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-bold text-navy">${esc(ym)}</td>
+              <td class="px-3 py-2">${v.count}</td>
+              <td class="px-3 py-2 font-bold text-sky-600">${inr(v.total)}</td>
+              <td class="px-3 py-2 font-bold text-emerald-600">${inr(v.paid)}</td>
+              <td class="px-3 py-2 font-bold ${due > 0 ? 'text-amber-dark' : 'text-emerald-700'}">${inr(due)}</td>
+              <td class="px-3 py-2 font-bold text-purple-600">${inr(v.expense)}</td>
+              <td class="px-3 py-2 font-extrabold ${sav >= 0 ? 'text-teal-700' : 'text-rose-600'}">${inr(sav)}</td>
+            </tr>`;
+        }).join('')
+      : `<tr><td colspan="7" class="px-3 py-5 text-center text-slate-500">No monthly data yet.</td></tr>`;
+
+    $('expensesList').innerHTML = expenses.length
+      ? expenses.map((e) => `
+        <div class="px-3.5 py-2 flex items-center justify-between gap-2 hover:bg-slate-50">
+          <div><strong class="text-navy">${esc(e.title)}</strong> <span class="text-slate-500 text-[11px]">· ${esc(e.date)} · ${esc(e.branch)}</span></div>
+          <div class="flex items-center gap-2">
+            <strong class="text-purple-700">${inr(e.amount)}</strong>
+            <button type="button" data-del-exp="${esc(e.id)}" class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
+          </div>
+        </div>`).join('')
+      : `<div class="p-4 text-center text-slate-500">No manual expenses added yet.</div>`;
+  }
+
+  // ---- Admin Panel Lists (Operator IDs, Delivery IDs, Categories, Sub-Services) ----
+  function renderAdminPanel() {
+    $('operatorsList').innerHTML = operatorIds.map((op) => `
+      <div class="px-3 py-2 flex items-center justify-between gap-2 hover:bg-slate-50">
+        <div>
+          <span class="font-extrabold text-amber-dark">${esc(op.id)}</span> · <strong class="text-navy">${esc(op.name)}</strong>
+          <div class="text-[10px] text-slate-500">${esc(op.branch)} · PIN: ${esc(op.pin)}</div>
+        </div>
+        <button type="button" data-del-opid="${esc(op.id)}" class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
+      </div>`).join('');
+
+    $('deliveryBoysList').innerHTML = deliveryBoys.map((d) => `
+      <div class="px-3 py-2 flex items-center justify-between gap-2 hover:bg-slate-50">
+        <div>
+          <span class="font-extrabold text-emerald-700">${esc(d.id)}</span> · <strong class="text-navy">${esc(d.name)}</strong>
+          <div class="text-[10px] text-slate-500">📞 ${esc(d.phone)} · PIN: ${esc(d.pin)}</div>
+        </div>
+        <button type="button" data-del-dbid="${esc(d.id)}" class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
+      </div>`).join('');
+
+    $('adminCategoriesList').innerHTML = SERVICES.map((s) => `
+      <div class="px-3 py-1.5 flex items-center justify-between gap-2 hover:bg-slate-50">
+        <div class="flex items-center gap-2 min-w-0">
+          <span>${esc(s.emoji)}</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-navy truncate">${esc(s.titleEn)} / <span class="${s.theme.titleHiColor}">${esc(s.titleHi)}</span></div>
+            <div class="text-[10px] text-slate-500">${s.items.length} options</div>
+          </div>
+        </div>
+        <button type="button" data-del-cat="${esc(s.id)}" class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
+      </div>`).join('');
+
+    const subSel = $('subCatSelect');
+    const prev = subSel.value;
+    subSel.innerHTML = SERVICES.map((s) => `<option value="${esc(s.id)}">${esc(s.emoji)} ${esc(s.titleEn)} (${s.items.length})</option>`).join('');
+    if (prev && SERVICES.some((s) => s.id === prev)) subSel.value = prev;
+
+    const activeSvc = SERVICES.find((s) => s.id === subSel.value) || SERVICES[0];
+    $('adminSubItemsList').innerHTML = activeSvc && activeSvc.items.length
+      ? activeSvc.items.map((it, idx) => {
+        const imgs = getImgs(itemPhotos[it.id]);
+        return `
+        <div class="px-2.5 py-2 space-y-1.5 hover:bg-slate-50">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              ${imgs[0] ? `<img src="${esc(imgs[0])}" class="w-9 h-9 rounded-lg object-cover shrink-0 border border-indigo-200" alt="" />` : `<div class="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center shrink-0 text-sm">${esc(activeSvc.emoji)}</div>`}
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-navy truncate">${esc(it.nameEn)} / <span class="text-slate-500">${esc(it.nameHi)}</span></div>
+                <div class="text-[10px] text-slate-500">${esc(it.priceText)} · <strong>${imgs.length}/4 photos</strong></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-shift-sub="up" data-sub-idx="${idx}" data-parent-cat="${esc(activeSvc.id)}" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold" title="Move Up">↑</button>
+              <button type="button" data-shift-sub="down" data-sub-idx="${idx}" data-parent-cat="${esc(activeSvc.id)}" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold" title="Move Down">↓</button>
+              <button type="button" data-del-sub="${esc(it.id)}" data-parent-cat="${esc(activeSvc.id)}" class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-1.5 pl-1">
+            <div class="flex items-center gap-1 flex-wrap">
+              ${imgs.map((src, pi) => `
+                <div class="relative w-7 h-7 rounded overflow-hidden border border-indigo-200">
+                  <img src="${esc(src)}" class="w-full h-full object-cover" alt="" />
+                  <button type="button" data-clear-subphoto="${esc(it.id)}" data-photo-idx="${pi}" class="absolute top-0 right-0 w-3 h-3 bg-rose-600 text-white text-[8px] flex items-center justify-center rounded-bl" title="Remove">×</button>
+                </div>`).join('')}
+              ${imgs.length < 4 ? `<label class="cursor-pointer px-1.5 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[10px] font-bold" title="Add up to 4 photos">
+                +📷(${imgs.length}/4)
+                <input type="file" accept="image/*" multiple class="hidden" data-upload-subphoto="${esc(it.id)}" />
+              </label>` : ''}
+            </div>
+            <select data-move-sub="${esc(it.id)}" data-from-cat="${esc(activeSvc.id)}" class="px-1.5 py-0.5 rounded border border-amber-300 bg-amber-50 text-[10px] font-bold text-amber-900" title="Shift to another category">
+              <option value="">⇄ Shift Category</option>
+              ${SERVICES.filter((s) => s.id !== activeSvc.id).map((s) => `<option value="${esc(s.id)}">→ ${esc(s.titleEn)}</option>`).join('')}
+            </select>
+          </div>
+        </div>`;
+      }).join('')
+      : `<div class="p-3 text-center text-xs text-slate-500">No options yet.</div>`;
+    $('adminCatalogList') && ($('adminCatalogList').innerHTML = photoCatalog.length
+      ? photoCatalog.map((p, idx) => {
+        const imgs = getProdImgs(p);
+        return `
+        <div class="px-2.5 py-2 space-y-1.5 hover:bg-slate-50">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              ${imgs[0] ? `<img src="${esc(imgs[0])}" class="w-9 h-9 rounded-lg object-cover shrink-0 border border-slate-200" alt="" />` : `<div class="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">🛍️</div>`}
+              <div class="min-w-0">
+                <div class="font-bold text-navy truncate">${esc(p.name)}</div>
+                <div class="text-[10px] text-slate-500">${esc(p.category)} · <strong>${inr(p.price)}</strong> · ${imgs.length}/4 photos</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-shift-catprod="up" data-cat-idx="${idx}" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold" title="Move Up">↑</button>
+              <button type="button" data-shift-catprod="down" data-cat-idx="${idx}" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold" title="Move Down">↓</button>
+              <button type="button" data-edit-catprod="${esc(p.id)}" class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">Edit</button>
+              <button type="button" data-del-catprod="${esc(p.id)}" class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-1.5 pl-1">
+            <div class="flex items-center gap-1">
+              ${imgs.map((src, pi) => `
+                <div class="relative w-7 h-7 rounded overflow-hidden border border-slate-200">
+                  <img src="${esc(src)}" class="w-full h-full object-cover" alt="" />
+                  <button type="button" data-clear-catphoto="${esc(p.id)}" data-photo-idx="${pi}" class="absolute top-0 right-0 w-3 h-3 bg-rose-600 text-white text-[8px] flex items-center justify-center rounded-bl">×</button>
+                </div>`).join('')}
+              ${imgs.length < 4 ? `<label class="cursor-pointer px-1.5 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[10px] font-bold">
+                +📷(${imgs.length}/4)
+                <input type="file" accept="image/*" multiple class="hidden" data-upload-catphoto="${esc(p.id)}" />
+              </label>` : ''}
+            </div>
+            <select data-move-catprod="${esc(p.id)}" class="px-1.5 py-0.5 rounded border border-amber-300 bg-amber-50 text-[10px] font-bold text-amber-900">
+              <option value="">⇄ Shift Category</option>
+              ${SERVICES.map((s) => `<option value="${esc(s.titleEn)}">→ ${esc(s.titleEn)}</option>`).join('')}
+            </select>
+          </div>
+        </div>`;
+      }).join('')
+      : `<div class="p-3 text-center text-slate-500">No catalog photos added yet.</div>`);
+    renderCatFormPreviews();
+
+    if ($('setHeadline') && !$('setHeadline').matches(':focus')) $('setHeadline').value = siteSettings.headline || '';
+    if ($('setSubtext') && !$('setSubtext').matches(':focus')) $('setSubtext').value = siteSettings.subtext || '';
+    if ($('setOfferText') && !$('setOfferText').matches(':focus')) $('setOfferText').value = siteSettings.offerText || '';
+    const qp = $('setQrPrev');
+    const qc = $('setQrClearBtn');
+    if (qp) {
+      if (siteSettings.paymentQr) { qp.src = siteSettings.paymentQr; qp.classList.remove('hidden'); }
+      else { qp.src = ''; qp.classList.add('hidden'); }
+    }
+    if (qc) qc.classList.toggle('hidden', !siteSettings.paymentQr);
+  }
+
+  // Compress uploaded photo to tiny fast JPEG data URL
+  function compressImageFile(file, maxW = 480, quality = 0.72) {
+    return new Promise((resolve) => {
+      if (!file) return resolve('');
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => resolve('');
+        img.src = String(reader.result);
+      };
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderAll() {
+    updateSessionUI();
+    renderDashboard();
+    renderCustomers();
+    renderStock();
+    renderSellers();
+    renderRent();
+    renderOperatorAndDeliverySummary();
+    renderMonthly();
+    renderAdminPanel();
+  }
+
+  function printReceipt(o) {
+    const due = Math.max(0, (Number(o.total) || 0) - (Number(o.paid) || 0));
+    const db = findDeliveryBoy(o.deliveryBoyId);
+    $('receiptPrintArea').innerHTML = `
+      <div style="max-width:400px;margin:0 auto;border:2px solid #0F172A;border-radius:10px;padding:18px;font-family:Inter,Arial,sans-serif;color:#0F172A">
+        <div style="text-align:center;border-bottom:2px dashed #CBD5E1;padding-bottom:10px;margin-bottom:10px">
+          <img src="logo.png" alt="Logo" style="height:48px;margin:0 auto 4px;display:block" />
+          <div style="font-weight:800;font-size:17px"><span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span> <span style="color:#1D3B8B">A2Z SERVICES</span></div>
+          <div style="font-size:11px;color:#475569">${esc(o.branch)}, Lucknow · ${CFG.primaryPhone}</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px"><strong>Order: ${esc(o.id)}</strong><span>${esc(o.date)}</span></div>
+        <div style="font-size:12px;margin:4px 0"><strong>Customer:</strong> ${esc(o.customer)} (${esc(o.phone)})</div>
+        <div style="font-size:11px;color:#475569">Operator: ${esc(findOperatorLabel(o.operatorId || o.operator))}${db ? ` · Delivery: ${esc(db.name)}` : ''}</div>
+        <table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:12px">
+          <tr style="background:#F1F5F9"><th style="text-align:left;padding:5px">Work</th><th style="text-align:center;padding:5px">Qty</th><th style="text-align:right;padding:5px">Amt</th></tr>
+          <tr><td style="padding:6px 5px">${esc(o.details)}</td><td style="text-align:center;padding:6px 5px">${o.qty}</td><td style="text-align:right;padding:6px 5px"><strong>${inr(o.total)}</strong></td></tr>
+        </table>
+        <div style="border-top:1px solid #CBD5E1;padding-top:6px;font-size:12px;display:grid;gap:3px">
+          <div style="display:flex;justify-content:space-between"><span>Paid (${esc(o.payMode)})</span><strong>${inr(o.paid)}</strong></div>
+          <div style="display:flex;justify-content:space-between;font-size:14px;color:${due > 0 ? '#E11D48' : '#059669'}"><strong>Balance Due</strong><strong>${inr(due)}</strong></div>
+        </div>
+      </div>`;
+    $('receiptPrintArea').classList.remove('hidden');
+    window.print();
+    setTimeout(() => $('receiptPrintArea').classList.add('hidden'), 400);
+  }
+
+  function exportCSV() {
+    if (!orders.length) return toast('No orders to export');
+    const headers = ['Order ID', 'Date', 'Customer', 'Phone', 'Branch', 'Operator', 'Delivery Boy', 'Category', 'Details', 'Qty', 'Total', 'Paid', 'Due', 'Pay Mode', 'Status'];
+    const rows = orders.map((o) => {
+      const due = Math.max(0, (Number(o.total) || 0) - (Number(o.paid) || 0));
+      const db = findDeliveryBoy(o.deliveryBoyId);
+      return [o.id, o.date, o.customer, o.phone, o.branch, findOperatorLabel(o.operatorId || o.operator), db ? `${db.name} (${db.id})` : 'Unassigned', o.categoryName, o.details, o.qty, o.total, o.paid, due, o.payMode, o.status]
+        .map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',');
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `RPS_A2Z_Orders_${todayISO()}.csv`;
+    a.click();
+    toast('Excel CSV downloaded!');
+  }
+
+  function downloadDataJs() {
+    const content = `window.RPS_CONFIG = ${JSON.stringify(CFG, null, 2)};\n\nwindow.RPS_SERVICES = ${JSON.stringify(SERVICES, null, 2)};\n\nwindow.RPS_SERVICES_KEY = 'rps_services_override_v1';\n\nwindow.RPS_THEME_PRESETS = ${JSON.stringify(THEMES, null, 2)};\n\nwindow.RPS_DEFAULT_SERVICES = JSON.parse(JSON.stringify(window.RPS_SERVICES));\n\nwindow.loadSyncedServices = function () {\n  try {\n    const raw = localStorage.getItem(window.RPS_SERVICES_KEY);\n    if (raw) {\n      const p = JSON.parse(raw);\n      if (Array.isArray(p) && p.length > 0) return p;\n    }\n  } catch {}\n  return JSON.parse(JSON.stringify(window.RPS_DEFAULT_SERVICES));\n};\n\nwindow.saveSyncedServices = function (list) {\n  localStorage.setItem(window.RPS_SERVICES_KEY, JSON.stringify(list));\n  window.RPS_SERVICES = list;\n};\n\nwindow.RPS_SERVICES = window.loadSyncedServices();\n`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type: 'application/javascript;charset=utf-8;' }));
+    a.download = 'data.js';
+    a.click();
+    toast('data.js downloaded for GitHub!');
+  }
+
+  // ---- Events ----
+  document.addEventListener('click', (e) => {
+    const navBtn = e.target.closest('.dash-nav-btn[data-tab]');
+    if (navBtn) {
+      if (navBtn.dataset.tab === 'customers') activeOperatorFilter = 'All';
+      return switchTab(navBtn.dataset.tab);
+    }
+    const goTab = e.target.closest('[data-go-tab]');
+    if (goTab) return switchTab(goTab.dataset.goTab);
+
+    const stkInc = e.target.closest('[data-stk-inc]');
+    if (stkInc) {
+      const s = stock.find((x) => x.id === stkInc.dataset.stkInc);
+      if (s) { s.qty = (Number(s.qty) || 0) + 1; save(KEYS.stock, stock); renderStock(); renderDashboard(); }
+      return;
+    }
+    const stkDec = e.target.closest('[data-stk-dec]');
+    if (stkDec) {
+      const s = stock.find((x) => x.id === stkDec.dataset.stkDec);
+      if (s && s.qty > 0) { s.qty -= 1; save(KEYS.stock, stock); renderStock(); renderDashboard(); }
+      return;
+    }
+    const stkDel = e.target.closest('[data-stk-del]');
+    if (stkDel) {
+      stock = stock.filter((x) => x.id !== stkDel.dataset.stkDel);
+      save(KEYS.stock, stock); populateDropdowns(); renderStock(); renderDashboard(); toast('Stock item removed');
+      return;
+    }
+    const selPay = e.target.closest('[data-sel-pay]');
+    if (selPay) {
+      const p = sellers.find((x) => x.id === selPay.dataset.selPay);
+      if (p) { p.paid = (Number(p.price) || 0) + (Number(p.kharcha) || 0); save(KEYS.sellers, sellers); renderAll(); toast('Marked paid!'); }
+      return;
+    }
+    const selDel = e.target.closest('[data-sel-del]');
+    if (selDel) {
+      sellers = sellers.filter((x) => x.id !== selDel.dataset.selDel);
+      save(KEYS.sellers, sellers); renderAll(); toast('Purchase removed');
+      return;
+    }
+    const rentPay = e.target.closest('[data-rent-pay]');
+    if (rentPay) {
+      const r = rentRecords.find((x) => x.id === rentPay.dataset.rentPay);
+      if (r) { r.paid = (Number(r.rent) || 0) + (Number(r.light) || 0); save(KEYS.rent, rentRecords); renderAll(); toast('Rent marked paid!'); }
+      return;
+    }
+    const rentDel = e.target.closest('[data-rent-del]');
+    if (rentDel) {
+      rentRecords = rentRecords.filter((x) => x.id !== rentDel.dataset.rentDel);
+      save(KEYS.rent, rentRecords); renderAll(); toast('Rent entry removed');
+      return;
+    }
+    const delExp = e.target.closest('[data-del-exp]');
+    if (delExp) {
+      expenses = expenses.filter((x) => x.id !== delExp.dataset.delExp);
+      save(KEYS.expenses, expenses); renderAll(); toast('Expense removed');
+      return;
+    }
+    const delOp = e.target.closest('[data-del-opid]');
+    if (delOp) {
+      if (operatorIds.length <= 1) return toast('At least 1 Operator ID required');
+      operatorIds = operatorIds.filter((x) => x.id !== delOp.dataset.delOpid);
+      save(KEYS.operators, operatorIds); populateDropdowns(); renderAdminPanel(); toast('Operator ID removed');
+      return;
+    }
+    const delDb = e.target.closest('[data-del-dbid]');
+    if (delDb) {
+      deliveryBoys = deliveryBoys.filter((x) => x.id !== delDb.dataset.delDbid);
+      save(KEYS.delivery, deliveryBoys); populateDropdowns(); renderAdminPanel(); renderCustomers(); toast('Delivery Boy ID removed');
+      return;
+    }
+    const photoBtn = e.target.closest('[data-view-photo]');
+    if (photoBtn) {
+      const o = orders.find((x) => x.id === photoBtn.dataset.viewPhoto);
+      if (o && o.orderPhoto) {
+        $('slipModalTitle').textContent = `📸 Order Photo — ${o.id} (${o.customer})`;
+        $('slipModalImg').src = o.orderPhoto;
+        $('slipModal').classList.remove('hidden');
+      }
+      return;
+    }
+    const slipBtn = e.target.closest('[data-view-slip]');
+    if (slipBtn) {
+      const o = orders.find((x) => x.id === slipBtn.dataset.viewSlip);
+      if (o && o.paymentSlip) {
+        $('slipModalTitle').textContent = `🧾 Payment Slip — ${o.id} (${o.customer})`;
+        $('slipModalImg').src = o.paymentSlip;
+        $('slipModal').classList.remove('hidden');
+      }
+      return;
+    }
+    const dbPill = e.target.closest('[data-db-pill]');
+    if (dbPill) {
+      activeDbStatusPill = dbPill.dataset.dbPill;
+      document.querySelectorAll('.db-pill').forEach((p) => {
+        p.className = p.dataset.dbPill === activeDbStatusPill
+          ? 'db-pill px-2 py-1 rounded-full text-[10px] font-bold bg-navy text-white'
+          : 'db-pill px-2 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700';
+      });
+      renderCustomers();
+      return;
+    }
+    const viewOp = e.target.closest('[data-view-op]');
+    if (viewOp) {
+      activeOperatorFilter = viewOp.dataset.viewOp;
+      switchTab('customers');
+      toast(`Filtered: ${findOperatorLabel(activeOperatorFilter)}`);
+      return;
+    }
+    const rmFormPh = e.target.closest('[data-rm-form-photo]');
+    if (rmFormPh) {
+      pendingCatPhotos.splice(Number(rmFormPh.dataset.rmFormPhoto), 1);
+      renderCatFormPreviews();
+      return;
+    }
+    const clrSubPh = e.target.closest('[data-clear-subphoto]');
+    if (clrSubPh) {
+      const id = clrSubPh.dataset.clearSubphoto;
+      const pi = Number(clrSubPh.dataset.photoIdx);
+      const imgs = getImgs(itemPhotos[id]);
+      imgs.splice(pi, 1);
+      if (imgs.length) itemPhotos[id] = imgs;
+      else delete itemPhotos[id];
+      save(KEYS.itemPhotos, itemPhotos);
+      renderAdminPanel();
+      toast('Photo removed');
+      return;
+    }
+    const clrCatPh = e.target.closest('[data-clear-catphoto]');
+    if (clrCatPh) {
+      const p = photoCatalog.find((x) => x.id === clrCatPh.dataset.clearCatphoto);
+      if (p) {
+        const imgs = getProdImgs(p);
+        imgs.splice(Number(clrCatPh.dataset.photoIdx), 1);
+        p.images = imgs;
+        p.image = imgs[0] || '';
+        save(KEYS.catalog, photoCatalog);
+        renderAdminPanel();
+        toast('Photo removed');
+      }
+      return;
+    }
+    const shiftSub = e.target.closest('[data-shift-sub]');
+    if (shiftSub) {
+      const parent = SERVICES.find((s) => s.id === shiftSub.dataset.parentCat);
+      const idx = Number(shiftSub.dataset.subIdx);
+      const dir = shiftSub.dataset.shiftSub;
+      if (parent && parent.items[idx]) {
+        const to = dir === 'up' ? idx - 1 : idx + 1;
+        if (to >= 0 && to < parent.items.length) {
+          const tmp = parent.items[idx];
+          parent.items[idx] = parent.items[to];
+          parent.items[to] = tmp;
+          window.saveSyncedServices(SERVICES);
+          populateDropdowns(); renderAdminPanel();
+          toast('Item shifted!');
+        }
+      }
+      return;
+    }
+    const shiftCatP = e.target.closest('[data-shift-catprod]');
+    if (shiftCatP) {
+      const idx = Number(shiftCatP.dataset.catIdx);
+      const to = shiftCatP.dataset.shiftCatprod === 'up' ? idx - 1 : idx + 1;
+      if (photoCatalog[idx] && to >= 0 && to < photoCatalog.length) {
+        const tmp = photoCatalog[idx];
+        photoCatalog[idx] = photoCatalog[to];
+        photoCatalog[to] = tmp;
+        save(KEYS.catalog, photoCatalog);
+        renderAdminPanel();
+        toast('Product shifted!');
+      }
+      return;
+    }
+    const editCatP = e.target.closest('[data-edit-catprod]');
+    if (editCatP) {
+      const p = photoCatalog.find((x) => x.id === editCatP.dataset.editCatprod);
+      if (p) {
+        editingCatProdId = p.id;
+        $('catProdName').value = p.name || '';
+        $('catProdCategory').value = p.category || '';
+        $('catProdPrice').value = p.price || 0;
+        $('catProdMrp').value = p.mrp || 0;
+        $('catProdDesc').value = p.desc || '';
+        pendingCatPhotos = getProdImgs(p).slice();
+        renderCatFormPreviews();
+        if ($('catProdSubmitBtn')) $('catProdSubmitBtn').textContent = '✓ Update Catalog Product';
+        $('catProdCancelEdit')?.classList.remove('hidden');
+        $('catalogForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return;
+    }
+    const delCatProd = e.target.closest('[data-del-catprod]');
+    if (delCatProd) {
+      photoCatalog = photoCatalog.filter((x) => x.id !== delCatProd.dataset.delCatprod);
+      save(KEYS.catalog, photoCatalog);
+      renderAdminPanel();
+      toast('Catalog product deleted');
+      return;
+    }
+    const delCat = e.target.closest('[data-del-cat]');
+    if (delCat) {
+      if (SERVICES.length <= 1) return toast('At least 1 category required');
+      const cat = SERVICES.find((s) => s.id === delCat.dataset.delCat);
+      if (!cat || !confirm(`Delete "${cat.titleEn}"?`)) return;
+      SERVICES = SERVICES.filter((s) => s.id !== cat.id);
+      const allow = loadAllowedSetLocal();
+      cat.items.forEach((it) => allow.delete(it.id));
+      window.saveSyncedServices(SERVICES);
+      save(KEYS.allow, [...allow]);
+      populateDropdowns(); renderAdminPanel(); toast(`Deleted ${cat.titleEn}`);
+      return;
+    }
+    const delSub = e.target.closest('[data-del-sub]');
+    if (delSub) {
+      const parent = SERVICES.find((s) => s.id === delSub.dataset.parentCat);
+      if (!parent) return;
+      parent.items = parent.items.filter((i) => i.id !== delSub.dataset.delSub);
+      const allow = loadAllowedSetLocal();
+      allow.delete(delSub.dataset.delSub);
+      window.saveSyncedServices(SERVICES);
+      save(KEYS.allow, [...allow]);
+      populateDropdowns(); renderAdminPanel(); toast('Option removed');
+    }
+  });
+
+  $('openSidebarBtn').addEventListener('click', openSidebar);
+  $('closeSidebarBtn').addEventListener('click', closeSidebar);
+  $('sidebarBackdrop').addEventListener('click', closeSidebar);
+
+  $('refreshDataBtn').addEventListener('click', () => {
+    showLoader('Refreshing Data...', 600, () => {
+      orders = load(KEYS.orders, []);
+      expenses = load(KEYS.expenses, []);
+      stock = load(KEYS.stock, stock);
+      sellers = load(KEYS.sellers, []);
+      rentRecords = load(KEYS.rent, []);
+      operatorIds = load(KEYS.operators, operatorIds);
+      deliveryBoys = load(KEYS.delivery, deliveryBoys);
+      regSellers = load(KEYS.regSellers, []);
+      photoCatalog = load(KEYS.catalog, []);
+      itemPhotos = load(KEYS.itemPhotos, {});
+      SERVICES = window.loadSyncedServices();
+      populateDropdowns();
+      renderAll();
+      toast('Data refreshed!');
+    });
+  });
+
+  $('kpiDueCardBtn').addEventListener('click', () => {
+    $('filterDueOnly').checked = true;
+    switchTab('customers');
+  });
+
+  // Login / Switch ID → Unified login.html
+  $('openLoginModalBtn').addEventListener('click', () => {
+    window.location.href = 'login.html?next=orders.html';
+  });
+  $('closeLoginModalBtn').addEventListener('click', () => $('loginModal').classList.add('hidden'));
+  $('loginRole').addEventListener('change', () => {
+    $('loginIdFields').classList.toggle('hidden', $('loginRole').value === 'admin');
+  });
+  $('loginIdForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const role = $('loginRole').value;
+    if (role === 'admin') {
+      session = { role: 'admin', id: 'ADMIN', name: 'Admin' };
+    } else if (role === 'operator') {
+      const uid = $('loginUserId').value.trim().toUpperCase();
+      const pin = $('loginPin').value.trim();
+      const found = operatorIds.find((o) => o.id.toUpperCase() === uid && o.pin === pin);
+      if (!found) return toast('Invalid Operator ID or PIN');
+      session = { role: 'operator', id: found.id, name: found.name };
+    } else {
+      const uid = $('loginUserId').value.trim().toUpperCase();
+      const pin = $('loginPin').value.trim();
+      const found = deliveryBoys.find((d) => d.id.toUpperCase() === uid && d.pin === pin);
+      if (!found) return toast('Invalid Delivery Boy ID or PIN');
+      session = { role: 'delivery', id: found.id, name: found.name };
+    }
+    save(KEYS.session, session);
+    $('loginModal').classList.add('hidden');
+    populateDropdowns();
+    updateSessionUI();
+    switchTab(role === 'delivery' ? 'customers' : 'dashboard');
+    toast(`Logged in as ${session.name} (${session.id})`);
+  });
+
+  $('logoutAdminBtn').addEventListener('click', () => {
+    localStorage.removeItem(KEYS.session);
+    window.location.href = 'index.html';
+  });
+
+  // Order Form Events
+  $('ordCategory').addEventListener('change', () => populateSubItems());
+  $('ordTotal').addEventListener('input', updateBalancePreview);
+  $('ordPaid').addEventListener('input', updateBalancePreview);
+  $('cancelEditBtn').addEventListener('click', resetOrderForm);
+
+  $('ordPhotoInput')?.addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const dataUrl = await compressImageFile(f, 520, 0.72);
+    syncOrderPhotoPreview(dataUrl);
+  });
+  $('ordPhotoClearBtn')?.addEventListener('click', () => {
+    if ($('ordPhotoInput')) $('ordPhotoInput').value = '';
+    syncOrderPhotoPreview('');
+  });
+
+  $('manualOrderForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const catSvc = SERVICES.find((s) => s.id === $('ordCategory').value) || SERVICES[0];
+    const subIt = catSvc.items.find((i) => i.id === $('ordSubItem').value) || catSvc.items[0];
+    const opId = $('ordOperator').value;
+    const opObj = operatorIds.find((o) => o.id === opId);
+    const dbId = $('ordDeliveryBoy').value;
+    const prev = editingOrderId ? orders.find((o) => o.id === editingOrderId) : null;
+
+    const record = {
+      ...(prev || {}),
+      id: editingOrderId ? window.ensureRpsOrderId(editingOrderId, orders) : nextOrderId(),
+      date: $('ordDate').value || todayISO(),
+      orderTime: (prev && prev.orderTime) || new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+      deliveryDate: $('ordDeliveryDate').value,
+      customer: $('ordCustomer').value.trim(),
+      phone: $('ordPhone').value.trim(),
+      branch: $('ordBranch').value,
+      operatorId: opId,
+      operator: opObj ? opObj.name : 'Admin',
+      deliveryBoyId: dbId,
+      categoryId: catSvc.id,
+      categoryName: catSvc.titleEn,
+      subItemId: subIt ? subIt.id : '',
+      subItemName: subIt ? subIt.nameEn : '',
+      address: $('ordAddress').value.trim(),
+      details: $('ordDetails').value.trim(),
+      qty: Math.max(1, Number($('ordQty').value) || 1),
+      total: Math.max(0, Number($('ordTotal').value) || 0),
+      paid: Math.max(0, Number($('ordPaid').value) || 0),
+      kharch: Math.max(0, Number($('ordKharch')?.value) || 0),
+      payMode: $('ordPayMode').value,
+      status: $('ordStatus').value || 'Pending',
+      notes: $('ordNotes').value.trim(),
+      orderPhoto: pendingOrderPhoto
+    };
+
+    showLoader(editingOrderId ? 'Updating Order...' : 'Saving Order...', 450, () => {
+      if (editingOrderId) {
+        const idx = orders.findIndex((o) => o.id === editingOrderId);
+        if (idx >= 0) orders[idx] = record;
+        toast(`Updated ${record.id}`);
+      } else {
+        orders.unshift(record);
+        toast(`Saved ${record.id}!`);
+      }
+      save(KEYS.orders, orders);
+      resetOrderForm();
+      switchTab('customers');
+    });
+  });
+
+  // Table Inline Events (Status & Assign Delivery Boy)
+  $('ordersTableBody').addEventListener('change', (e) => {
+    const qds = e.target.closest('[data-quick-dbstatus]');
+    if (qds) {
+      const o = orders.find((x) => x.id === qds.dataset.quickDbstatus);
+      if (o) {
+        o.deliveryStatus = qds.value;
+        if (qds.value === 'Delivered') o.status = 'Delivered';
+        save(KEYS.orders, orders); renderAll(); toast(`${o.id} Delivery → ${qds.value}`);
+      }
+      return;
+    }
+    const stSel = e.target.closest('[data-quick-status]');
+    if (stSel) {
+      const o = orders.find((x) => x.id === stSel.dataset.quickStatus);
+      if (o) {
+        o.status = stSel.value;
+        if (stSel.value === 'Confirmed' && !o.confirmedBy) o.confirmedBy = `${session.name || 'Admin'} (${session.id || 'ADMIN'})`;
+        o.statusHistory = Array.isArray(o.statusHistory) ? o.statusHistory : [];
+        o.statusHistory.push({ status: stSel.value, by: `${session.name || 'Admin'} (${session.id || 'ADMIN'})`, at: new Date().toLocaleString('en-IN') });
+        save(KEYS.orders, orders); renderAll(); toast(`${o.id} → ${o.status}`);
+      }
+      return;
+    }
+    const dbSel = e.target.closest('[data-assign-db]');
+    if (dbSel) {
+      const o = orders.find((x) => x.id === dbSel.dataset.assignDb);
+      if (o) {
+        o.deliveryBoyId = dbSel.value;
+        save(KEYS.orders, orders);
+        renderAll();
+        const db = findDeliveryBoy(o.deliveryBoyId);
+        toast(db ? `${o.id} assigned to ${db.name}` : `${o.id} unassigned`);
+      }
+    }
+  });
+
+  $('ordersTableBody').addEventListener('click', (e) => {
+    const editBtn = e.target.closest('[data-edit-order]');
+    if (editBtn) {
+      const o = orders.find((x) => x.id === editBtn.dataset.editOrder);
+      if (!o) return;
+      editingOrderId = o.id;
+      $('ordDate').value = o.date || todayISO();
+      $('ordDeliveryDate').value = o.deliveryDate || '';
+      $('ordCustomer').value = o.customer || '';
+      $('ordPhone').value = o.phone || '';
+      $('ordBranch').value = o.branch || 'Kamta, Gomti Nagar';
+      $('ordCategory').value = o.categoryId || SERVICES[0].id;
+      populateSubItems(o.subItemId);
+      if (o.operatorId) $('ordOperator').value = o.operatorId;
+      $('ordDeliveryBoy').value = o.deliveryBoyId || '';
+      $('ordAddress').value = o.address || '';
+      $('ordDetails').value = o.details || '';
+      $('ordQty').value = o.qty || 1;
+      $('ordTotal').value = o.total || 0;
+      $('ordPaid').value = o.paid || 0;
+      if ($('ordKharch')) $('ordKharch').value = o.kharch || 0;
+      $('ordPayMode').value = o.payMode || 'UPI';
+      $('ordStatus').value = o.status || 'New';
+      $('ordNotes').value = o.notes || '';
+      syncOrderPhotoPreview(o.orderPhoto || '');
+      $('orderFormTitle').textContent = `Edit Order — ${o.id}`;
+      $('formOrderIdBadge').textContent = o.id;
+      $('saveOrderBtn').textContent = '✓ Update Order';
+      $('cancelEditBtn').classList.remove('hidden');
+      updateBalancePreview();
+      switchTab('add-order');
+      return;
+    }
+    const confirmBtn = e.target.closest('[data-confirm-order]');
+    if (confirmBtn) {
+      const o = orders.find((x) => x.id === confirmBtn.dataset.confirmOrder);
+      if (o) {
+        o.status = 'Confirmed';
+        o.confirmedBy = `${session.name || 'Admin'} (${session.id || 'ADMIN'})`;
+        o.statusHistory = Array.isArray(o.statusHistory) ? o.statusHistory : [];
+        o.statusHistory.push({ status: 'Confirmed', by: o.confirmedBy, at: new Date().toLocaleString('en-IN') });
+        save(KEYS.orders, orders);
+        renderAll();
+        toast(`✅ ${o.id} confirmed by ${o.confirmedBy}`);
+      }
+      return;
+    }
+    const delBtn = e.target.closest('[data-del-order]');
+    if (delBtn) {
+      const id = delBtn.dataset.delOrder;
+      if (!confirm(`Delete order ${id}?`)) return;
+      orders = orders.filter((x) => x.id !== id);
+      save(KEYS.orders, orders); renderAll(); toast(`Deleted ${id}`);
+      return;
+    }
+    const pr = e.target.closest('[data-print-order]');
+    if (pr) {
+      const o = orders.find((x) => x.id === pr.dataset.printOrder);
+      if (o) printReceipt(o);
+    }
+  });
+
+  ['filterOrderId', 'filterSearch', 'filterMobile', 'filterDateFrom', 'filterDateTo', 'filterPayment', 'filterBranch', 'filterDeliveryBoy', 'filterStatus', 'filterProduct', 'filterDueOnly'].forEach((id) => {
+    $(id)?.addEventListener('input', renderCustomers);
+    $(id)?.addEventListener('change', renderCustomers);
+  });
+
+  $('closeSlipModalBtn')?.addEventListener('click', () => $('slipModal').classList.add('hidden'));
+
+  // Global Live 10-digit Mobile & 12-digit Aadhaar sanitizer
+  document.addEventListener('input', (e) => {
+    const el = e.target;
+    if (!el || !el.dataset || !el.dataset.digits) return;
+    const lim = Number(el.dataset.digits);
+    const cleaned = el.value.replace(/\D/g, '').slice(0, lim);
+    if (el.value !== cleaned) el.value = cleaned;
+  });
+
+  // Stock Form
+  $('stockSearch').addEventListener('input', renderStock);
+  $('stockForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('stkName').value.trim();
+    const qty = Math.max(0, Number($('stkQty').value) || 0);
+    const min = Math.max(0, Number($('stkMin').value) || 0);
+    const unit = $('stkUnit').value.trim() || 'Pcs';
+    const rate = Math.max(0, Number($('stkRate').value) || 0);
+    showLoader('Saving Stock...', 400, () => {
+      const existing = stock.find((s) => s.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.qty = qty; existing.min = min; existing.unit = unit; existing.rate = rate;
+      } else {
+        stock.unshift({ id: 'STK-' + Date.now(), name, qty, min, unit, rate });
+      }
+      save(KEYS.stock, stock);
+      $('stockForm').reset(); $('stkMin').value = 5; $('stkUnit').value = 'Pcs';
+      populateDropdowns(); renderStock(); renderDashboard();
+      toast(`Stock saved: ${name}`);
+    });
+  });
+
+  // Seller Form (Auto-adds to Stock Available if checked!)
+  ['selPrice', 'selKharcha', 'selPaid'].forEach((id) => $(id).addEventListener('input', updateSellerDuePreview));
+  $('sellerSearch').addEventListener('input', renderSellers);
+  $('sellerForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const rec = {
+      id: 'SEL-' + Date.now(),
+      date: $('selDate').value || todayISO(),
+      name: $('selName').value.trim(),
+      phone: $('selPhone').value.trim(),
+      item: $('selItem').value.trim(),
+      qty: Math.max(1, Number($('selQty').value) || 1),
+      price: Math.max(0, Number($('selPrice').value) || 0),
+      kharcha: Math.max(0, Number($('selKharcha').value) || 0),
+      paid: Math.max(0, Number($('selPaid').value) || 0)
+    };
+    const autoStock = $('selAutoStock').checked;
+    showLoader('Saving Purchase...', 450, () => {
+      sellers.unshift(rec);
+      save(KEYS.sellers, sellers);
+      if (autoStock) {
+        const unitRate = Math.round((rec.price + rec.kharcha) / rec.qty);
+        const existing = stock.find((s) => s.name.toLowerCase() === rec.item.toLowerCase());
+        if (existing) {
+          existing.qty = (Number(existing.qty) || 0) + rec.qty;
+          if (unitRate > 0) existing.rate = unitRate;
+        } else {
+          stock.unshift({ id: 'STK-' + Date.now(), name: rec.item, qty: rec.qty, min: 3, unit: 'Pcs', rate: unitRate });
+        }
+        save(KEYS.stock, stock);
+      }
+      $('sellerForm').reset(); $('selDate').value = todayISO(); $('selQty').value = 1; $('selAutoStock').checked = true;
+      updateSellerDuePreview(); populateDropdowns(); renderAll();
+      toast(autoStock ? `Purchase saved & +${rec.qty} added to Stock!` : 'Purchase saved!');
+    });
+  });
+
+  // Shop Rent Form
+  $('rentForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const rec = {
+      id: 'RNT-' + Date.now(),
+      month: $('rentMonth').value || monthISO(),
+      branch: $('rentBranch').value,
+      rent: Math.max(0, Number($('rentAmount').value) || 0),
+      light: Math.max(0, Number($('rentLight').value) || 0),
+      paid: Math.max(0, Number($('rentPaid').value) || 0)
+    };
+    showLoader('Saving Rent...', 400, () => {
+      rentRecords.unshift(rec);
+      save(KEYS.rent, rentRecords);
+      $('rentForm').reset(); $('rentMonth').value = monthISO();
+      renderAll();
+      toast(`Rent saved for ${rec.branch}`);
+    });
+  });
+
+  // Expense Form
+  $('expenseForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const exp = {
+      id: 'EXP-' + Date.now(),
+      date: $('expDate').value || todayISO(),
+      title: $('expTitle').value.trim(),
+      branch: $('expBranch').value,
+      amount: Math.max(1, Number($('expAmount').value) || 0)
+    };
+    showLoader('Saving Expense...', 400, () => {
+      expenses.unshift(exp);
+      save(KEYS.expenses, expenses);
+      $('expenseForm').reset(); $('expDate').value = todayISO();
+      renderAll();
+      toast(`Expense ${inr(exp.amount)} saved!`);
+    });
+  });
+
+  // Create Operator ID & Delivery Boy ID
+  $('createOperatorForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const id = $('opNewId').value.trim().toUpperCase();
+    const name = $('opNewName').value.trim();
+    const aadhaar = ($('opNewAadhaar')?.value || '').replace(/\D/g, '').slice(0, 12);
+    const pin = $('opNewPin').value.trim();
+    const branch = $('opNewBranch').value;
+    if (aadhaar && aadhaar.length !== 12) return toast('Aadhaar must be exactly 12 digits');
+    if (operatorIds.some((o) => o.id.toUpperCase() === id)) return toast('Operator ID already exists!');
+    operatorIds.push({ id, name, aadhaar, pin, branch });
+    save(KEYS.operators, operatorIds);
+    $('createOperatorForm').reset();
+    populateDropdowns(); renderAdminPanel();
+    toast(`Created Operator ID: ${id}`);
+  });
+
+  $('createDeliveryForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const id = $('dbNewId').value.trim().toUpperCase();
+    const name = $('dbNewName').value.trim();
+    const phone = $('dbNewPhone').value.replace(/\D/g, '').slice(0, 10);
+    const aadhaar = ($('dbNewAadhaar')?.value || '').replace(/\D/g, '').slice(0, 12);
+    const pin = $('dbNewPin').value.trim();
+    if (phone.length !== 10) return toast('Mobile must be exactly 10 digits');
+    if (aadhaar && aadhaar.length !== 12) return toast('Aadhaar must be exactly 12 digits');
+    if (deliveryBoys.some((d) => d.id.toUpperCase() === id)) return toast('Delivery Boy ID already exists!');
+    deliveryBoys.push({ id, name, phone, aadhaar, pin });
+    save(KEYS.delivery, deliveryBoys);
+    $('createDeliveryForm').reset();
+    populateDropdowns(); renderAdminPanel(); renderCustomers();
+    toast(`Created Delivery Boy ID: ${id}`);
+  });
+
+  // Photo Catalog Form (Up to 4 compressed photos + Add / Edit mode!)
+  $('catProdFile')?.addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []).slice(0, Math.max(0, 4 - pendingCatPhotos.length));
+    for (const f of files) {
+      const img = await compressImageFile(f, 480, 0.72);
+      if (img && pendingCatPhotos.length < 4) pendingCatPhotos.push(img);
+    }
+    e.target.value = '';
+    renderCatFormPreviews();
+  });
+  $('catProdCancelEdit')?.addEventListener('click', resetCatProdForm);
+
+  $('catalogForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('catProdName').value.trim();
+    const category = $('catProdCategory').value.trim() || 'Featured';
+    const price = Math.max(0, Number($('catProdPrice').value) || 0);
+    const mrp = Math.max(0, Number($('catProdMrp').value) || 0);
+    const desc = $('catProdDesc').value.trim();
+
+    showLoader(editingCatProdId ? 'Updating Product...' : 'Uploading Product...', 350, () => {
+      const imgs = pendingCatPhotos.slice(0, 4);
+      if (editingCatProdId) {
+        const idx = photoCatalog.findIndex((x) => x.id === editingCatProdId);
+        if (idx >= 0) {
+          photoCatalog[idx] = { ...photoCatalog[idx], name, category, price, mrp, desc, images: imgs, image: imgs[0] || '' };
+        }
+        toast(`Updated "${name}"!`);
+      } else {
+        photoCatalog.unshift({
+          id: 'CAT-' + Date.now(),
+          name, category, price, mrp, desc,
+          images: imgs,
+          image: imgs[0] || ''
+        });
+        toast(`Catalog product "${name}" live on Website!`);
+      }
+      save(KEYS.catalog, photoCatalog);
+      resetCatProdForm();
+      renderAdminPanel();
+    });
+  });
+
+  // Upload up to 4 photos on ANY existing catalog item OR photoCatalog product + Shift between categories!
+  document.addEventListener('change', async (e) => {
+    const moveSub = e.target.closest('[data-move-sub]');
+    if (moveSub && moveSub.value) {
+      const fromCat = SERVICES.find((s) => s.id === moveSub.dataset.fromCat);
+      const toCat = SERVICES.find((s) => s.id === moveSub.value);
+      if (fromCat && toCat) {
+        const idx = fromCat.items.findIndex((i) => i.id === moveSub.dataset.moveSub);
+        if (idx >= 0) {
+          const [item] = fromCat.items.splice(idx, 1);
+          toCat.items.push(item);
+          window.saveSyncedServices(SERVICES);
+          populateDropdowns(); renderAdminPanel();
+          toast(`Shifted "${item.nameEn}" → ${toCat.titleEn}`);
+        }
+      }
+      return;
+    }
+    const moveCatP = e.target.closest('[data-move-catprod]');
+    if (moveCatP && moveCatP.value) {
+      const p = photoCatalog.find((x) => x.id === moveCatP.dataset.moveCatprod);
+      if (p) {
+        p.category = moveCatP.value;
+        save(KEYS.catalog, photoCatalog);
+        renderAdminPanel();
+        toast(`Shifted "${p.name}" → ${p.category}`);
+      }
+      return;
+    }
+    const subUp = e.target.closest('[data-upload-subphoto]');
+    if (subUp && subUp.files && subUp.files.length) {
+      const id = subUp.dataset.uploadSubphoto;
+      const imgs = getImgs(itemPhotos[id]);
+      const files = Array.from(subUp.files).slice(0, Math.max(0, 4 - imgs.length));
+      for (const f of files) {
+        const img = await compressImageFile(f, 480, 0.72);
+        if (img && imgs.length < 4) imgs.push(img);
+      }
+      itemPhotos[id] = imgs;
+      save(KEYS.itemPhotos, itemPhotos);
+      renderAdminPanel();
+      toast(`Updated photos (${imgs.length}/4)!`);
+      return;
+    }
+    const catUp = e.target.closest('[data-upload-catphoto]');
+    if (catUp && catUp.files && catUp.files.length) {
+      const id = catUp.dataset.uploadCatphoto;
+      const p = photoCatalog.find((x) => x.id === id);
+      if (p) {
+        const imgs = getProdImgs(p);
+        const files = Array.from(catUp.files).slice(0, Math.max(0, 4 - imgs.length));
+        for (const f of files) {
+          const img = await compressImageFile(f, 480, 0.72);
+          if (img && imgs.length < 4) imgs.push(img);
+        }
+        p.images = imgs;
+        p.image = imgs[0] || '';
+        save(KEYS.catalog, photoCatalog);
+        renderAdminPanel();
+        toast(`Updated ${p.name} photos (${imgs.length}/4)!`);
+      }
+    }
+  });
+
+  // Upload / Clear Payment QR Code (shown on Customer Online Payment popup)
+  $('setQrFile')?.addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const qrUrl = await compressImageFile(f, 520, 0.85);
+    if (qrUrl) {
+      siteSettings.paymentQr = qrUrl;
+      save(KEYS.siteSettings, siteSettings);
+      renderAdminPanel();
+      toast('Payment QR Code live on Customer Checkout!');
+    }
+  });
+  $('setQrClearBtn')?.addEventListener('click', () => {
+    siteSettings.paymentQr = '';
+    save(KEYS.siteSettings, siteSettings);
+    renderAdminPanel();
+    toast('Payment QR removed');
+  });
+
+  // Live Website Hero & Offer Banner Settings Editor (+ Admin PIN update)
+  $('siteSettingsForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    siteSettings = {
+      ...siteSettings,
+      headline: $('setHeadline').value.trim(),
+      subtext: $('setSubtext').value.trim(),
+      offerText: ($('setOfferText')?.value || '').trim()
+    };
+    save(KEYS.siteSettings, siteSettings);
+    const newPin = ($('setAdminPin')?.value || '').trim();
+    if (newPin.length >= 4) {
+      const cred = load(KEYS.adminCreds, { id: 'ADMIN', pin: '1234' });
+      cred.pin = newPin;
+      save(KEYS.adminCreds, cred);
+      $('setAdminPin').value = '';
+      toast('Website settings & Admin PIN updated!');
+    } else {
+      toast('Website heading & offer banner updated!');
+    }
+  });
+
+  // Admin Category & Sub-Service Add
+  $('subCatSelect').addEventListener('change', renderAdminPanel);
+  $('addCategoryForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const titleEn = $('catTitleEn').value.trim();
+    const titleHi = $('catTitleHi').value.trim();
+    const emoji = $('catEmoji').value.trim() || '✨';
+    const theme = THEMES[$('catColor').value] || THEMES.indigo;
+    let id = slug(titleEn);
+    if (SERVICES.some((s) => s.id === id)) id += '-' + Date.now().toString().slice(-3);
+    SERVICES.push({
+      id, page: 'index.html#catalog',
+      shortNav: titleEn.length > 14 ? titleEn.slice(0, 14) : titleEn,
+      emoji, titleEn, titleHi, tagline: `${titleEn} / ${titleHi}`,
+      heroSubtitle: `${titleEn} (${titleHi}) services at RPS A2Z SERVICES Lucknow.`,
+      ctaLabel: `Open ${titleEn} Page →`, theme, iconSvg: `<span class="text-2xl">${esc(emoji)}</span>`, items: []
+    });
+    window.saveSyncedServices(SERVICES);
+    $('addCategoryForm').reset(); $('catEmoji').value = '✨';
+    populateDropdowns(); renderAdminPanel();
+    toast(`Added Category: ${titleEn}`);
+  });
+
+  $('addSubItemForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const parentId = $('subCatSelect').value;
+    const parent = SERVICES.find((s) => s.id === parentId);
+    if (!parent) return;
+    const nameEn = $('subNameEn').value.trim();
+    const nameHi = $('subNameHi').value.trim();
+    const priceText = $('subPrice').value.trim() || 'Custom Quote';
+    const tag = $('subTag').value.trim() || 'New';
+    const desc = $('subDesc').value.trim() || `${nameEn} / ${nameHi} — RPS A2Z SERVICES.`;
+    const showOnHome = $('subShowHome').checked;
+    const id = `${parent.id.slice(0, 3)}-${slug(nameEn)}-${Date.now().toString().slice(-3)}`;
+    parent.items.push({ id, shortLabel: nameEn.slice(0, 18), nameEn, nameHi, priceText, desc, tag, showOnHome });
+    window.saveSyncedServices(SERVICES);
+    if (showOnHome) {
+      const allow = loadAllowedSetLocal(); allow.add(id); save(KEYS.allow, [...allow]);
+    }
+    $('addSubItemForm').reset(); $('subPrice').value = 'Custom Quote'; $('subTag').value = 'New'; $('subShowHome').checked = true; $('subCatSelect').value = parentId;
+    populateDropdowns(); renderAdminPanel();
+    toast(`Added Option: ${nameEn}`);
+  });
+
+  // Exports & Imports
+  $('exportCsvBtn').addEventListener('click', exportCSV);
+  $('downloadDataJsBtn').addEventListener('click', downloadDataJs);
+  $('exportJsonBtn').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ orders, expenses, stock, sellers, rentRecords, operatorIds, deliveryBoys }, null, 2)], { type: 'application/json' }));
+    a.download = `RPS_A2Z_Backup_${todayISO()}.json`;
+    a.click();
+    toast('Full JSON backup downloaded!');
+  });
+  // Excel / CSV Upload (.xlsx, .xls, .csv) -> Normalizes ALL Order IDs with RPS- prefix & syncs to Google Drive!
+  $('uploadExcelInput')?.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (typeof XLSX === 'undefined') {
+      toast('Excel library load nahi hui — internet check karein.');
+      e.target.value = '';
+      return;
+    }
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const wb = XLSX.read(new Uint8Array(r.result), { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+        if (!rows.length) { toast('Excel file empty hai!'); return; }
+
+        const pick = (row, keys) => {
+          for (const k of Object.keys(row)) {
+            const lk = k.trim().toLowerCase();
+            if (keys.some((p) => lk === p || lk.includes(p))) return row[k];
+          }
+          return '';
+        };
+
+        showLoader(`Importing ${rows.length} Excel Rows...`, 500, async () => {
+          let added = 0;
+          let updated = 0;
+          rows.forEach((row) => {
+            const rawId = pick(row, ['order id', 'orderid', 'order_id', 'id']);
+            const customer = String(pick(row, ['customer', 'ग्राहक', 'name']) || 'Customer').trim();
+            const phone = String(pick(row, ['mobile', 'phone', 'मोबाइल', 'contact']) || '').replace(/\D/g, '').slice(-10);
+            const address = String(pick(row, ['address', 'पता', 'location']) || '').trim();
+            const details = String(pick(row, ['details', 'work', 'item', 'product', 'कार्य', 'service']) || 'Excel Import').trim();
+            const qty = Math.max(1, Number(pick(row, ['qty', 'quantity', 'आर्डर'])) || 1);
+            const total = Math.max(0, Number(String(pick(row, ['total', 'amount', 'कुल']) || 0).replace(/[^0-9.]/g, '')) || 0);
+            const paid = Math.max(0, Number(String(pick(row, ['paid', 'deposit', 'जमा']) || 0).replace(/[^0-9.]/g, '')) || 0);
+            const kharch = Math.max(0, Number(String(pick(row, ['kharch', 'expense', 'खर्च']) || 0).replace(/[^0-9.]/g, '')) || 0);
+            const dateVal = String(pick(row, ['date', 'समय']) || todayISO()).slice(0, 10);
+            const status = String(pick(row, ['status']) || 'Pending').trim() || 'Pending';
+            const operator = String(pick(row, ['operator']) || session.name || 'Admin').trim();
+            const notes = String(pick(row, ['remark', 'notes', 'note']) || '').trim();
+
+            const id = window.ensureRpsOrderId(rawId, orders);
+            const existingIdx = orders.findIndex((o) => String(o.id).toUpperCase() === id.toUpperCase());
+            const rec = {
+              id, date: /^\d{4}-\d{2}-\d{2}$/.test(dateVal) ? dateVal : todayISO(),
+              orderTime: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+              source: 'EXCEL',
+              customer, phone, address,
+              branch: 'Excel Upload',
+              operatorId: session.id || 'ADMIN',
+              operator,
+              deliveryBoyId: '',
+              categoryId: 'excel',
+              categoryName: details.slice(0, 32),
+              details, qty, total, paid, kharch,
+              payMode: paid >= total && total > 0 ? 'UPI' : 'Pending',
+              status, notes
+            };
+            if (existingIdx >= 0) {
+              orders[existingIdx] = { ...orders[existingIdx], ...rec };
+              updated += 1;
+            } else {
+              orders.unshift(rec);
+              added += 1;
+            }
+          });
+          save(KEYS.orders, orders);
+          renderAll();
+          if (window.RPS_CLOUD) {
+            await window.RPS_CLOUD.uploadExcelFile(file, rows.length);
+            await window.RPS_CLOUD.pushAll('excel_upload');
+          }
+          toast(`✅ Excel done! +${added} new, ${updated} updated (All RPS- IDs)`);
+        });
+      } catch (err) {
+        toast('Excel read error — valid .xlsx / .xls / .csv upload karein.');
+      }
+    };
+    r.readAsArrayBuffer(file);
+    e.target.value = '';
+  });
+
+  $('importJsonInput').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(String(r.result));
+        showLoader('Importing Backup...', 500, () => {
+          if (Array.isArray(d)) orders = d.map((o) => ({ ...o, id: window.ensureRpsOrderId(o.id, d) }));
+          else {
+            if (Array.isArray(d.orders)) orders = d.orders.map((o) => ({ ...o, id: window.ensureRpsOrderId(o.id, d.orders) }));
+            if (Array.isArray(d.expenses)) expenses = d.expenses;
+            if (Array.isArray(d.stock)) stock = d.stock;
+            if (Array.isArray(d.sellers)) sellers = d.sellers;
+            if (Array.isArray(d.rentRecords)) rentRecords = d.rentRecords;
+            if (Array.isArray(d.operatorIds)) operatorIds = d.operatorIds;
+            if (Array.isArray(d.deliveryBoys)) deliveryBoys = d.deliveryBoys;
+          }
+          save(KEYS.orders, orders); save(KEYS.expenses, expenses); save(KEYS.stock, stock);
+          save(KEYS.sellers, sellers); save(KEYS.rent, rentRecords);
+          save(KEYS.operators, operatorIds); save(KEYS.delivery, deliveryBoys);
+          populateDropdowns(); renderAll(); toast('Backup imported!');
+        });
+      } catch { toast('Invalid JSON file'); }
+    };
+    r.readAsText(file); e.target.value = '';
+  });
+
+  // Init
+  $('expDate').value = todayISO();
+  $('selDate').value = todayISO();
+  $('rentMonth').value = monthISO();
+  resetOrderForm();
+  const params = new URLSearchParams(window.location.search);
+  const tabParam = params.get('tab');
+  const itemParam = params.get('item');
+  if (itemParam) {
+    for (const s of SERVICES) {
+      const f = s.items.find((i) => i.id === itemParam);
+      if (f) {
+        $('ordCategory').value = s.id; populateSubItems(f.id);
+        $('ordDetails').value = `${f.nameEn} / ${f.nameHi}`;
+        switchTab('add-order');
+        break;
+      }
+    }
+  } else if (tabParam && TAB_TITLES[tabParam]) {
+    switchTab(tabParam);
+  }
+  renderAll();
+})();
