@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RPS A2Z SERVICES | Printing, Photo Frames, Design &amp; Digital Solutions in Lucknow</title>
+  <meta name="description" content="RPS A2Z SERVICES Lucknow — Printing, Wedding Cards, Photo Frames, Acrylic Frames, Graphic Designing, Videography, Excel MIS &amp; Google Apps Script Solutions. 2 Branches: Kamta &amp; Verma Market." />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" media="print" onload="this.media='all'" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: '#0F172A', light: '#1E293B' },
+            royal: { DEFAULT: '#2563EB', dark: '#1D4ED8', light: '#EFF6FF' },
+            amber: { DEFAULT: '#F59E0B', dark: '#D97706', light: '#FEF3C7' },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif; }
+    h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif; }
+    .rainbow-bar { background: linear-gradient(90deg, #FF2E7E 0%, #00B4FF 33%, #FBBF24 66%, #10B981 100%); }
+    .gradient-text { background: linear-gradient(90deg, #AD1D6B 0%, #1D3B8B 50%, #068D3E 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero-bg {
+      background-color: #F6F9FF;
+      background-image:
+        radial-gradient(circle at 8% 15%, rgba(255, 59, 127, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(0, 180, 255, 0.18), transparent 38%),
+        radial-gradient(circle at 75% 88%, rgba(245, 158, 11, 0.16), transparent 36%),
+        linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+      background-size: auto, auto, auto, 42px 42px, 42px 42px;
+    }
+    .catalog-card { content-visibility: auto; contain-intrinsic-size: 300px; transition: transform 0.14s ease, box-shadow 0.14s ease; }
+    .catalog-card:hover { transform: translateY(-3px); box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.16); }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 antialiased overflow-x-hidden">
+
+  <!-- Top Utility Bar -->
+  <div class="bg-navy text-slate-200 text-[11px] sm:text-xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2">
+      <span><span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1.5"></span><strong class="text-white">Open All Days</strong> (रविवार भी खुला है!) · ⚡ 24-Hr Online Photo Frame Orders</span>
+      <div class="flex items-center gap-3 font-semibold">
+        <a href="tel:+918765951002" class="hover:text-amber-300">📞 8765951002</a>
+        <a href="tel:+919112559641" class="hidden sm:inline hover:text-amber-300 text-slate-300">📞 9112559641</a>
+      </div>
+    </div>
+    <div class="h-[3px] rainbow-bar"></div>
+  </div>
+
+  <!-- Clean Sticky Header -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Single Clean Color-Matched Brand Wordmark -->
+      <a href="index.html" class="shrink-0 leading-tight">
+        <span class="block font-display font-extrabold text-base sm:text-lg tracking-tight whitespace-nowrap">
+          <span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span>
+          <span style="color:#1D3B8B"> A2Z SERVICES</span>
+        </span>
+        <span class="block text-[10px] font-semibold text-slate-500">Lucknow · rpsa2z.github.io</span>
+      </a>
+
+      <!-- Search Bar -->
+      <div class="hidden md:block flex-1 max-w-md">
+        <input id="catSearch" type="search" placeholder="Search photo frames, wedding cards, mugs, MIS..." class="w-full px-4 py-2 rounded-full border border-slate-300 bg-slate-50 text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+
+      <!-- Clean Nav Actions: Default shows ONLY Help + Login! -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a href="customer.html?tab=orders" id="navMyOrdersBtn" class="hidden px-2.5 sm:px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold whitespace-nowrap">📦 My Orders</a>
+        <a href="#help" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold whitespace-nowrap">💬 Helpdesk</a>
+        <a href="login.html" id="loginAccountBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:brightness-105 text-white text-xs font-bold whitespace-nowrap">👤 Login</a>
+      </nav>
+    </div>
+
+    <!-- Admin Live Edit Toolbar (Visible ONLY when Admin is logged in!) -->
+    <div id="adminLiveBar" class="hidden bg-navy text-white border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <span class="font-bold text-amber-300">👑 Admin Edit Mode Active — Catalog Edit / Shift / Delete unlocked</span>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <a href="orders.html?tab=admin" class="px-2.5 py-1 rounded-lg bg-pink-600 hover:bg-pink-500 font-bold">🛍️ Manage / Shift Catalog</a>
+          <a href="orders.html?tab=add-order" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 font-bold">📝 Order Entry</a>
+          <a href="orders.html?tab=dashboard" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-bold">📊 Admin CRM</a>
+          <button type="button" id="adminBarLogoutBtn" class="px-2.5 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-600 font-bold">Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Search -->
+    <div class="md:hidden px-3 pb-2.5">
+      <input id="catSearchMobile" type="search" placeholder="Search catalog..." class="w-full px-3.5 py-2 rounded-full border border-slate-300 bg-slate-50 text-xs focus:bg-white focus:outline-none" />
+    </div>
+  </header>
+
+  <main id="home">
+    <!-- TOP SPECIAL OFFER BANNER (Auto-rotates & syncs with Admin Coupons/Site Settings) -->
+    <section id="offerBannerBar" class="relative overflow-hidden bg-gradient-to-r from-[#AD1D6B] via-[#1D3B8B] to-[#068D3E] text-white">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="shrink-0 px-2 py-0.5 rounded-full bg-amber text-navy text-[10px] font-extrabold uppercase tracking-wider">🔥 Offer</span>
+          <p id="offerBannerText" class="text-xs sm:text-sm font-bold truncate sm:whitespace-normal">
+            FESTIVE DEAL: Flat 10% OFF on orders ₹499+ · Code: <span class="underline decoration-amber-300">RPS10</span> · A4 Frame ₹250 · 12×18 HD ₹599!
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="copyOfferCodeBtn" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-[11px] font-bold">📋 Copy Code</button>
+          <a href="customer.html?tab=shop" class="px-3 py-1 rounded-lg bg-amber hover:bg-amber-dark text-navy text-[11px] font-extrabold">Order Now →</a>
+          <button type="button" id="closeOfferBannerBtn" aria-label="Close offer banner" class="w-6 h-6 rounded-full hover:bg-white/20 text-sm font-bold flex items-center justify-center">&times;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESTORED MAIN HERO SECTION -->
+    <section class="hero-bg border-b border-slate-200 py-10 sm:py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-pink-200 shadow-sm text-navy text-xs font-bold mb-4">
+            <span class="w-2 h-2 rounded-full bg-gradient-to-r from-pink-500 to-amber"></span>
+            लखनऊ का भरोसेमंद Multi-Service Studio &amp; Online Store
+          </span>
+          <h1 id="heroHeadlineEl" class="font-display font-extrabold text-3xl sm:text-5xl leading-[1.12] tracking-tight text-navy">
+            A2Z Printing, Photography, Frames &amp; <span class="gradient-text">Digital Solutions</span> in Lucknow
+          </h1>
+          <p id="heroSubtextEl" class="mt-4 text-sm sm:text-lg text-slate-600 max-w-2xl leading-relaxed">
+            Quality services under one roof — शादी कार्ड, फोटो फ्रेम, ग्राफिक डिजाइन, वीडियोग्राफी, Excel MIS डैशबोर्ड &amp; Billing Apps।
+          </p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="#catalog" class="px-6 py-3 rounded-xl bg-gradient-to-r from-royal via-blue-600 to-indigo-600 hover:brightness-110 text-white font-bold text-sm shadow-lg shadow-royal/25 transition">
+              🛍️ Browse Product Catalog →
+            </a>
+            <a href="https://wa.me/918765951002?text=Hello%20RPS%20A2Z%20SERVICES%2C%20I%20want%20to%20order%20or%20inquire." target="_blank" rel="noopener" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-105 text-white font-bold text-sm shadow-lg transition">
+              💬 WhatsApp: 8765951002
+            </a>
+          </div>
+          <div class="mt-7 flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-xl bg-white border border-pink-200 text-xs font-bold text-navy shadow-sm">📍 2 Branches in Lucknow</span>
+            <span class="px-3 py-1.5 rounded-xl bg-white border border-amber-200 text-xs font-bold text-navy shadow-sm">📅 Open on Sundays</span>
+            <span class="px-3 py-1.5 rounded-xl bg-white border border-cyan-200 text-xs font-bold text-navy shadow-sm">🖼️ 24-Hr Online Frame Orders</span>
+          </div>
+        </div>
+
+        <!-- Compact Quick Category Summary Box (Links right into #catalog filter — no broken separate pages!) -->
+        <div class="lg:col-span-5">
+          <div class="rounded-3xl bg-navy text-white overflow-hidden shadow-2xl border border-slate-700/80">
+            <div class="h-1.5 rainbow-bar"></div>
+            <div class="p-5">
+              <div class="flex items-center justify-between mb-3.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-300">✨ Quick Browse Categories</span>
+                <a href="customer.html?tab=orders" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Track Order →</a>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 text-left">
+                <button type="button" data-jump-cat="Printing" class="rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 p-3 hover:brightness-110 transition">
+                  <div class="text-lg">🖨️</div>
+                  <div class="font-display font-bold text-xs mt-0.5">Printing / प्रिंटिंग</div>
+                  <div class="text-[10px] text-pink-100">Cards, Banners, Xerox</div>
+                </button>
+                <button type="button" data-jump-cat="Photo Frame" class="rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 p-3 hover:brightness-110 transition">
+                  <div class="text-lg">🖼️</div>
+                  <div class="font-display font-bold text-xs mt-0.5">Photo Frame / फ्रेम</div>
+                  <div class="text-[10px] text-cyan-50">A4 ₹250 · 12×18 ₹499</div>
+                </button>
+                <button type="button" data-jump-cat="Graphic Designing" class="rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 p-3 hover:brightness-105 transition text-navy">
+                  <div class="text-lg">🎨</div>
+                  <div class="font-display font-extrabold text-xs mt-0.5">Graphic Design</div>
+                  <div class="text-[10px] text-amber-950 font-semibold">Logo, Poster, Menu</div>
+                </button>
+                <button type="button" data-jump-cat="Photo & Video" class="rounded-xl bg-gradient-to-br from-purple-600 to-fuchsia-600 p-3 hover:brightness-110 transition">
+                  <div class="text-lg">📸</div>
+                  <div class="font-display font-bold text-xs mt-0.5">Photo &amp; Video</div>
+                  <div class="text-[10px] text-purple-100">Wedding &amp; Drone Shoot</div>
+                </button>
+                <button type="button" data-jump-cat="Excel MIS" class="rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 p-3 hover:brightness-110 transition">
+                  <div class="text-lg">📊</div>
+                  <div class="font-display font-bold text-xs mt-0.5">Excel MIS</div>
+                  <div class="text-[10px] text-emerald-100">Dashboards &amp; Reports</div>
+                </button>
+                <button type="button" data-jump-cat="Apps Script" class="rounded-xl bg-gradient-to-br from-royal to-indigo-600 p-3 hover:brightness-110 transition">
+                  <div class="text-lg">💻</div>
+                  <div class="font-display font-bold text-xs mt-0.5">Apps Script</div>
+                  <div class="text-[10px] text-indigo-100">CRM, Billing &amp; AppSheet</div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUCT CATALOG SECTION (Click product -> Order Details Modal -> Customer Dashboard!) -->
+    <section id="catalog" class="max-w-7xl mx-auto px-3 sm:px-6 py-10 sm:py-12 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="inline-block px-3 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-bold uppercase tracking-wider mb-1.5">Product Catalog</span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-navy">Shop &amp; Order Online</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Kisi bhi product par click karke details dekhein aur order karein — seedha aapke Shopping Dashboard mein khulega.</p>
+        </div>
+        <span id="catalogCount" class="text-xs font-bold text-slate-500 shrink-0">0 products</span>
+      </div>
+
+      <div id="catChips" class="flex flex-wrap gap-1.5"></div>
+      <div id="catalogGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+    </section>
+
+    <!-- TRANSPARENT PHOTO FRAME PRICING STRIP -->
+    <section id="frames" class="bg-white border-y border-slate-200 py-10 sm:py-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="inline-block px-3 py-0.5 rounded-full bg-cyan-50 border border-cyan-200 text-cyan-700 text-[11px] font-bold uppercase tracking-wider mb-1.5">Transparent Pricing</span>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-navy">Photo Frame Price List</h2>
+          </div>
+          <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-xl">⚡ 24-Hr Online Order</span>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
+          <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-sm flex flex-col">
+            <div class="h-1 bg-gradient-to-r from-pink-500 to-rose-400"></div>
+            <div class="p-4 flex flex-col flex-1">
+              <span class="text-[10px] font-bold uppercase text-pink-600">Starter</span>
+              <h3 class="font-display font-bold text-sm text-navy mt-1">Normal A4 (8×12) Unlaminated</h3>
+              <div class="font-display font-extrabold text-2xl text-navy mt-2">₹250</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">Upgraded from ₹299</p>
+              <a href="https://wa.me/918765951002?text=I%20want%20to%20order%20Normal%20A4%20Unlaminated%20Frame%20(Rs%20250)" target="_blank" rel="noopener" class="mt-auto pt-3 block text-center py-2 rounded-lg bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold">Order Now</a>
+            </div>
+          </div>
+          <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-sm flex flex-col">
+            <div class="h-1 bg-gradient-to-r from-sky-400 to-cyan-500"></div>
+            <div class="p-4 flex flex-col flex-1">
+              <span class="text-[10px] font-bold uppercase text-cyan-600">HD Gloss</span>
+              <h3 class="font-display font-bold text-sm text-navy mt-1">A4 (8×12) HD NT Sheet Frame</h3>
+              <div class="font-display font-extrabold text-xl text-cyan-600 mt-2">Best Price</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">Range starts ₹299+</p>
+              <a href="https://wa.me/918765951002?text=Please%20share%20price%20for%20A4%20HD%20NT%20Sheet%20Frame" target="_blank" rel="noopener" class="mt-auto pt-3 block text-center py-2 rounded-lg bg-cyan-500 hover:bg-cyan-600 text-white text-xs font-bold">Order Now</a>
+            </div>
+          </div>
+          <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-sm flex flex-col">
+            <div class="h-1 bg-gradient-to-r from-emerald-400 to-teal-500"></div>
+            <div class="p-4 flex flex-col flex-1">
+              <span class="text-[10px] font-bold uppercase text-emerald-600">Wall Size</span>
+              <h3 class="font-display font-bold text-sm text-navy mt-1">12×18 Unlaminated</h3>
+              <div class="font-display font-extrabold text-2xl text-navy mt-2">₹499</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">Statement wall frame</p>
+              <a href="https://wa.me/918765951002?text=I%20want%20to%20order%2012x18%20Unlaminated%20Frame%20(Rs%20499)" target="_blank" rel="noopener" class="mt-auto pt-3 block text-center py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Order Now</a>
+            </div>
+          </div>
+          <div class="rounded-2xl border-2 border-amber overflow-hidden bg-navy text-white shadow-lg flex flex-col">
+            <div class="h-1 bg-gradient-to-r from-amber-300 to-orange-500"></div>
+            <div class="p-4 flex flex-col flex-1">
+              <span class="text-[10px] font-bold uppercase text-amber-300">★ Bestseller</span>
+              <h3 class="font-display font-bold text-sm mt-1">12×18 NT HD Sheet</h3>
+              <div class="font-display font-extrabold text-2xl mt-2">₹599</div>
+              <p class="text-[11px] text-slate-300 mt-0.5">Ultra-glossy finish</p>
+              <a href="https://wa.me/918765951002?text=I%20want%20to%20order%2012x18%20NT%20HD%20Sheet%20Frame%20(Rs%20599)" target="_blank" rel="noopener" class="mt-auto pt-3 block text-center py-2 rounded-lg bg-amber text-navy text-xs font-extrabold">Order Now</a>
+            </div>
+          </div>
+          <div class="col-span-2 md:col-span-1 rounded-2xl overflow-hidden bg-gradient-to-br from-royal to-purple-600 text-white shadow-md flex flex-col p-4">
+            <span class="text-[10px] font-bold uppercase text-cyan-200">Custom Luxury</span>
+            <h3 class="font-display font-bold text-sm mt-1">Acrylic Photo Frames</h3>
+            <div class="font-display font-extrabold text-lg mt-2">Custom Sizes</div>
+            <p class="text-[11px] text-blue-100 mt-0.5">Get quote on WA</p>
+            <a href="https://wa.me/918765951002?text=Please%20share%20quote%20for%20Custom%20Acrylic%20Photo%20Frames" target="_blank" rel="noopener" class="mt-auto pt-3 block text-center py-2 rounded-lg bg-white text-navy text-xs font-extrabold">Get Quote</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM SECTION: Pure Online Webpage + Branches (Admin gets live Order Entry & Catalog Add/Delete + 4-Photo Upload!) -->
+    <section id="help" class="relative bg-gradient-to-b from-slate-900 via-[#0F172A] to-[#090F1D] text-white mt-6 overflow-hidden">
+      <div class="h-1.5 rainbow-bar"></div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-8">
+
+        <!-- LIVE ADMIN BOTTOM PANEL: Order Entry + Catalog Add / Delete / Shift + 4 Photos Upload (Unlocked ONLY when Admin is logged in!) -->
+        <div id="bottomAdminPanel" class="hidden rounded-3xl bg-white text-slate-900 shadow-2xl border border-white/15 overflow-hidden">
+          <div class="h-1 rainbow-bar"></div>
+          <div class="p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-pink-50 border border-pink-200 text-pink-700 text-[10px] font-extrabold uppercase">👑 Admin Control</span>
+                <h2 class="font-display font-extrabold text-lg sm:text-xl text-navy mt-0.5">Order Entry &amp; Catalog Manager (4 Photos · Add / Shift / Delete)</h2>
+              </div>
+              <div class="flex flex-wrap gap-2 text-xs font-bold">
+                <a href="orders.html?tab=add-order" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white">📝 Full Order Entry →</a>
+                <a href="orders.html?tab=customers" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white">👥 All Orders</a>
+                <a href="orders.html?tab=dashboard" class="px-3.5 py-2 rounded-xl bg-navy hover:bg-royal text-white">📊 Full Admin CRM</a>
+              </div>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-5">
+              <!-- Add Catalog Product with 4 Photos -->
+              <form id="homeCatForm" class="lg:col-span-5 rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+                <h3 class="font-display font-extrabold text-sm text-navy">➕ Add Catalog Product (Up to 4 Photos)</h3>
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="hcName" type="text" required placeholder="Product Name *" class="col-span-2 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+                  <input id="hcCat" type="text" placeholder="Category (e.g. Photo Frame)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+                  <input id="hcPrice" type="number" min="1" required placeholder="Price (₹) *" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
+                  <input id="hcMrp" type="number" min="0" placeholder="MRP (₹ optional)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+                  <input id="hcDesc" type="text" placeholder="Short description" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+                </div>
+                <div class="rounded-xl bg-white border border-dashed border-indigo-300 p-2.5 space-y-1.5">
+                  <label class="block text-[11px] font-bold text-indigo-800 cursor-pointer">
+                    📸 Select up to 4 Photos (Click to upload)
+                    <input id="hcPhotos" type="file" accept="image/*" multiple class="block mt-1 text-[11px] text-slate-600" />
+                  </label>
+                  <div id="hcPhotoPrev" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-pink-500 hover:brightness-105 text-white font-extrabold text-xs">+ Add to Live Catalog</button>
+              </form>
+
+              <!-- Existing Catalog Products: Shift / Delete / 4 Photos Count -->
+              <div class="lg:col-span-7 rounded-2xl bg-slate-50 border border-slate-200 p-4 flex flex-col">
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="font-display font-extrabold text-sm text-navy">🛍️ Live Catalog Items (Shift / Delete)</h3>
+                  <span id="hcListCount" class="text-[11px] font-bold text-slate-500">0 items</span>
+                </div>
+                <div id="hcList" class="divide-y divide-slate-200 bg-white border border-slate-200 rounded-xl max-h-72 overflow-y-auto text-xs"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Branches & Help Contact Glass Card (Visible to everyone like a clean online shopping page!) -->
+        <div class="rounded-3xl bg-white/[0.06] border border-white/15 p-6 sm:p-8 grid md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-7 space-y-2.5">
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">Help &amp; Contact · सहायता केंद्र</span>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white">2 Branches in Lucknow</h2>
+            <p class="text-sm text-slate-300">Order, pricing ya delivery mein kisi bhi madad ke liye contact karein — <strong class="text-amber-300">Sunday samet har din khula hai!</strong></p>
+            <div class="pt-2 grid sm:grid-cols-2 gap-3 text-xs text-slate-200">
+              <div class="p-4 rounded-2xl bg-white/[0.06] border border-white/10">
+                <strong class="block text-white text-sm mb-0.5">Branch 1 · Main Hub</strong>
+                Kamta, Faizabad Road, Gomti Nagar, Lucknow
+                <a href="https://www.google.com/maps/search/?api=1&query=Kamta+Faizabad+Road+Gomti+Nagar+Lucknow" target="_blank" rel="noopener" class="block mt-2 text-cyan-300 font-bold hover:underline">📍 Open in Google Maps →</a>
+              </div>
+              <div class="p-4 rounded-2xl bg-white/[0.06] border border-white/10">
+                <strong class="block text-white text-sm mb-0.5">Branch 2</strong>
+                Verma Market, Samesi - Nagram Road, Lucknow
+                <a href="https://www.google.com/maps/search/?api=1&query=Verma+Market+Samesi+Nagram+Road+Lucknow" target="_blank" rel="noopener" class="block mt-2 text-cyan-300 font-bold hover:underline">📍 Open in Google Maps →</a>
+              </div>
+            </div>
+          </div>
+          <div class="md:col-span-5 flex flex-col gap-2.5">
+            <a href="https://wa.me/918765951002?text=Hello%20RPS%20A2Z%20SERVICES%2C%20I%20need%20help%20with%20an%20order." target="_blank" rel="noopener" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-white font-extrabold text-sm text-center shadow-lg shadow-emerald-500/25 transition">💬 WhatsApp Help: 8765951002</a>
+            <a href="tel:+918765951002" class="w-full py-3 rounded-xl bg-gradient-to-r from-royal to-indigo-600 hover:brightness-110 text-white font-bold text-sm text-center transition">📞 Priority Call: 8765951002</a>
+            <a href="tel:+919112559641" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-bold text-sm text-center transition">📞 Secondary: 9112559641</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clean Online Store Footer -->
+      <footer class="border-t border-white/10 bg-black/30 text-slate-400 text-xs py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p class="text-sm">© 2026 <strong class="text-white"><span style="color:#F472B6">R</span><span style="color:#60A5FA">P</span><span style="color:#34D399">S</span> A2Z SERVICES</strong> · rpsa2z.github.io</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">24-Hr Online Photo Frame Orders · Open All Days including Sundays</p>
+          </div>
+          <div class="flex flex-wrap gap-3 font-semibold">
+            <a href="#catalog" class="hover:text-white">Shop</a>
+            <a href="login.html" class="hover:text-white">Login</a>
+            <a href="seller-register.html" class="hover:text-white">Seller Join</a>
+            <a href="policies.html#about" class="hover:text-white">About &amp; Policies</a>
+            <a href="policies.html#returns" class="hover:text-white">Returns</a>
+            <a href="policies.html#shipping" class="hover:text-white">Shipping</a>
+          </div>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Click-to-Open Product Detail Modal -->
+  <div id="prodModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-3 overflow-y-auto">
+    <div class="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <button type="button" id="closeModal" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white border border-slate-200 text-xl font-bold shadow flex items-center justify-center hover:bg-slate-100">&times;</button>
+      <div class="grid md:grid-cols-12">
+        <div class="md:col-span-6 bg-slate-100 flex flex-col items-center justify-center min-h-[270px] p-4 gap-3">
+          <div class="relative w-full flex items-center justify-center min-h-[220px]">
+            <button type="button" id="mPrevImg" class="hidden absolute left-1 z-10 w-8 h-8 rounded-full bg-white/90 border border-slate-200 shadow text-sm font-bold hover:bg-white">‹</button>
+            <img id="mImg" src="" alt="Product" class="hidden max-h-72 w-full object-contain rounded-xl" />
+            <div id="mEmoji" class="text-7xl">🖼️</div>
+            <button type="button" id="mNextImg" class="hidden absolute right-1 z-10 w-8 h-8 rounded-full bg-white/90 border border-slate-200 shadow text-sm font-bold hover:bg-white">›</button>
+          </div>
+          <div id="mThumbs" class="hidden flex items-center justify-center gap-2"></div>
+        </div>
+        <div class="md:col-span-6 p-5 sm:p-6 flex flex-col gap-3">
+          <div>
+            <span id="mCat" class="text-[11px] font-bold uppercase tracking-wider text-indigo-600"></span>
+            <h2 id="mTitle" class="font-display font-extrabold text-xl text-navy leading-snug mt-0.5"></h2>
+            <p id="mDesc" class="text-xs text-slate-600 mt-1.5 leading-relaxed"></p>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="mPrice" class="font-display font-extrabold text-2xl text-navy"></span>
+            <span id="mMrp" class="text-sm text-slate-400 line-through"></span>
+            <span id="mOff" class="text-xs font-extrabold text-emerald-600"></span>
+          </div>
+          <div>
+            <div class="text-xs font-bold mb-1.5">Color: <span id="mColorLbl" class="text-royal"></span></div>
+            <div id="mColors" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div>
+            <div class="text-xs font-bold mb-1.5">Size:</div>
+            <div id="mSizes" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold">Qty:</span>
+              <div class="inline-flex items-center rounded-xl border-2 border-slate-200 bg-slate-50 overflow-hidden">
+                <button type="button" id="mQtyDec" aria-label="Decrease quantity" class="w-8 h-8 hover:bg-slate-200 text-navy font-extrabold text-base leading-none">−</button>
+                <input id="mQtyVal" type="number" min="1" max="999" value="1" class="w-11 h-8 text-center bg-white text-xs font-extrabold text-navy focus:outline-none border-x border-slate-200" />
+                <button type="button" id="mQtyInc" aria-label="Increase quantity" class="w-8 h-8 hover:bg-slate-200 text-navy font-extrabold text-base leading-none">+</button>
+              </div>
+            </div>
+            <span id="mLineTotal" class="text-xs font-extrabold text-emerald-700"></span>
+          </div>
+          <div id="mSpecsBox" class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-600 space-y-1">
+            <div class="font-extrabold text-navy text-xs mb-0.5">📋 Product Details</div>
+            <div class="grid grid-cols-2 gap-x-3 gap-y-1">
+              <span>Category: <strong id="mSpecCat" class="text-navy">—</strong></span>
+              <span>Color: <strong id="mSpecColor" class="text-navy">—</strong></span>
+              <span>Size: <strong id="mSpecSize" class="text-navy">—</strong></span>
+              <span>Payment: <strong class="text-navy">UPI / COD</strong></span>
+            </div>
+            <div class="text-slate-500 pt-0.5">🚚 Delivery &amp; pickup available from Kamta &amp; Verma Market, Lucknow.</div>
+          </div>
+          <div class="mt-auto pt-3 space-y-2">
+            <p id="mLoginGateHint" class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1.5 text-center">🔒 Shopping ke liye Customer Login zaroori hai — COD / Online Payment confirm ke baad hi order place hoga.</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="mAddCartBtn" class="py-2.5 rounded-xl bg-white border-2 border-slate-300 hover:border-navy text-navy font-extrabold text-xs sm:text-sm transition">🛒 Add to Cart</button>
+              <button type="button" id="mOrderDashBtn" class="py-2.5 rounded-xl bg-[#FFD814] hover:bg-[#F7CA00] text-navy font-extrabold text-xs sm:text-sm shadow-sm transition">Buy Now →</button>
+            </div>
+            <a id="mHelpWaBtn" href="https://wa.me/918765951002" target="_blank" rel="noopener" class="block w-full py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-xs text-center transition">💬 Need Help? Ask on WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/918765951002?text=Hello%20RPS%20A2Z%20SERVICES%2C%20I%20need%20help." target="_blank" rel="noopener" aria-label="WhatsApp Help" class="fixed bottom-4 right-4 z-40 w-12 h-12 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-xl flex items-center justify-center text-xl">💬</a>
+
+  <script src="google-sync.js"></script>
+  <script src="data.js"></script>
+  <script>
+    (() => {
+      const CAT_KEY = 'rps_photo_catalog_v1';
+      const ITEM_PHOTOS_KEY = 'rps_item_photos_v1';
+      const CSESS_KEY = 'rps_customer_session_v1';
+      const ASESS_KEY = 'rps_active_session_v1';
+      const CART_KEY = 'rps_cust_shop_cart_v1';
+      const SERVICES = window.loadSyncedServices();
+      const $ = (id) => document.getElementById(id);
+      const load = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } };
+      const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+      const inr = (n) => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const normImgs = (val) => Array.isArray(val) ? val.filter(Boolean).slice(0, 4) : (val ? [val] : []);
+
+      const sess = load(CSESS_KEY, null);
+      const adminSess = load(ASESS_KEY, null);
+      const isAdmin = Boolean(adminSess && adminSess.role === 'admin');
+      if (sess && sess.name) {
+        const av = sess.photo
+          ? `<img src="${esc(sess.photo)}" class="w-5 h-5 rounded-full object-cover border border-white/70" alt="" />`
+          : `<span class="w-5 h-5 rounded-full bg-white/25 flex items-center justify-center text-[10px] font-extrabold">${esc(sess.name.charAt(0).toUpperCase())}</span>`;
+        $('loginAccountBtn').innerHTML = `${av}<span>${esc(sess.name.split(' ')[0])}</span>`;
+        $('loginAccountBtn').href = 'customer.html?tab=profile';
+        $('navMyOrdersBtn')?.classList.remove('hidden');
+      } else if (isAdmin) {
+        $('loginAccountBtn').textContent = '👑 Admin';
+        $('loginAccountBtn').href = 'orders.html?tab=dashboard';
+      }
+      if (isAdmin) {
+        $('adminLiveBar')?.classList.remove('hidden');
+        $('bottomAdminPanel')?.classList.remove('hidden');
+        $('adminBarLogoutBtn')?.addEventListener('click', () => {
+          localStorage.removeItem(ASESS_KEY);
+          window.location.reload();
+        });
+      }
+
+      // Admin Bottom Catalog Manager (Add / Shift / Delete + Up to 4 Compressed Photos)
+      let hcPendingPhotos = [];
+      function compressHomeImg(file) {
+        return new Promise((res) => {
+          if (!file) return res('');
+          const r = new FileReader();
+          r.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const sc = Math.min(1, 480 / img.width);
+              const c = document.createElement('canvas');
+              c.width = Math.round(img.width * sc);
+              c.height = Math.round(img.height * sc);
+              c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+              res(c.toDataURL('image/jpeg', 0.72));
+            };
+            img.src = String(r.result);
+          };
+          r.readAsDataURL(file);
+        });
+      }
+      function renderHcPreviews() {
+        const box = $('hcPhotoPrev');
+        if (!box) return;
+        box.innerHTML = hcPendingPhotos.map((src, i) => `
+          <div class="relative w-11 h-11 rounded-lg overflow-hidden border border-indigo-300">
+            <img src="${esc(src)}" class="w-full h-full object-cover" alt="" />
+            <button type="button" data-hc-rmimg="${i}" class="absolute top-0 right-0 w-4 h-4 bg-rose-600 text-white text-[9px] flex items-center justify-center rounded-bl">&times;</button>
+          </div>`).join('') + `<span class="text-[10px] text-slate-500 self-center">${hcPendingPhotos.length}/4 photos</span>`;
+      }
+      function renderHcList() {
+        if (!isAdmin || !$('hcList')) return;
+        const list = load(CAT_KEY, []);
+        $('hcListCount').textContent = `${list.length} custom items`;
+        $('hcList').innerHTML = list.length
+          ? list.map((p, idx) => {
+              const imgs = Array.isArray(p.images) && p.images.length ? p.images : normImgs(p.image);
+              return `<div class="px-3 py-2 flex items-center justify-between gap-2 hover:bg-slate-50">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  ${imgs[0] ? `<img src="${esc(imgs[0])}" class="w-10 h-10 rounded-lg object-cover border shrink-0" alt="" />` : `<div class="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">🛍️</div>`}
+                  <div class="min-w-0">
+                    <div class="font-bold text-navy truncate">${esc(p.name)}</div>
+                    <div class="text-[10px] text-slate-500">${esc(p.category || 'Catalog')} · <strong>${inr(p.price)}</strong> · 📷 ${imgs.length}/4</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-hc-shift="up" data-hc-idx="${idx}" class="px-1.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold">↑</button>
+                  <button type="button" data-hc-shift="down" data-hc-idx="${idx}" class="px-1.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold">↓</button>
+                  <button type="button" data-hc-del="${esc(p.id)}" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold">Del</button>
+                </div>
+              </div>`;
+            }).join('')
+          : `<div class="p-6 text-center text-slate-400">No custom catalog items added yet. Use the form on the left to add products with up to 4 photos.</div>`;
+      }
+      if (isAdmin) {
+        $('hcPhotos')?.addEventListener('change', async (e) => {
+          const files = Array.from(e.target.files || []).slice(0, Math.max(0, 4 - hcPendingPhotos.length));
+          for (const f of files) {
+            const img = await compressHomeImg(f);
+            if (img && hcPendingPhotos.length < 4) hcPendingPhotos.push(img);
+          }
+          e.target.value = '';
+          renderHcPreviews();
+        });
+        $('hcPhotoPrev')?.addEventListener('click', (e) => {
+          const rm = e.target.closest('[data-hc-rmimg]');
+          if (rm) { hcPendingPhotos.splice(Number(rm.dataset.hcRmimg), 1); renderHcPreviews(); }
+        });
+        $('homeCatForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const list = load(CAT_KEY, []);
+          const imgs = hcPendingPhotos.slice(0, 4);
+          list.unshift({
+            id: 'CAT-' + Date.now(),
+            name: $('hcName').value.trim(),
+            category: $('hcCat').value.trim() || 'Featured',
+            price: Math.max(1, Number($('hcPrice').value) || 0),
+            mrp: Math.max(0, Number($('hcMrp').value) || 0),
+            desc: $('hcDesc').value.trim(),
+            images: imgs,
+            image: imgs[0] || ''
+          });
+          save(CAT_KEY, list);
+          hcPendingPhotos = [];
+          e.target.reset();
+          renderHcPreviews();
+          renderHcList();
+          render();
+        });
+        $('hcList')?.addEventListener('click', (e) => {
+          const del = e.target.closest('[data-hc-del]');
+          if (del) {
+            save(CAT_KEY, load(CAT_KEY, []).filter((x) => x.id !== del.dataset.hcDel));
+            renderHcList();
+            render();
+            return;
+          }
+          const sh = e.target.closest('[data-hc-shift]');
+          if (sh) {
+            const list = load(CAT_KEY, []);
+            const idx = Number(sh.dataset.hcIdx);
+            const to = sh.dataset.hcShift === 'up' ? idx - 1 : idx + 1;
+            if (list[idx] && to >= 0 && to < list.length) {
+              const tmp = list[idx]; list[idx] = list[to]; list[to] = tmp;
+              save(CAT_KEY, list);
+              renderHcList();
+              render();
+            }
+          }
+        });
+        renderHcPreviews();
+        renderHcList();
+      }
+
+      // Sync Admin Hero & Offer Banner settings live!
+      const siteSet = load('rps_site_settings_v1', {});
+      if (siteSet.headline) $('heroHeadlineEl').textContent = siteSet.headline;
+      if (siteSet.subtext) $('heroSubtextEl').textContent = siteSet.subtext;
+      const coupons = load('rps_coupons_offers_v1', [{ code: 'RPS10', type: 'percent', value: 10, min: 499 }]);
+      const offerMsgs = [];
+      if (siteSet.offerText) offerMsgs.push({ text: siteSet.offerText, code: coupons[0]?.code || 'RPS10' });
+      coupons.forEach((c) => offerMsgs.push({
+        text: `SPECIAL OFFER: ${c.type === 'percent' ? c.value + '% OFF' : '₹' + c.value + ' OFF'} on orders ₹${c.min}+ · Code: ${c.code} · 24-Hr Online Frame Orders!`,
+        code: c.code
+      }));
+      offerMsgs.push({ text: 'FRAME DEAL: A4 Unlaminated ₹250 · 12×18 Unlaminated ₹499 · 12×18 NT HD Sheet ₹599 (Bestseller)!', code: 'RPS10' });
+      let offerIdx = 0;
+      const applyOffer = () => {
+        const cur = offerMsgs[offerIdx % offerMsgs.length];
+        $('offerBannerText').textContent = cur.text;
+        $('copyOfferCodeBtn').dataset.code = cur.code;
+        offerIdx += 1;
+      };
+      applyOffer();
+      setInterval(applyOffer, 4500);
+      $('copyOfferCodeBtn').addEventListener('click', () => {
+        const code = $('copyOfferCodeBtn').dataset.code || 'RPS10';
+        navigator.clipboard?.writeText(code).catch(() => {});
+        $('copyOfferCodeBtn').textContent = `✓ ${code}`;
+        setTimeout(() => { $('copyOfferCodeBtn').textContent = '📋 Copy Code'; }, 1800);
+      });
+      $('closeOfferBannerBtn').addEventListener('click', () => $('offerBannerBar').classList.add('hidden'));
+
+      function getCatalog() {
+        const itemPhotos = load(ITEM_PHOTOS_KEY, {});
+        const adminProds = load(CAT_KEY, []).map((p) => {
+          const imgs = Array.isArray(p.images) && p.images.length ? p.images.filter(Boolean).slice(0, 4) : normImgs(p.image || itemPhotos[p.id]);
+          return {
+            id: p.id, name: p.name, category: p.category || 'Catalog', source: 'cat',
+            price: Number(p.price) || 299, mrp: Number(p.mrp) || Math.round((Number(p.price) || 299) * 1.4),
+            desc: p.desc || 'Premium quality product from RPS A2Z SERVICES Lucknow.',
+            images: imgs, image: imgs[0] || '', emoji: '🛍️',
+            colors: ['Black', 'Gold', 'Wooden', 'Transparent'],
+            sizes: ['A4 (8×12)', '12×18', '18×24', 'Custom']
+          };
+        });
+        const fromSvcs = [];
+        SERVICES.forEach((s) => s.items.forEach((it) => {
+          const m = String(it.priceText).match(/₹\s*([0-9,]+)/);
+          const pr = m ? Number(m[1].replace(/,/g, '')) : 299;
+          const imgs = normImgs(itemPhotos[it.id]);
+          fromSvcs.push({
+            id: it.id, name: `${it.nameEn} / ${it.nameHi}`, category: s.titleEn, source: 'svc',
+            price: pr, mrp: Math.round(pr * 1.35),
+            desc: it.desc || `${it.nameEn} — available at RPS A2Z SERVICES Lucknow.`,
+            images: imgs, image: imgs[0] || '', emoji: s.emoji,
+            colors: ['Black', 'Navy Blue', 'Gold', 'Natural'],
+            sizes: ['A4 (8×12)', '12×18', 'Standard', 'Custom']
+          });
+        }));
+        return [...adminProds, ...fromSvcs];
+      }
+
+      let activeCat = 'All';
+      let currentProd = null;
+      let currentImgIdx = 0;
+      let selColor = 'Black';
+      let selSize = 'A4 (8×12)';
+      let selQty = 1;
+
+      function syncModalQty() {
+        if (!currentProd) return;
+        selQty = Math.max(1, Math.min(999, Math.round(Number(selQty) || 1)));
+        if ($('mQtyVal')) $('mQtyVal').value = selQty;
+        const tot = currentProd.price * selQty;
+        if ($('mLineTotal')) $('mLineTotal').textContent = selQty > 1 ? `Total: ${inr(tot)}` : '';
+        $('mOrderDashBtn').textContent = sess ? `Buy Now ${inr(tot)} →` : `Login & Buy ${inr(tot)}`;
+        $('mHelpWaBtn').href = `https://wa.me/918765951002?text=${encodeURIComponent(`Hello RPS A2Z SERVICES, I need help regarding: ${currentProd.name} (Qty: ${selQty}, Total: ${inr(tot)})`)}`;
+      }
+
+      function render() {
+        const all = getCatalog();
+        const cats = ['All', ...new Set(all.map((p) => p.category))];
+        $('catChips').innerHTML = cats.map((c) => `
+          <button type="button" data-c="${esc(c)}" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${activeCat === c ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-400'}">${esc(c)}</button>
+        `).join('');
+
+        const q = ($('catSearch').value || $('catSearchMobile').value || '').trim().toLowerCase();
+        const list = all.filter((p) => (activeCat === 'All' || p.category === activeCat) && (!q || `${p.name} ${p.category} ${p.desc}`.toLowerCase().includes(q)));
+        $('catalogCount').textContent = `${list.length} products`;
+
+        $('catalogGrid').innerHTML = list.length ? list.map((p) => {
+          const off = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+          const cnt = p.images.length;
+          return `
+            <article data-pid="${esc(p.id)}" class="catalog-card group rounded-2xl bg-white border border-slate-200 overflow-hidden cursor-pointer flex flex-col">
+              <div class="relative aspect-square bg-slate-100 flex items-center justify-center overflow-hidden">
+                ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition" />` : `<span class="text-5xl group-hover:scale-110 transition">${p.emoji}</span>`}
+                ${cnt > 1 ? `<span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-md bg-black/70 text-white text-[10px] font-bold">📷 ${cnt}</span>` : ''}
+                ${isAdmin ? `<div class="absolute top-2 left-2 flex gap-1">
+                  <a href="orders.html?tab=admin" onclick="event.stopPropagation()" class="px-1.5 py-0.5 rounded bg-navy/85 text-white text-[9px] font-bold hover:bg-royal">Edit/Shift</a>
+                </div>` : ''}
+              </div>
+              <div class="p-3 sm:p-3.5 flex flex-col flex-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${esc(p.category)}</span>
+                <h3 class="font-semibold text-xs sm:text-sm text-navy line-clamp-2 mt-0.5 leading-snug">${esc(p.name)}</h3>
+                <div class="mt-auto pt-2 flex items-baseline gap-1.5 flex-wrap">
+                  <span class="font-display font-extrabold text-sm sm:text-base text-navy">${inr(p.price)}</span>
+                  ${off > 0 ? `<span class="text-[11px] text-slate-400 line-through">${inr(p.mrp)}</span><span class="text-[11px] font-bold text-emerald-600">${off}% off</span>` : ''}
+                </div>
+              </div>
+            </article>`;
+        }).join('') : `<div class="col-span-full p-12 text-center bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">No matching products found.</div>`;
+      }
+
+      function renderGallery() {
+        const imgs = (currentProd && currentProd.images) || [];
+        if (imgs.length) {
+          if (currentImgIdx >= imgs.length) currentImgIdx = 0;
+          if (currentImgIdx < 0) currentImgIdx = imgs.length - 1;
+          $('mImg').src = imgs[currentImgIdx];
+          $('mImg').classList.remove('hidden');
+          $('mEmoji').classList.add('hidden');
+        } else {
+          $('mImg').classList.add('hidden');
+          $('mEmoji').textContent = currentProd ? currentProd.emoji : '🖼️';
+          $('mEmoji').classList.remove('hidden');
+        }
+        const multi = imgs.length > 1;
+        $('mPrevImg').classList.toggle('hidden', !multi);
+        $('mNextImg').classList.toggle('hidden', !multi);
+        $('mThumbs').classList.toggle('hidden', !multi);
+        if (multi) {
+          $('mThumbs').innerHTML = imgs.map((src, i) => `
+            <button type="button" data-thumb="${i}" class="w-12 h-12 rounded-lg overflow-hidden border-2 transition ${i === currentImgIdx ? 'border-royal scale-105' : 'border-slate-200 opacity-75 hover:opacity-100'}">
+              <img src="${esc(src)}" class="w-full h-full object-cover" alt="Photo ${i + 1}" />
+            </button>`).join('');
+        }
+      }
+
+      function drawOpts() {
+        $('mColorLbl').textContent = selColor;
+        if ($('mSpecColor')) $('mSpecColor').textContent = selColor;
+        if ($('mSpecSize')) $('mSpecSize').textContent = selSize;
+        $('mColors').innerHTML = currentProd.colors.map((c) => `
+          <button type="button" data-col="${esc(c)}" class="px-3 py-1 rounded-lg border-2 text-xs font-bold ${selColor === c ? 'border-royal bg-royal-light text-royal' : 'border-slate-200 bg-white text-slate-700'}">${esc(c)}</button>`).join('');
+        $('mSizes').innerHTML = currentProd.sizes.map((s) => `
+          <button type="button" data-siz="${esc(s)}" class="px-3 py-1.5 rounded-lg border-2 text-xs font-bold ${selSize === s ? 'border-navy bg-navy text-white' : 'border-slate-200 bg-white text-slate-700'}">${esc(s)}</button>`).join('');
+      }
+
+      function openProduct(id) {
+        const p = getCatalog().find((x) => x.id === id);
+        if (!p) return;
+        currentProd = p;
+        currentImgIdx = 0;
+        selColor = p.colors[0];
+        selSize = p.sizes[0];
+        selQty = 1;
+        renderGallery();
+        $('mCat').textContent = p.category;
+        if ($('mSpecCat')) $('mSpecCat').textContent = p.category;
+        $('mTitle').textContent = p.name;
+        $('mDesc').textContent = p.desc;
+        $('mPrice').textContent = inr(p.price);
+        $('mMrp').textContent = p.mrp > p.price ? inr(p.mrp) : '';
+        const off = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+        $('mOff').textContent = off > 0 ? `${off}% off` : '';
+        if ($('mLoginGateHint')) {
+          $('mLoginGateHint').textContent = sess
+            ? '✅ Logged in! COD / Online Payment confirm karke order place karein.'
+            : '🔒 Shopping ke liye pehle Login zaroori hai — COD / Online Payment confirm ke baad hi order place hoga.';
+        }
+        syncModalQty();
+        drawOpts();
+        $('prodModal').classList.remove('hidden');
+      }
+
+      document.querySelectorAll('[data-jump-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.dataset.jumpCat;
+          render();
+          $('catalog').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      $('catChips').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) { activeCat = b.dataset.c; render(); } });
+      $('catSearch').addEventListener('input', render);
+      $('catSearchMobile').addEventListener('input', render);
+      $('catalogGrid').addEventListener('click', (e) => { const card = e.target.closest('[data-pid]'); if (card) openProduct(card.dataset.pid); });
+      $('closeModal').addEventListener('click', () => $('prodModal').classList.add('hidden'));
+      $('prodModal').addEventListener('click', (e) => { if (e.target.id === 'prodModal') $('prodModal').classList.add('hidden'); });
+      $('mColors').addEventListener('click', (e) => { const b = e.target.closest('[data-col]'); if (b) { selColor = b.dataset.col; drawOpts(); } });
+      $('mSizes').addEventListener('click', (e) => { const b = e.target.closest('[data-siz]'); if (b) { selSize = b.dataset.siz; drawOpts(); } });
+
+      $('mPrevImg').addEventListener('click', () => { currentImgIdx -= 1; renderGallery(); });
+      $('mNextImg').addEventListener('click', () => { currentImgIdx += 1; renderGallery(); });
+      $('mThumbs').addEventListener('click', (e) => { const b = e.target.closest('[data-thumb]'); if (b) { currentImgIdx = Number(b.dataset.thumb); renderGallery(); } });
+      $('mQtyDec').addEventListener('click', () => { selQty = Math.max(1, selQty - 1); syncModalQty(); });
+      $('mQtyInc').addEventListener('click', () => { selQty = Math.min(999, selQty + 1); syncModalQty(); });
+      $('mQtyVal').addEventListener('input', (e) => { selQty = e.target.value; syncModalQty(); });
+
+      $('mAddCartBtn').addEventListener('click', () => {
+        if (!currentProd) return;
+        const target = `customer.html?tab=shop&buy=${encodeURIComponent(currentProd.id)}&color=${encodeURIComponent(selColor)}&size=${encodeURIComponent(selSize)}&qty=${selQty}`;
+        if (!sess) {
+          window.location.href = `login.html?next=${encodeURIComponent(target)}&msg=${encodeURIComponent('Cart & Shopping ke liye pehle Login karein!')}`;
+          return;
+        }
+        const c = load(CART_KEY, []);
+        c.push({ id: currentProd.id, name: currentProd.name, price: currentProd.price, color: selColor, size: selSize, qty: selQty });
+        save(CART_KEY, c);
+        window.location.href = 'customer.html?tab=shop&cart=1';
+      });
+
+      $('mOrderDashBtn').addEventListener('click', () => {
+        if (!currentProd) return;
+        const target = `customer.html?tab=shop&buy=${encodeURIComponent(currentProd.id)}&color=${encodeURIComponent(selColor)}&size=${encodeURIComponent(selSize)}&qty=${selQty}`;
+        if (!sess) {
+          window.location.href = `login.html?next=${encodeURIComponent(target)}&msg=${encodeURIComponent('Order place karne ke liye pehle Login karein!')}`;
+          return;
+        }
+        window.location.href = target;
+      });
+
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('prodModal').classList.add('hidden'); });
+      window.addEventListener('storage', (e) => {
+        if (e.key === CAT_KEY || e.key === ITEM_PHOTOS_KEY || e.key === 'rps_services_override_v1') render();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
