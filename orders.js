@@ -370,6 +370,12 @@
     $('kpiTotalBilling').textContent = inr(totalBilling);
     $('kpiExpenses').textContent = inr(totalExpense);
     $('kpiSavings').textContent = inr(totalSavings);
+    // Live Admin Notification Bell Count (Pending Orders)
+    const pendCnt = orders.filter((o) => o.status === 'Pending').length;
+    if ($('adminNotifCount')) $('adminNotifCount').textContent = pendCnt;
+    if ($('adminNotifBellBtn')) $('adminNotifBellBtn').className = pendCnt > 0
+      ? 'relative inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-extrabold animate-pulse'
+      : 'relative inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold';
 
     // Compact Mini Alerts
     const lowStock = stock.filter((s) => (Number(s.qty) || 0) <= (Number(s.min) || 0)).length;
@@ -1001,6 +1007,9 @@
     if ($('setHeadline') && !$('setHeadline').matches(':focus')) $('setHeadline').value = siteSettings.headline || '';
     if ($('setSubtext') && !$('setSubtext').matches(':focus')) $('setSubtext').value = siteSettings.subtext || '';
     if ($('setOfferText') && !$('setOfferText').matches(':focus')) $('setOfferText').value = siteSettings.offerText || '';
+    if ($('setNyShow')) $('setNyShow').checked = siteSettings.nyShow !== false;
+    if ($('setNyTitle') && !$('setNyTitle').matches(':focus')) $('setNyTitle').value = siteSettings.nyTitle || '';
+    if ($('setNyText') && !$('setNyText').matches(':focus')) $('setNyText').value = siteSettings.nyText || '';
     const qp = $('setQrPrev');
     const qc = $('setQrClearBtn');
     if (qp) {
@@ -2072,14 +2081,26 @@
     toast('Payment QR removed');
   });
 
-  // Live Website Hero & Offer Banner Settings Editor (+ Admin PIN update)
+  $('adminNotifBellBtn')?.addEventListener('click', () => {
+    $('filterStatus').value = 'Pending';
+    switchTab('customers');
+    toast('Showing Pending Orders waiting confirmation');
+  });
+  window.addEventListener('storage', (e) => {
+    if (e.key === KEYS.orders) { orders = load(KEYS.orders, []); renderAll(); }
+  });
+
+  // Live Website Hero, Offer Banner & Happy New Year 2027 Editor (+ Admin PIN update)
   $('siteSettingsForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
     siteSettings = {
       ...siteSettings,
       headline: $('setHeadline').value.trim(),
       subtext: $('setSubtext').value.trim(),
-      offerText: ($('setOfferText')?.value || '').trim()
+      offerText: ($('setOfferText')?.value || '').trim(),
+      nyShow: Boolean($('setNyShow')?.checked),
+      nyTitle: ($('setNyTitle')?.value || '').trim(),
+      nyText: ($('setNyText')?.value || '').trim()
     };
     save(KEYS.siteSettings, siteSettings);
     const newPin = ($('setAdminPin')?.value || '').trim();
