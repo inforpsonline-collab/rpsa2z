@@ -812,12 +812,6 @@
             }).join('')
           : `<div class="p-6 text-center text-slate-400">No custom catalog items added yet. Use the form on the left to add products with up to 4 photos.</div>`;
       }
-      // Studio buttons show ₹75 / 3 Months plan page directly (tools stay locked until Admin assigns months!)
-      const openStudioGuarded = () => openWorkspace('design.html', '👑 Premium Designer Studio (₹75 / 3 Months)');
-      $('nyStudioBtn')?.addEventListener('click', openStudioGuarded);
-      $('heroStudioBtn')?.addEventListener('click', openStudioGuarded);
-      $('hdrStudioBtn')?.addEventListener('click', openStudioGuarded);
-      $('studioShopFeatureCard')?.addEventListener('click', openStudioGuarded);
       if (isAdmin) {
         $('hcPhotos')?.addEventListener('change', async (e) => {
           const files = Array.from(e.target.files || []).slice(0, Math.max(0, 4 - hcPendingPhotos.length));
