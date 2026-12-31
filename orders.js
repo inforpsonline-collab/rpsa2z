@@ -931,6 +931,29 @@
         : `<div class="p-3 text-center text-slate-500">No customers or sellers registered yet.</div>`;
     }
 
+    // Dedicated "Designer Studio Prime Subscribers" list (Users who scanned QR & submitted payment)
+    const primeEl = $('studioSubscribersList');
+    if (primeEl) {
+      const subs = load('rps_studio_subscribers_v1', []);
+      if ($('primeSubsCount')) $('primeSubsCount').textContent = subs.length;
+      primeEl.innerHTML = subs.length
+        ? subs.map((s) => `
+          <div class="px-3 py-2 flex flex-wrap items-center justify-between gap-2 hover:bg-white">
+            <div class="min-w-0">
+              <strong class="text-indigo-800">${esc(s.userId)}</strong> · <strong class="text-navy">${esc(s.name)}</strong>
+              <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[9px] font-extrabold">${esc(s.planLabel || (s.planMonths + 'M'))} — ₹${Number(s.amount) || 75}</span>
+              <div class="text-[10px] text-slate-600 mt-0.5">${esc(s.date)} · 📞 ${esc(s.phone || '—')}${s.utr ? ` · UTR: <strong>${esc(s.utr)}</strong>` : ' · UTR: Pending'}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              ${s.status === 'Active'
+                ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✅ Active</span>`
+                : `<button type="button" data-approve-sub="${esc(s.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold">✅ Approve (${s.planMonths || 3}M)</button>`}
+              <button type="button" data-del-subreq="${esc(s.id)}" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
+            </div>
+          </div>`).join('')
+        : `<div class="p-3 text-center text-slate-500">No Designer Studio Prime subscribers yet.</div>`;
+    }
+
     // Website Ads list
     const adsEl = $('adminAdsList');
     if (adsEl) {
@@ -1455,6 +1478,41 @@
         $('subSubmitBtn').textContent = '✓ Update Option';
         $('subCancelEditBtn').classList.remove('hidden');
       }
+      return;
+    }
+    const appSub = e.target.closest('[data-approve-sub]');
+    if (appSub) {
+      const subs = load('rps_studio_subscribers_v1', []);
+      const sub = subs.find((x) => x.id === appSub.dataset.approveSub);
+      if (sub) {
+        const key = sub.kind === 'seller' ? 'rps_registered_sellers_v1' : 'rps_customers_auth_v1';
+        const list = load(key, []);
+        const u = list.find((x) => x.id === sub.userId);
+        const months = Math.max(1, Number(sub.planMonths) || 3);
+        const base = (u && u.studioExpiry && u.studioExpiry >= todayISO()) ? new Date(u.studioExpiry + 'T00:00:00') : new Date();
+        base.setMonth(base.getMonth() + months);
+        const expStr = new Date(base.getTime() - base.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        if (u) {
+          u.studioAccess = true; u.studioExpiry = expStr; u.studioMonths = months;
+          save(key, list);
+        }
+        if (sub.kind === 'customer') {
+          const cs = load('rps_customer_session_v1', null);
+          if (cs && cs.id === sub.userId) { cs.studioAccess = true; cs.studioExpiry = expStr; save('rps_customer_session_v1', cs); }
+        }
+        sub.status = 'Active';
+        sub.approvedExpiry = expStr;
+        save('rps_studio_subscribers_v1', subs);
+        renderAdminPanel();
+        toast(`✅ Approved ${sub.userId} for ${months}M (till ${expStr})`);
+      }
+      return;
+    }
+    const delSubReq = e.target.closest('[data-del-subreq]');
+    if (delSubReq) {
+      save('rps_studio_subscribers_v1', load('rps_studio_subscribers_v1', []).filter((x) => x.id !== delSubReq.dataset.delSubreq));
+      renderAdminPanel();
+      toast('Subscriber entry removed');
       return;
     }
     const grantSt = e.target.closest('[data-grant-studio]');
