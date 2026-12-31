@@ -13,7 +13,8 @@
     catalog: 'rps_photo_catalog_v1',
     itemPhotos: 'rps_item_photos_v1',
     siteSettings: 'rps_site_settings_v1',
-    adminCreds: 'rps_admin_creds_v1'
+    adminCreds: 'rps_admin_creds_v1',
+    ads: 'rps_website_ads_v1'
   };
 
   let SERVICES = window.loadSyncedServices();
@@ -85,12 +86,26 @@
   let photoCatalog = load(KEYS.catalog, []);
   let itemPhotos = load(KEYS.itemPhotos, {});
   let siteSettings = load(KEYS.siteSettings, { headline: '', subtext: '', offerText: '' });
+  let websiteAds = load(KEYS.ads, []);
   let editingOrderId = null;
   let editingCatProdId = null;
+  let editingOpId = null;
+  let editingDbId = null;
+  let editingCatId = null;
+  let editingSubItem = null; // { catId, itemId }
   let pendingCatPhotos = [];
   let pendingOrderPhoto = '';
+  let activeBillOrder = null;
   let activeOperatorFilter = 'All';
   let activeDbStatusPill = 'All';
+
+  // Kill duplicate header/Site buttons when running inside index.html workspace iframe!
+  if (window.top !== window.self) {
+    $('ordersBackSiteBtn')?.classList.add('hidden');
+    $('sidebarBrandLink')?.setAttribute('href', '#');
+    $('sidebarBrandLink')?.addEventListener('click', (ev) => ev.preventDefault());
+    $('logoutAdminBtn')?.classList.add('hidden');
+  }
 
   function getImgs(val) {
     if (Array.isArray(val)) return val.filter(Boolean).slice(0, 4);
@@ -543,7 +558,8 @@
               ${o.orderPhoto ? `<button type="button" data-view-photo="${esc(o.id)}" title="View Order Photo" class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold">📸</button>` : ''}
               ${o.paymentSlip ? `<button type="button" data-view-slip="${esc(o.id)}" title="View Payment Slip" class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold">🧾</button>` : ''}
               ${custPhone.length === 10 ? `<a href="${custWa}" target="_blank" rel="noopener" class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">WA</a>` : ''}
-              <button type="button" data-print-order="${esc(o.id)}" class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">🖨</button>
+              <button type="button" data-bill-snap="${esc(o.id)}" class="px-1.5 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold" title="Full-Color Bill Snap & WhatsApp">📸</button>
+              <button type="button" data-print-order="${esc(o.id)}" class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold" title="Download PDF Invoice">PDF</button>
               <button type="button" data-edit-order="${esc(o.id)}" class="px-1.5 py-0.5 rounded bg-royal-light text-royal text-[10px] font-bold">Edit</button>
               <button type="button" data-del-order="${esc(o.id)}" class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
             </div>
@@ -827,7 +843,7 @@
       : `<div class="p-4 text-center text-slate-500">No manual expenses added yet.</div>`;
   }
 
-  // ---- Admin Panel Lists (Operator IDs, Delivery IDs, Categories, Sub-Services) ----
+  // ---- Admin Panel Lists (Operator IDs, Delivery IDs, Categories, Sub-Services, Ads) ----
   function renderAdminPanel() {
     $('operatorsList').innerHTML = operatorIds.map((op) => `
       <div class="px-3 py-2 flex items-center justify-between gap-2 hover:bg-slate-50">
@@ -835,7 +851,10 @@
           <span class="font-extrabold text-amber-dark">${esc(op.id)}</span> · <strong class="text-navy">${esc(op.name)}</strong>
           <div class="text-[10px] text-slate-500">${esc(op.branch)} · PIN: ${esc(op.pin)}</div>
         </div>
-        <button type="button" data-del-opid="${esc(op.id)}" class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" data-edit-opid="${esc(op.id)}" class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">Edit</button>
+          <button type="button" data-del-opid="${esc(op.id)}" class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
+        </div>
       </div>`).join('');
 
     $('deliveryBoysList').innerHTML = deliveryBoys.map((d) => `
@@ -844,7 +863,10 @@
           <span class="font-extrabold text-emerald-700">${esc(d.id)}</span> · <strong class="text-navy">${esc(d.name)}</strong>
           <div class="text-[10px] text-slate-500">📞 ${esc(d.phone)} · PIN: ${esc(d.pin)}</div>
         </div>
-        <button type="button" data-del-dbid="${esc(d.id)}" class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" data-edit-dbid="${esc(d.id)}" class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">Edit</button>
+          <button type="button" data-del-dbid="${esc(d.id)}" class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
+        </div>
       </div>`).join('');
 
     $('adminCategoriesList').innerHTML = SERVICES.map((s) => `
@@ -856,8 +878,37 @@
             <div class="text-[10px] text-slate-500">${s.items.length} options</div>
           </div>
         </div>
-        <button type="button" data-del-cat="${esc(s.id)}" class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" data-edit-cat="${esc(s.id)}" class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">Edit</button>
+          <button type="button" data-del-cat="${esc(s.id)}" class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
+        </div>
       </div>`).join('');
+
+    // Populate Catalog Category dropdown from live Service Categories!
+    const catProdCatSel = $('catProdCategory');
+    if (catProdCatSel && catProdCatSel.tagName === 'SELECT') {
+      const curCat = catProdCatSel.value;
+      catProdCatSel.innerHTML = SERVICES.map((s) => `<option value="${esc(s.titleEn)}">${esc(s.emoji)} ${esc(s.titleEn)}</option>`).join('') + `<option value="Featured">⭐ Featured</option>`;
+      if (curCat && [...catProdCatSel.options].some((op) => op.value === curCat)) catProdCatSel.value = curCat;
+    }
+
+    // Website Ads list
+    const adsEl = $('adminAdsList');
+    if (adsEl) {
+      adsEl.innerHTML = websiteAds.length
+        ? websiteAds.map((a) => `
+          <div class="px-3 py-2 flex items-center justify-between gap-2 hover:bg-slate-50">
+            <div class="flex items-center gap-2 min-w-0">
+              ${a.image ? `<img src="${esc(a.image)}" class="w-12 h-8 rounded object-cover border shrink-0" alt="" />` : `<div class="w-12 h-8 rounded bg-amber-100 flex items-center justify-center text-sm shrink-0">📢</div>`}
+              <div class="min-w-0">
+                <div class="font-bold text-navy truncate">${esc(a.title)} ${a.tag ? `<span class="px-1.5 py-0.5 rounded bg-pink-50 text-pink-600 text-[9px]">${esc(a.tag)}</span>` : ''}</div>
+                <div class="text-[10px] text-slate-500 truncate">${esc(a.subtitle || a.link || '')}</div>
+              </div>
+            </div>
+            <button type="button" data-del-ad="${esc(a.id)}" class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
+          </div>`).join('')
+        : `<div class="p-3 text-center text-slate-500">No ads added yet. Add promo banners above!</div>`;
+    }
 
     const subSel = $('subCatSelect');
     const prev = subSel.value;
@@ -881,6 +932,7 @@
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" data-shift-sub="up" data-sub-idx="${idx}" data-parent-cat="${esc(activeSvc.id)}" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold" title="Move Up">↑</button>
               <button type="button" data-shift-sub="down" data-sub-idx="${idx}" data-parent-cat="${esc(activeSvc.id)}" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold" title="Move Down">↓</button>
+              <button type="button" data-edit-sub="${esc(it.id)}" data-parent-cat="${esc(activeSvc.id)}" class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">Edit</button>
               <button type="button" data-del-sub="${esc(it.id)}" data-parent-cat="${esc(activeSvc.id)}" class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
             </div>
           </div>
@@ -994,28 +1046,78 @@
     renderAdminPanel();
   }
 
-  function printReceipt(o) {
-    const due = Math.max(0, (Number(o.total) || 0) - (Number(o.paid) || 0));
+  // Full-Color Customer Bill / Invoice HTML (STRICTLY NO Kharch & NO Bachat shown to Customer!)
+  function buildCustomerInvoiceHTML(o) {
+    const total = Number(o.total) || 0;
+    const paid = Number(o.paid) || 0;
+    const due = Math.max(0, total - paid);
     const db = findDeliveryBoy(o.deliveryBoyId);
-    $('receiptPrintArea').innerHTML = `
-      <div style="max-width:400px;margin:0 auto;border:2px solid #0F172A;border-radius:10px;padding:18px;font-family:Inter,Arial,sans-serif;color:#0F172A">
-        <div style="text-align:center;border-bottom:2px dashed #CBD5E1;padding-bottom:10px;margin-bottom:10px">
-          <img src="logo.png" alt="Logo" style="height:48px;margin:0 auto 4px;display:block" />
-          <div style="font-weight:800;font-size:17px"><span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span> <span style="color:#1D3B8B">A2Z SERVICES</span></div>
-          <div style="font-size:11px;color:#475569">${esc(o.branch)}, Lucknow · ${CFG.primaryPhone}</div>
+    const stColor = o.status === 'Delivered' ? '#059669' : o.status === 'Confirmed' ? '#2563EB' : o.status === 'Cancelled' ? '#E11D48' : '#D97706';
+    return `
+      <div style="background:#fff;border-radius:16px;overflow:hidden;border:2px solid #0F172A;font-family:Inter,Arial,sans-serif;color:#0F172A;max-width:440px;margin:0 auto">
+        <div style="height:6px;background:linear-gradient(90deg,#FF2E7E 0%,#00B4FF 35%,#FBBF24 70%,#10B981 100%)"></div>
+        <div style="background:linear-gradient(135deg,#0F172A 0%,#1D3B8B 100%);color:#fff;padding:16px;text-align:center">
+          <div style="display:inline-block;background:#fff;border-radius:10px;padding:4px 12px;margin-bottom:6px;font-weight:900;font-size:18px;letter-spacing:0.3px">
+            <span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span> <span style="color:#1D3B8B">A2Z SERVICES</span>
+          </div>
+          <div style="font-size:11px;color:#CBD5E1">Kamta (Gomti Nagar) &amp; Verma Market (Samesi-Nagram), Lucknow</div>
+          <div style="font-size:11px;color:#FCD34D;font-weight:700;margin-top:2px">📞 8765951002 · 9112559641 · Open All Days</div>
         </div>
-        <div style="display:flex;justify-content:space-between;font-size:12px"><strong>Order: ${esc(o.id)}</strong><span>${esc(o.date)}</span></div>
-        <div style="font-size:12px;margin:4px 0"><strong>Customer:</strong> ${esc(o.customer)} (${esc(o.phone)})</div>
-        <div style="font-size:11px;color:#475569">Operator: ${esc(findOperatorLabel(o.operatorId || o.operator))}${db ? ` · Delivery: ${esc(db.name)}` : ''}</div>
-        <table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:12px">
-          <tr style="background:#F1F5F9"><th style="text-align:left;padding:5px">Work</th><th style="text-align:center;padding:5px">Qty</th><th style="text-align:right;padding:5px">Amt</th></tr>
-          <tr><td style="padding:6px 5px">${esc(o.details)}</td><td style="text-align:center;padding:6px 5px">${o.qty}</td><td style="text-align:right;padding:6px 5px"><strong>${inr(o.total)}</strong></td></tr>
-        </table>
-        <div style="border-top:1px solid #CBD5E1;padding-top:6px;font-size:12px;display:grid;gap:3px">
-          <div style="display:flex;justify-content:space-between"><span>Paid (${esc(o.payMode)})</span><strong>${inr(o.paid)}</strong></div>
-          <div style="display:flex;justify-content:space-between;font-size:14px;color:${due > 0 ? '#E11D48' : '#059669'}"><strong>Balance Due</strong><strong>${inr(due)}</strong></div>
+        <div style="padding:14px 16px;display:flex;justify-content:space-between;align-items:center;background:#F1F5F9;border-bottom:1px solid #CBD5E1;font-size:12px">
+          <div><div style="font-size:10px;color:#64748B;font-weight:700;text-transform:uppercase">Order ID</div><strong style="font-size:15px;color:#AD1D6B">${esc(o.id)}</strong></div>
+          <div style="text-align:center"><span style="display:inline-block;padding:3px 10px;border-radius:99px;background:${stColor};color:#fff;font-size:10px;font-weight:800">${esc(o.status || 'Pending')}</span></div>
+          <div style="text-align:right"><div style="font-size:10px;color:#64748B;font-weight:700;text-transform:uppercase">Date</div><strong>${esc(o.date || '')}</strong></div>
+        </div>
+        <div style="padding:12px 16px;font-size:12px;border-bottom:1px dashed #CBD5E1">
+          <div style="font-weight:800;font-size:13px;color:#0F172A">👤 ${esc(o.customer)}</div>
+          <div style="color:#334155;margin-top:2px">📞 ${esc(o.phone || '—')}</div>
+          ${o.address ? `<div style="color:#475569;margin-top:2px;font-size:11px">📍 ${esc(o.address)}</div>` : ''}
+          ${db ? `<div style="color:#059669;margin-top:2px;font-size:11px;font-weight:700">🛵 Delivery: ${esc(db.name)} (${esc(db.phone)})</div>` : ''}
+        </div>
+        <div style="padding:12px 16px">
+          <table style="width:100%;border-collapse:collapse;font-size:12px">
+            <thead>
+              <tr style="background:#EFF6FF;color:#1D3B8B"><th style="text-align:left;padding:7px 8px;border-radius:6px 0 0 0">Order Details</th><th style="text-align:center;padding:7px 6px">Qty</th><th style="text-align:right;padding:7px 8px;border-radius:0 6px 0 0">Amount</th></tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid #E2E8F0">
+                <td style="padding:9px 8px;font-weight:600">${esc(o.details || o.subItemName || o.categoryName)}</td>
+                <td style="padding:9px 6px;text-align:center;font-weight:700">${o.qty || 1}</td>
+                <td style="padding:9px 8px;text-align:right;font-weight:800">${inr(total)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="margin-top:10px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:12px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:#475569">Total Amount</span><strong>${inr(total)}</strong></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;color:#059669"><span>Paid / Jama (${esc(o.payMode || 'UPI')})</span><strong>${inr(paid)}</strong></div>
+            <div style="display:flex;justify-content:space-between;padding-top:6px;border-top:1px dashed #CBD5E1;font-size:15px;font-weight:900;color:${due > 0 ? '#E11D48' : '#059669'}"><span>${due > 0 ? 'Pending / Due' : 'Payment Status'}</span><span>${due > 0 ? inr(due) : 'PAID ✓'}</span></div>
+          </div>
+          ${o.deliveryOtp ? `<div style="margin-top:8px;text-align:center;background:#FEF3C7;border:1px solid #F59E0B;border-radius:8px;padding:5px;font-size:11px;font-weight:800;color:#78350F">Delivery OTP: ${esc(o.deliveryOtp)}</div>` : ''}
+          <div style="margin-top:10px;text-align:center;font-size:10px;color:#64748B">Thank you for shopping with <strong>RPS A2Z SERVICES</strong>! · Any help? Call Helpdesk: 8765951002</div>
         </div>
       </div>`;
+  }
+
+  function openBillSnapModal(o) {
+    activeBillOrder = o;
+    const card = $('billSnapCard');
+    if (card) card.innerHTML = buildCustomerInvoiceHTML(o);
+    $('billSnapModal')?.classList.remove('hidden');
+  }
+
+  function loadHtml2CanvasLazy() {
+    if (typeof html2canvas !== 'undefined') return Promise.resolve(true);
+    return new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+      s.onload = () => resolve(typeof html2canvas !== 'undefined');
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+  }
+
+  function printReceipt(o) {
+    $('receiptPrintArea').innerHTML = buildCustomerInvoiceHTML(o);
     $('receiptPrintArea').classList.remove('hidden');
     window.print();
     setTimeout(() => $('receiptPrintArea').classList.add('hidden'), 400);
@@ -1104,11 +1206,45 @@
       save(KEYS.expenses, expenses); renderAll(); toast('Expense removed');
       return;
     }
+    const editOp = e.target.closest('[data-edit-opid]');
+    if (editOp) {
+      const op = operatorIds.find((x) => x.id === editOp.dataset.editOpid);
+      if (op) {
+        editingOpId = op.id;
+        $('opNewId').value = op.id;
+        $('opNewId').disabled = true;
+        $('opNewName').value = op.name || '';
+        if ($('opNewAadhaar')) $('opNewAadhaar').value = op.aadhaar || '';
+        $('opNewPin').value = op.pin || '';
+        $('opNewBranch').value = op.branch || 'Kamta, Gomti Nagar';
+        $('opFormTitle').textContent = `✏️ Edit Operator — ${op.id}`;
+        $('opSubmitBtn').textContent = '✓ Update Operator ID';
+        $('opCancelEditBtn').classList.remove('hidden');
+      }
+      return;
+    }
     const delOp = e.target.closest('[data-del-opid]');
     if (delOp) {
       if (operatorIds.length <= 1) return toast('At least 1 Operator ID required');
       operatorIds = operatorIds.filter((x) => x.id !== delOp.dataset.delOpid);
       save(KEYS.operators, operatorIds); populateDropdowns(); renderAdminPanel(); toast('Operator ID removed');
+      return;
+    }
+    const editDb = e.target.closest('[data-edit-dbid]');
+    if (editDb) {
+      const d = deliveryBoys.find((x) => x.id === editDb.dataset.editDbid);
+      if (d) {
+        editingDbId = d.id;
+        $('dbNewId').value = d.id;
+        $('dbNewId').disabled = true;
+        $('dbNewName').value = d.name || '';
+        $('dbNewPhone').value = d.phone || '';
+        if ($('dbNewAadhaar')) $('dbNewAadhaar').value = d.aadhaar || '';
+        $('dbNewPin').value = d.pin || '';
+        $('dbFormTitle').textContent = `✏️ Edit Delivery Boy — ${d.id}`;
+        $('dbSubmitBtn').textContent = '✓ Update Delivery Boy ID';
+        $('dbCancelEditBtn').classList.remove('hidden');
+      }
       return;
     }
     const delDb = e.target.closest('[data-del-dbid]');
@@ -1244,6 +1380,53 @@
       save(KEYS.catalog, photoCatalog);
       renderAdminPanel();
       toast('Catalog product deleted');
+      return;
+    }
+    const editCat = e.target.closest('[data-edit-cat]');
+    if (editCat) {
+      const c = SERVICES.find((s) => s.id === editCat.dataset.editCat);
+      if (c) {
+        editingCatId = c.id;
+        $('catTitleEn').value = c.titleEn || '';
+        $('catTitleHi').value = c.titleHi || '';
+        $('catEmoji').value = c.emoji || '✨';
+        $('catFormTitle').textContent = `✏️ Edit Category — ${c.titleEn}`;
+        $('catSubmitBtn').textContent = '✓ Update Category';
+        $('catCancelEditBtn').classList.remove('hidden');
+      }
+      return;
+    }
+    const editSub = e.target.closest('[data-edit-sub]');
+    if (editSub) {
+      const parent = SERVICES.find((s) => s.id === editSub.dataset.parentCat);
+      const it = parent && parent.items.find((i) => i.id === editSub.dataset.editSub);
+      if (parent && it) {
+        editingSubItem = { catId: parent.id, itemId: it.id };
+        $('subCatSelect').value = parent.id;
+        $('subNameEn').value = it.nameEn || '';
+        $('subNameHi').value = it.nameHi || '';
+        $('subPrice').value = it.priceText || '';
+        $('subTag').value = it.tag || '';
+        $('subDesc').value = it.desc || '';
+        $('subShowHome').checked = Boolean(it.showOnHome);
+        $('subFormTitle').textContent = `✏️ Edit Option — ${it.nameEn}`;
+        $('subSubmitBtn').textContent = '✓ Update Option';
+        $('subCancelEditBtn').classList.remove('hidden');
+      }
+      return;
+    }
+    const delAd = e.target.closest('[data-del-ad]');
+    if (delAd) {
+      websiteAds = websiteAds.filter((x) => x.id !== delAd.dataset.delAd);
+      save(KEYS.ads, websiteAds);
+      renderAdminPanel();
+      toast('Ad removed');
+      return;
+    }
+    const billSnapBtn = e.target.closest('[data-bill-snap]');
+    if (billSnapBtn) {
+      const o = orders.find((x) => x.id === billSnapBtn.dataset.billSnap);
+      if (o) openBillSnapModal(o);
       return;
     }
     const delCat = e.target.closest('[data-del-cat]');
@@ -1405,6 +1588,7 @@
       save(KEYS.orders, orders);
       resetOrderForm();
       switchTab('customers');
+      if (!editingOrderId) openBillSnapModal(record);
     });
   });
 
@@ -1622,38 +1806,144 @@
     });
   });
 
-  // Create Operator ID & Delivery Boy ID
+  // Reset helpers & Create / Edit Operator ID & Delivery Boy ID
+  $('opCancelEditBtn')?.addEventListener('click', () => {
+    editingOpId = null; $('opNewId').disabled = false; $('createOperatorForm').reset();
+    $('opFormTitle').textContent = '🧑‍💼 Create Operator ID (Login Entry Tracking)';
+    $('opSubmitBtn').textContent = '+ Create Operator ID'; $('opCancelEditBtn').classList.add('hidden');
+  });
+  $('dbCancelEditBtn')?.addEventListener('click', () => {
+    editingDbId = null; $('dbNewId').disabled = false; $('createDeliveryForm').reset();
+    $('dbFormTitle').textContent = '🛵 Create Delivery Boy ID (Order Assign)';
+    $('dbSubmitBtn').textContent = '+ Create Delivery Boy ID'; $('dbCancelEditBtn').classList.add('hidden');
+  });
+  $('catCancelEditBtn')?.addEventListener('click', () => {
+    editingCatId = null; $('addCategoryForm').reset(); $('catEmoji').value = '✨';
+    $('catFormTitle').textContent = '📂 Service Category * (Add / Edit / Delete)';
+    $('catSubmitBtn').textContent = '+ Add Category'; $('catCancelEditBtn').classList.add('hidden');
+  });
+  $('subCancelEditBtn')?.addEventListener('click', () => {
+    editingSubItem = null; $('addSubItemForm').reset(); $('subPrice').value = 'Custom Quote'; $('subTag').value = 'New'; $('subShowHome').checked = true;
+    $('subFormTitle').textContent = '🧩 Sub-Service / Option * (Add / Edit / Delete)';
+    $('subSubmitBtn').textContent = '+ Add Option'; $('subCancelEditBtn').classList.add('hidden');
+  });
+
   $('createOperatorForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    const id = $('opNewId').value.trim().toUpperCase();
+    const id = (editingOpId || $('opNewId').value).trim().toUpperCase();
     const name = $('opNewName').value.trim();
     const aadhaar = ($('opNewAadhaar')?.value || '').replace(/\D/g, '').slice(0, 12);
     const pin = $('opNewPin').value.trim();
     const branch = $('opNewBranch').value;
     if (aadhaar && aadhaar.length !== 12) return toast('Aadhaar must be exactly 12 digits');
-    if (operatorIds.some((o) => o.id.toUpperCase() === id)) return toast('Operator ID already exists!');
-    operatorIds.push({ id, name, aadhaar, pin, branch });
+    if (editingOpId) {
+      const idx = operatorIds.findIndex((o) => o.id === editingOpId);
+      if (idx >= 0) operatorIds[idx] = { id, name, aadhaar, pin, branch };
+      editingOpId = null; $('opNewId').disabled = false;
+      $('opFormTitle').textContent = '🧑‍💼 Create Operator ID (Login Entry Tracking)';
+      $('opSubmitBtn').textContent = '+ Create Operator ID'; $('opCancelEditBtn').classList.add('hidden');
+      toast(`Updated Operator ID: ${id}`);
+    } else {
+      if (operatorIds.some((o) => o.id.toUpperCase() === id)) return toast('Operator ID already exists!');
+      operatorIds.push({ id, name, aadhaar, pin, branch });
+      toast(`Created Operator ID: ${id}`);
+    }
     save(KEYS.operators, operatorIds);
     $('createOperatorForm').reset();
     populateDropdowns(); renderAdminPanel();
-    toast(`Created Operator ID: ${id}`);
   });
 
   $('createDeliveryForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    const id = $('dbNewId').value.trim().toUpperCase();
+    const id = (editingDbId || $('dbNewId').value).trim().toUpperCase();
     const name = $('dbNewName').value.trim();
     const phone = $('dbNewPhone').value.replace(/\D/g, '').slice(0, 10);
     const aadhaar = ($('dbNewAadhaar')?.value || '').replace(/\D/g, '').slice(0, 12);
     const pin = $('dbNewPin').value.trim();
     if (phone.length !== 10) return toast('Mobile must be exactly 10 digits');
     if (aadhaar && aadhaar.length !== 12) return toast('Aadhaar must be exactly 12 digits');
-    if (deliveryBoys.some((d) => d.id.toUpperCase() === id)) return toast('Delivery Boy ID already exists!');
-    deliveryBoys.push({ id, name, phone, aadhaar, pin });
+    if (editingDbId) {
+      const idx = deliveryBoys.findIndex((d) => d.id === editingDbId);
+      if (idx >= 0) deliveryBoys[idx] = { id, name, phone, aadhaar, pin };
+      editingDbId = null; $('dbNewId').disabled = false;
+      $('dbFormTitle').textContent = '🛵 Create Delivery Boy ID (Order Assign)';
+      $('dbSubmitBtn').textContent = '+ Create Delivery Boy ID'; $('dbCancelEditBtn').classList.add('hidden');
+      toast(`Updated Delivery Boy ID: ${id}`);
+    } else {
+      if (deliveryBoys.some((d) => d.id.toUpperCase() === id)) return toast('Delivery Boy ID already exists!');
+      deliveryBoys.push({ id, name, phone, aadhaar, pin });
+      toast(`Created Delivery Boy ID: ${id}`);
+    }
     save(KEYS.delivery, deliveryBoys);
     $('createDeliveryForm').reset();
     populateDropdowns(); renderAdminPanel(); renderCustomers();
-    toast(`Created Delivery Boy ID: ${id}`);
+  });
+
+  // Website Ads Form
+  $('adsForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const file = $('adImageInput')?.files?.[0];
+    const image = file ? await compressImageFile(file, 600, 0.75) : '';
+    websiteAds.unshift({
+      id: 'AD-' + Date.now(),
+      title: $('adTitle').value.trim(),
+      tag: $('adTag').value.trim(),
+      subtitle: $('adSubtitle').value.trim(),
+      link: $('adLink').value.trim(),
+      image
+    });
+    save(KEYS.ads, websiteAds);
+    e.target.reset();
+    renderAdminPanel();
+    toast('📢 Ad published live on Website!');
+  });
+
+  // Bill Snap Modal Actions (Full-Color PNG + WhatsApp Share/Send + PDF Download!)
+  $('closeBillSnapBtn')?.addEventListener('click', () => $('billSnapModal').classList.add('hidden'));
+  $('btnDownloadBillPdf')?.addEventListener('click', () => {
+    if (!activeBillOrder) return;
+    $('billSnapModal').classList.add('hidden');
+    printReceipt(activeBillOrder);
+  });
+  $('btnDownloadBillPng')?.addEventListener('click', async () => {
+    if (!activeBillOrder) return;
+    toast('Generating colorful bill snap...');
+    const ok = await loadHtml2CanvasLazy();
+    if (!ok) return toast('Snap library load failed — PDF button use karein.');
+    const canvas = await html2canvas($('billSnapCard'), { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = `RPS_Bill_${activeBillOrder.id}.png`;
+    a.click();
+    toast(`✅ Bill Snap downloaded: RPS_Bill_${activeBillOrder.id}.png`);
+  });
+  $('btnSendBillWa')?.addEventListener('click', async () => {
+    if (!activeBillOrder) return;
+    const o = activeBillOrder;
+    const total = Number(o.total) || 0;
+    const paid = Number(o.paid) || 0;
+    const due = Math.max(0, total - paid);
+    const phone = String(o.phone || '').replace(/\D/g, '').slice(-10);
+    const text = `*RPS A2Z SERVICES — Bill Receipt*\nOrder ID: ${o.id}\nDate: ${o.date}\nCustomer: ${o.customer}\nItem: ${o.details} (Qty ${o.qty || 1})\nTotal: ${inr(total)}\nPaid: ${inr(paid)}\n*Pending Due: ${inr(due)}*\nStatus: ${o.status}\n${o.deliveryOtp ? `OTP: ${o.deliveryOtp}\n` : ''}Thank you! Helpdesk: 8765951002`;
+    // Download colorful PNG first (or direct Web Share with image on mobile!)
+    const ok = await loadHtml2CanvasLazy();
+    if (ok) {
+      try {
+        const canvas = await html2canvas($('billSnapCard'), { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+        const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+        if (blob && navigator.canShare && navigator.canShare({ files: [new File([blob], `RPS_Bill_${o.id}.png`, { type: 'image/png' })] })) {
+          await navigator.share({ files: [new File([blob], `RPS_Bill_${o.id}.png`, { type: 'image/png' })], title: `RPS Bill ${o.id}`, text });
+          return;
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `RPS_Bill_${o.id}.png`;
+        a.click();
+      } catch {}
+    }
+    if (phone.length === 10) window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(text)}`, '_blank');
+    else window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    toast('📸 Snap saved & WhatsApp opened — attach PNG if on PC!');
   });
 
   // Photo Catalog Form (Up to 4 compressed photos + Add / Edit mode!)
@@ -1804,7 +2094,7 @@
     }
   });
 
-  // Admin Category & Sub-Service Add
+  // Admin Category & Sub-Service Add / Edit
   $('subCatSelect').addEventListener('change', renderAdminPanel);
   $('addCategoryForm').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -1812,19 +2102,28 @@
     const titleHi = $('catTitleHi').value.trim();
     const emoji = $('catEmoji').value.trim() || '✨';
     const theme = THEMES[$('catColor').value] || THEMES.indigo;
-    let id = slug(titleEn);
-    if (SERVICES.some((s) => s.id === id)) id += '-' + Date.now().toString().slice(-3);
-    SERVICES.push({
-      id, page: 'index.html#catalog',
-      shortNav: titleEn.length > 14 ? titleEn.slice(0, 14) : titleEn,
-      emoji, titleEn, titleHi, tagline: `${titleEn} / ${titleHi}`,
-      heroSubtitle: `${titleEn} (${titleHi}) services at RPS A2Z SERVICES Lucknow.`,
-      ctaLabel: `Open ${titleEn} Page →`, theme, iconSvg: `<span class="text-2xl">${esc(emoji)}</span>`, items: []
-    });
+    if (editingCatId) {
+      const cat = SERVICES.find((s) => s.id === editingCatId);
+      if (cat) { cat.titleEn = titleEn; cat.titleHi = titleHi; cat.emoji = emoji; cat.theme = theme; cat.shortNav = titleEn.slice(0, 14); }
+      editingCatId = null;
+      $('catFormTitle').textContent = '📂 Service Category * (Add / Edit / Delete)';
+      $('catSubmitBtn').textContent = '+ Add Category'; $('catCancelEditBtn').classList.add('hidden');
+      toast(`Updated Category: ${titleEn}`);
+    } else {
+      let id = slug(titleEn);
+      if (SERVICES.some((s) => s.id === id)) id += '-' + Date.now().toString().slice(-3);
+      SERVICES.push({
+        id, page: 'index.html#catalog',
+        shortNav: titleEn.length > 14 ? titleEn.slice(0, 14) : titleEn,
+        emoji, titleEn, titleHi, tagline: `${titleEn} / ${titleHi}`,
+        heroSubtitle: `${titleEn} (${titleHi}) services at RPS A2Z SERVICES Lucknow.`,
+        ctaLabel: `Open ${titleEn} Page →`, theme, iconSvg: `<span class="text-2xl">${esc(emoji)}</span>`, items: []
+      });
+      toast(`Added Category: ${titleEn}`);
+    }
     window.saveSyncedServices(SERVICES);
     $('addCategoryForm').reset(); $('catEmoji').value = '✨';
     populateDropdowns(); renderAdminPanel();
-    toast(`Added Category: ${titleEn}`);
   });
 
   $('addSubItemForm').addEventListener('submit', (e) => {
@@ -1838,27 +2137,37 @@
     const tag = $('subTag').value.trim() || 'New';
     const desc = $('subDesc').value.trim() || `${nameEn} / ${nameHi} — RPS A2Z SERVICES.`;
     const showOnHome = $('subShowHome').checked;
-    const id = `${parent.id.slice(0, 3)}-${slug(nameEn)}-${Date.now().toString().slice(-3)}`;
-    parent.items.push({ id, shortLabel: nameEn.slice(0, 18), nameEn, nameHi, priceText, desc, tag, showOnHome });
-    window.saveSyncedServices(SERVICES);
-    if (showOnHome) {
-      const allow = loadAllowedSetLocal(); allow.add(id); save(KEYS.allow, [...allow]);
+    if (editingSubItem) {
+      const oldP = SERVICES.find((s) => s.id === editingSubItem.catId);
+      const it = oldP && oldP.items.find((i) => i.id === editingSubItem.itemId);
+      if (it) {
+        Object.assign(it, { shortLabel: nameEn.slice(0, 18), nameEn, nameHi, priceText, desc, tag, showOnHome });
+        if (oldP.id !== parent.id) {
+          oldP.items = oldP.items.filter((i) => i.id !== it.id);
+          parent.items.push(it);
+        }
+      }
+      editingSubItem = null;
+      $('subFormTitle').textContent = '🧩 Sub-Service / Option * (Add / Edit / Delete)';
+      $('subSubmitBtn').textContent = '+ Add Option'; $('subCancelEditBtn').classList.add('hidden');
+      toast(`Updated Option: ${nameEn}`);
+    } else {
+      const id = `${parent.id.slice(0, 3)}-${slug(nameEn)}-${Date.now().toString().slice(-3)}`;
+      parent.items.push({ id, shortLabel: nameEn.slice(0, 18), nameEn, nameHi, priceText, desc, tag, showOnHome });
+      if (showOnHome) {
+        const allow = loadAllowedSetLocal(); allow.add(id); save(KEYS.allow, [...allow]);
+      }
+      toast(`Added Option: ${nameEn}`);
     }
+    window.saveSyncedServices(SERVICES);
     $('addSubItemForm').reset(); $('subPrice').value = 'Custom Quote'; $('subTag').value = 'New'; $('subShowHome').checked = true; $('subCatSelect').value = parentId;
     populateDropdowns(); renderAdminPanel();
-    toast(`Added Option: ${nameEn}`);
   });
 
-  // Exports & Imports
-  $('exportCsvBtn').addEventListener('click', exportCSV);
-  $('downloadDataJsBtn').addEventListener('click', downloadDataJs);
-  $('exportJsonBtn').addEventListener('click', () => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ orders, expenses, stock, sellers, rentRecords, operatorIds, deliveryBoys }, null, 2)], { type: 'application/json' }));
-    a.download = `RPS_A2Z_Backup_${todayISO()}.json`;
-    a.click();
-    toast('Full JSON backup downloaded!');
-  });
+  // Exports & Imports (Backup/Import JSON buttons removed per user request)
+  $('exportCsvBtn')?.addEventListener('click', exportCSV);
+  $('downloadDataJsBtn')?.addEventListener('click', downloadDataJs);
+  $('exportJsonBtn')?.addEventListener('click', () => {});
   function loadXlsxLazy() {
     if (typeof XLSX !== 'undefined') return Promise.resolve(true);
     return new Promise((resolve) => {
@@ -1956,7 +2265,7 @@
     e.target.value = '';
   });
 
-  $('importJsonInput').addEventListener('change', (e) => {
+  $('importJsonInput')?.addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     const r = new FileReader();
