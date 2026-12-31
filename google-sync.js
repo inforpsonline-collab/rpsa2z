@@ -1,8 +1,8 @@
 /* RPS A2Z SERVICES — Shared RPS Order ID helper & Google Drive/Sheets Auto-Sync Engine */
 (() => {
   const CLOUD_KEY = 'rps_cloud_settings_v1';
-  const DEFAULT_DRIVE_URL = 'https://docs.google.com/spreadsheets/d/1w7I4YtKEJDrmDS4vyPGs0pC6OA4GNSvE0SWfWmGTYyU/edit';
-  const DEFAULT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzfEs4mnwi595zfRFLZ99IJkxzpQKMnb9XsQcurpCnbFfA7QjXvzu1JQw6xD4TJOvjH/exec';
+  const DEFAULT_DRIVE_URL = 'https://docs.google.com/spreadsheets/d/15EPCSxa59b5yYs4waU7HjpDiKFH_8qXWO50JJZi3J3g/edit';
+  const DEFAULT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzNuhv6woTDPuP-fYH3xIlOtJa0JyvwURSSpHfp4VdtyTM9aEoebo7A4ZHK-duvHQQh_g/exec';
   const SYNC_KEYS = [
     'rps_customer_orders_v1',
     'rps_customers_auth_v1',
@@ -43,7 +43,7 @@
     const s = safeLoad(CLOUD_KEY, {});
     return {
       driveUrl: s.driveUrl || DEFAULT_DRIVE_URL,
-      sheetUrl: (s.sheetUrl || '').trim() || DEFAULT_WEBAPP_URL,
+      sheetUrl: (s.sheetUrl && s.sheetUrl.includes('AKfycbzNuhv6woTDPuP')) ? s.sheetUrl.trim() : DEFAULT_WEBAPP_URL,
       driveId: (s.driveId || '').trim(),
       autoSync: s.autoSync !== false,
       autoBackup: s.autoBackup !== false,
