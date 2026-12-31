@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin CRM &amp; Orders | RPS A2Z SERVICES</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" media="print" onload="this.media='all'" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: '#0F172A', light: '#1E293B', soft: '#334155' },
+            royal: { DEFAULT: '#2563EB', dark: '#1D4ED8', light: '#EFF6FF' },
+            amber: { DEFAULT: '#F59E0B', dark: '#D97706', light: '#FEF3C7' },
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    @media print {
+      body * { visibility: hidden !important; }
+      #receiptPrintArea, #receiptPrintArea * { visibility: visible !important; }
+      #receiptPrintArea {
+        position: fixed !important; left: 0; top: 0; width: 100%;
+        padding: 20px; background: #fff !important;
+      }
+    }
+  </style>
+</head>
+<body data-page="orders" class="antialiased overflow-x-hidden bg-slate-100 text-xs sm:text-[13px]">
+
+  <!-- Multi-Color Arc Refresh Loader (shown ONLY on refresh / save / import) -->
+  <div id="rpsLoader" class="rps-loader-overlay hidden" role="status" aria-live="polite">
+    <div class="rps-arc-spinner" aria-hidden="true">
+      <div class="rps-arc-ring rps-arc-outer"></div>
+      <div class="rps-arc-ring rps-arc-mid"></div>
+      <div class="rps-arc-ring rps-arc-inner"></div>
+    </div>
+    <div id="rpsLoaderText" class="rps-loader-label">Refreshing Data...</div>
+  </div>
+
+  <!-- Dashboard Shell: Ultra-Compact Dark Sidebar (w-48) + Workspace -->
+  <div class="min-h-screen flex">
+    <div id="sidebarBackdrop" class="hidden fixed inset-0 z-40 bg-black/60 lg:hidden"></div>
+
+    <!-- Left Compact Sidebar -->
+    <aside id="dashSidebar" class="dash-sidebar fixed lg:sticky top-0 left-0 z-50 h-screen w-48 shrink-0 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-2xl">
+      <div class="h-1 rainbow-bar"></div>
+      <div class="px-3 py-2.5 border-b border-white/10 flex items-center justify-between gap-2">
+        <a href="index.html" class="flex items-center gap-2 min-w-0">
+          <div class="rounded-lg bg-white px-2 py-1 leading-tight min-w-0">
+            <span class="block font-display font-extrabold text-xs tracking-tight truncate">
+              <span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span> <span style="color:#1D3B8B">A2Z</span>
+            </span>
+            <span id="sidebarRoleLabel" class="block text-[9px] font-bold uppercase truncate" style="color:#068D3E">Admin</span>
+          </div>
+        </a>
+        <button type="button" id="closeSidebarBtn" class="lg:hidden text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <!-- Compact Stylish Colorful Buttons -->
+      <nav class="flex-1 py-2.5 overflow-y-auto space-y-1.5" aria-label="Dashboard menu">
+        <button type="button" class="dash-nav-btn nav-pink active" data-tab="dashboard">
+          <span class="nav-ico">📊</span><span>Dashboard</span>
+        </button>
+        <button type="button" class="dash-nav-btn nav-blue" data-tab="add-order">
+          <span class="nav-ico">📝</span><span>Add New Order</span>
+        </button>
+        <button type="button" class="dash-nav-btn nav-green" data-tab="customers">
+          <span class="nav-ico">👥</span><span>Customers Details</span>
+        </button>
+        <button type="button" class="dash-nav-btn nav-cyan" data-tab="stock">
+          <span class="nav-ico">📦</span><span>Stock Available</span>
+        </button>
+        <button type="button" class="dash-nav-btn nav-orange" data-tab="sellers">
+          <span class="nav-ico">🏪</span><span>Seller / Purchase</span>
+        </button>
+        <button type="button" class="dash-nav-btn nav-teal" data-tab="rent">
+          <span class="nav-ico">🏠</span><span>Shop Rent</span>
+        </button>
+        <button type="button" class="dash-nav-btn nav-amber" data-tab="operators">
+          <span class="nav-ico">🧑‍💼</span><span>Operator Summary</span>
+        </button>
+        <button type="button" class="dash-nav-btn nav-purple" data-tab="monthly">
+          <span class="nav-ico">📅</span><span>Monthly</span>
+        </button>
+        <button type="button" class="dash-nav-btn nav-indigo" data-tab="admin">
+          <span class="nav-ico">⚙️</span><span>Admin Panel</span>
+        </button>
+      </nav>
+
+      <div class="border-t border-white/10 py-2 space-y-1">
+        <button type="button" id="openLoginModalBtn" class="dash-nav-btn nav-teal">
+          <span class="nav-ico">🔑</span><span>Switch / Login ID</span>
+        </button>
+        <button type="button" id="logoutAdminBtn" class="dash-nav-btn nav-rose">
+          <span class="nav-ico">🚪</span><span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Right Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Compact Top Bar -->
+      <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
+        <div class="px-3 sm:px-4 h-12 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <button type="button" id="openSidebarBtn" class="lg:hidden p-1.5 rounded-lg border border-slate-200 text-navy" aria-label="Open menu">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <button type="button" onclick="history.length > 1 ? history.back() : (location.href='index.html')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy text-[11px] font-bold shrink-0">← Back</button>
+            <h1 id="activeViewTitle" class="font-display font-extrabold text-sm sm:text-base text-navy truncate">📊 Dashboard</h1>
+            <span id="activeSessionBadge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10px] font-bold">
+              Admin
+            </span>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="driveSyncPill" class="hidden md:inline-flex items-center gap-1 px-2 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold" title="Google Drive Sync Status">☁️ Drive</span>
+            <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 text-navy text-[11px] font-extrabold hover:brightness-105" title="Upload Excel (.xlsx/.xls/.csv) to Orders & Google Drive">
+              📤 <span class="hidden sm:inline">Excel</span>
+              <input id="uploadExcelInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+            </label>
+            <button type="button" id="refreshDataBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-royal to-indigo-600 text-white text-[11px] font-bold hover:brightness-105">
+              🔄 <span class="hidden sm:inline">Refresh</span>
+            </button>
+            <button type="button" id="exportCsvBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-[11px] font-bold hover:brightness-105">
+              📥 <span class="hidden sm:inline">CSV</span>
+            </button>
+            <a href="index.html" class="hidden md:inline-flex items-center px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy text-[11px] font-bold">← Site</a>
+          </div>
+        </div>
+      </header>
+
+      <!-- Workspace Content -->
+      <main class="flex-1 p-2.5 sm:p-3.5 max-w-[1220px] w-full mx-auto space-y-3">
+
+        <!-- VIEW 1: DASHBOARD (Compact 6 Hindi KPI Cards — Service Categories removed as requested!) -->
+        <section id="view-dashboard" class="dash-view space-y-3">
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-2.5">
+            <div class="hindi-kpi-card kpi-red">
+              <div class="text-[11px] font-semibold opacity-95">👥 कुल ग्राहकों की संख्या</div>
+              <div id="kpiCustomers" class="font-display font-extrabold text-xl sm:text-2xl mt-0.5">0</div>
+            </div>
+            <div class="hindi-kpi-card kpi-green">
+              <div class="text-[11px] font-semibold opacity-95">💰 कुल प्राप्त राशि</div>
+              <div id="kpiReceived" class="font-display font-extrabold text-xl sm:text-2xl mt-0.5">₹0</div>
+            </div>
+            <button type="button" id="kpiDueCardBtn" class="hindi-kpi-card kpi-amber text-center w-full cursor-pointer" title="Click to view Due Only">
+              <div class="text-[11px] font-semibold opacity-95">⚠️ लंबित राशि</div>
+              <div id="kpiDue" class="font-display font-extrabold text-xl sm:text-2xl mt-0.5 underline decoration-2 underline-offset-2">₹0</div>
+            </button>
+            <div class="hindi-kpi-card kpi-blue">
+              <div class="text-[11px] font-semibold opacity-95">📊 कुल जमा राशि</div>
+              <div id="kpiTotalBilling" class="font-display font-extrabold text-xl sm:text-2xl mt-0.5">₹0</div>
+            </div>
+            <div class="hindi-kpi-card kpi-purple">
+              <div class="text-[11px] font-semibold opacity-95">📉 कुल खर्चा राशि</div>
+              <div id="kpiExpenses" class="font-display font-extrabold text-xl sm:text-2xl mt-0.5">₹0</div>
+            </div>
+            <div class="hindi-kpi-card kpi-teal">
+              <div class="text-[11px] font-semibold opacity-95">📈 कुल बचत राशि</div>
+              <div id="kpiSavings" class="font-display font-extrabold text-xl sm:text-2xl mt-0.5">₹0</div>
+            </div>
+          </div>
+
+          <!-- Compact Quick Action Row + Mini Alerts -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-go-tab="add-order" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-sky-500 to-blue-600 text-white text-[11px] font-bold">+ Add Order</button>
+              <button type="button" data-go-tab="customers" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-navy text-[11px] font-bold">Customers</button>
+              <button type="button" data-go-tab="stock" class="px-3 py-1.5 rounded-lg bg-cyan-50 border border-cyan-200 text-cyan-800 text-[11px] font-bold">📦 Stock</button>
+              <button type="button" data-go-tab="sellers" class="px-3 py-1.5 rounded-lg bg-orange-50 border border-orange-200 text-orange-800 text-[11px] font-bold">🏪 Seller</button>
+              <button type="button" data-go-tab="rent" class="px-3 py-1.5 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-bold">🏠 Rent</button>
+            </div>
+            <div id="dashMiniAlerts" class="flex flex-wrap gap-1.5 text-[11px] font-bold"></div>
+          </div>
+
+          <!-- 🛠️ कार्यवार सारांश (Work-wise Summary) -->
+          <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between">
+              <h2 class="font-display font-extrabold text-sm text-navy">🛠️ कार्यवार सारांश (Work-wise Summary)</h2>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[780px]">
+                <thead>
+                  <tr class="bg-navy text-white text-[10px] font-extrabold uppercase tracking-wider">
+                    <th class="px-3 py-2">Work / Category</th>
+                    <th class="px-3 py-2 text-center">Entries</th>
+                    <th class="px-3 py-2 text-center">Qty</th>
+                    <th class="px-3 py-2 text-right">Total Amt</th>
+                    <th class="px-3 py-2 text-right">Deposit</th>
+                    <th class="px-3 py-2 text-right">Due</th>
+                    <th class="px-3 py-2 text-right">Kharch</th>
+                    <th class="px-3 py-2 text-right">Bachat</th>
+                    <th class="px-3 py-2 text-center">Delivered</th>
+                    <th class="px-3 py-2 text-center">Pending</th>
+                  </tr>
+                </thead>
+                <tbody id="workSummaryBody" class="divide-y divide-slate-200 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Recent 10 Entries Orders -->
+          <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between">
+              <h2 class="font-display font-extrabold text-sm text-navy">Recent 10 Entries Orders</h2>
+              <button type="button" data-go-tab="customers" class="text-[11px] font-bold text-royal hover:underline">View All →</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[680px]">
+                <thead>
+                  <tr class="bg-slate-50 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                    <th class="px-3 py-2">ID / Date</th>
+                    <th class="px-3 py-2">Customer</th>
+                    <th class="px-3 py-2">Service</th>
+                    <th class="px-3 py-2">Operator / Delivery</th>
+                    <th class="px-3 py-2">Total / Paid / Due</th>
+                    <th class="px-3 py-2">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentOrdersBody" class="divide-y divide-slate-200 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: ADD NEW ORDER (with Delivery Boy Assignment & Operator ID) -->
+        <section id="view-add-order" class="dash-view hidden">
+          <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+            <div class="h-1 rainbow-bar"></div>
+            <div class="p-3.5 sm:p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 id="orderFormTitle" class="font-display font-extrabold text-base text-navy">+ Add New Customer Order</h2>
+                <span id="formOrderIdBadge" class="px-2.5 py-0.5 rounded-full bg-royal-light border border-blue-200 text-royal text-[11px] font-extrabold">Auto ID</span>
+              </div>
+
+              <form id="manualOrderForm" class="space-y-2.5">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                  <div>
+                    <label for="ordDate" class="block text-[11px] font-bold text-slate-700 mb-0.5">Order Date *</label>
+                    <input id="ordDate" type="date" required class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  </div>
+                  <div>
+                    <label for="ordDeliveryDate" class="block text-[11px] font-bold text-slate-700 mb-0.5">Delivery Date</label>
+                    <input id="ordDeliveryDate" type="date" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  </div>
+                  <div>
+                    <label for="ordCustomer" class="block text-[11px] font-bold text-slate-700 mb-0.5">Customer Name *</label>
+                    <input id="ordCustomer" type="text" required placeholder="Ramesh Yadav" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  </div>
+                  <div>
+                    <label for="ordPhone" class="block text-[11px] font-bold text-slate-700 mb-0.5">Mobile (10 digits) *</label>
+                    <input id="ordPhone" type="tel" data-digits="10" required maxlength="10" minlength="10" pattern="\d{10}" inputmode="numeric" placeholder="9876543210" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
+                  <div>
+                    <label for="ordBranch" class="block text-[11px] font-bold text-slate-700 mb-0.5">Branch *</label>
+                    <select id="ordBranch" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                      <option value="Kamta, Gomti Nagar">Kamta, Gomti Nagar</option>
+                      <option value="Verma Market, Samesi-Nagram">Verma Market, Samesi-Nagram</option>
+                      <option value="Online Order">Online Order</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="ordOperator" class="block text-[11px] font-bold text-slate-700 mb-0.5">Operator ID / Name *</label>
+                    <select id="ordOperator" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white"></select>
+                  </div>
+                  <div>
+                    <label for="ordDeliveryBoy" class="block text-[11px] font-bold text-slate-700 mb-0.5">Assign Delivery Boy</label>
+                    <select id="ordDeliveryBoy" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white"></select>
+                  </div>
+                  <div>
+                    <label for="ordCategory" class="block text-[11px] font-bold text-slate-700 mb-0.5">Service Category *</label>
+                    <select id="ordCategory" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white"></select>
+                  </div>
+                  <div>
+                    <label for="ordSubItem" class="block text-[11px] font-bold text-slate-700 mb-0.5">Sub-Service / Option *</label>
+                    <select id="ordSubItem" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white"></select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-7 gap-2.5">
+                  <div class="col-span-2">
+                    <label for="ordDetails" class="block text-[11px] font-bold text-slate-700 mb-0.5">Order Details / Work *</label>
+                    <input id="ordDetails" type="text" required placeholder="2× 12×18 NT HD Frame" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  </div>
+                  <div>
+                    <label for="ordQty" class="block text-[11px] font-bold text-slate-700 mb-0.5">Qty *</label>
+                    <input id="ordQty" type="number" min="1" value="1" required class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  </div>
+                  <div>
+                    <label for="ordTotal" class="block text-[11px] font-bold text-slate-700 mb-0.5">Total (₹) *</label>
+                    <input id="ordTotal" type="number" min="0" step="1" value="0" required class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />
+                  </div>
+                  <div>
+                    <label for="ordPaid" class="block text-[11px] font-bold text-slate-700 mb-0.5">Deposit (₹)</label>
+                    <input id="ordPaid" type="number" min="0" step="1" value="0" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-emerald-700" />
+                  </div>
+                  <div>
+                    <label for="ordKharch" class="block text-[11px] font-bold text-slate-700 mb-0.5">Kharch (₹)</label>
+                    <input id="ordKharch" type="number" min="0" step="1" value="0" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-purple-700" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-0.5">Balance Due</label>
+                    <div id="ordBalancePreview" class="w-full px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-xs font-extrabold text-rose-600">₹0</div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 items-end">
+                  <div>
+                    <label for="ordAddress" class="block text-[11px] font-bold text-slate-700 mb-0.5">Address / Area</label>
+                    <input id="ordAddress" type="text" placeholder="Chinhat, Lucknow" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  </div>
+                  <div>
+                    <label for="ordPayMode" class="block text-[11px] font-bold text-slate-700 mb-0.5">Payment Mode</label>
+                    <select id="ordPayMode" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                      <option value="UPI">UPI / PhonePe / GPay</option>
+                      <option value="Cash">Cash</option>
+                      <option value="Card">Card</option>
+                      <option value="Bank Transfer">Bank Transfer</option>
+                      <option value="Pending">Pending</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="ordStatus" class="block text-[11px] font-bold text-slate-700 mb-0.5">Status</label>
+                    <select id="ordStatus" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                      <option value="Pending">Pending</option>
+                      <option value="Confirmed">Confirmed</option>
+                      <option value="Processing">Processing</option>
+                      <option value="Shipped">Shipped</option>
+                      <option value="Delivered">Delivered</option>
+                      <option value="Cancelled">Cancelled</option>
+                      <option value="Returned">Returned</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="ordNotes" class="block text-[11px] font-bold text-slate-700 mb-0.5">Notes</label>
+                    <input id="ordNotes" type="text" placeholder="Urgent, WA photo, etc." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  </div>
+                </div>
+
+                <!-- Order Photo Upload (Print / Frame / Reference Photo) -->
+                <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <label class="text-[11px] font-bold text-indigo-900 cursor-pointer">
+                      📸 Order Photo (Print / Frame / Reference)
+                      <input id="ordPhotoInput" type="file" accept="image/*" class="block mt-1 text-[11px] text-slate-700" />
+                    </label>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <img id="ordPhotoPreview" src="" alt="Order Photo Preview" class="hidden w-12 h-12 rounded-lg object-cover border-2 border-indigo-300 shadow-sm" />
+                    <button type="button" id="ordPhotoClearBtn" class="hidden px-2 py-1 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-bold">Remove</button>
+                  </div>
+                </div>
+
+                <div class="pt-1 flex gap-2">
+                  <button type="submit" id="saveOrderBtn" class="px-5 py-2 rounded-lg bg-gradient-to-r from-royal to-indigo-600 text-white text-xs font-extrabold shadow-sm hover:brightness-105">💾 Save Order</button>
+                  <button type="button" id="cancelEditBtn" class="hidden px-4 py-2 rounded-lg bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold">Cancel</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: CUSTOMERS DETAILS -->
+        <section id="view-customers" class="dash-view hidden">
+          <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-3 border-b border-slate-200 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="font-display font-extrabold text-sm sm:text-base text-navy">👥 Customers Details (Admin Orders Dashboard)</h2>
+                  <p id="tableCountLabel" class="text-[11px] text-slate-500">Showing 0 orders</p>
+                </div>
+                <!-- Delivery Boy Quick Filter Pills (Recommended 6 Statuses) -->
+                <div id="deliveryFilterBar" class="flex flex-wrap gap-1">
+                  <button type="button" data-db-pill="All" class="db-pill px-2 py-1 rounded-full text-[10px] font-bold bg-navy text-white">All</button>
+                  <button type="button" data-db-pill="Assigned" class="db-pill px-2 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">Assigned</button>
+                  <button type="button" data-db-pill="Accepted" class="db-pill px-2 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">Accepted</button>
+                  <button type="button" data-db-pill="Picked Up" class="db-pill px-2 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">Picked Up</button>
+                  <button type="button" data-db-pill="Out for Delivery" class="db-pill px-2 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">Out for Delivery</button>
+                  <button type="button" data-db-pill="Delivered" class="db-pill px-2 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">Delivered</button>
+                  <button type="button" data-db-pill="Failed" class="db-pill px-2 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">Failed</button>
+                </div>
+              </div>
+              <!-- Admin Recommended 8 Filters: Order ID, Customer, Mobile, Date Range, Payment, Status, Delivery Boy, Product -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-1.5 text-[11px]">
+                <input id="filterOrderId" type="search" placeholder="Order ID" class="px-2 py-1.5 rounded-lg border border-slate-300" />
+                <input id="filterSearch" type="search" placeholder="Customer" class="px-2 py-1.5 rounded-lg border border-slate-300" />
+                <input id="filterMobile" type="tel" data-digits="10" maxlength="10" inputmode="numeric" placeholder="Mobile (10)" class="px-2 py-1.5 rounded-lg border border-slate-300" />
+                <input id="filterDateFrom" type="date" title="From Date" class="px-2 py-1.5 rounded-lg border border-slate-300" />
+                <input id="filterDateTo" type="date" title="To Date" class="px-2 py-1.5 rounded-lg border border-slate-300" />
+                <select id="filterPayment" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
+                  <option value="All">Payment: All</option>
+                  <option value="Paid">Fully Paid</option>
+                  <option value="Partial">Partial</option>
+                  <option value="Due">Unpaid / Due</option>
+                  <option value="Slip">Slip Uploaded</option>
+                </select>
+                <select id="filterStatus" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
+                  <option value="All">Status: All</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Processing">Processing</option>
+                  <option value="Shipped">Shipped</option>
+                  <option value="Delivered">Delivered</option>
+                  <option value="Cancelled">Cancelled</option>
+                  <option value="Returned">Returned</option>
+                </select>
+                <select id="filterDeliveryBoy" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
+                  <option value="All">Delivery Boy</option>
+                </select>
+                <input id="filterProduct" type="search" placeholder="Product" class="px-2 py-1.5 rounded-lg border border-slate-300" />
+              </div>
+              <div class="hidden">
+                <select id="filterBranch"><option value="All">All Branches</option></select>
+                <input id="filterDueOnly" type="checkbox" />
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[1160px]">
+                <thead>
+                  <tr class="bg-navy text-white text-[11px] font-extrabold tracking-wide">
+                    <th class="px-2.5 py-2.5">#</th>
+                    <th class="px-2.5 py-2.5">ORDER ID</th>
+                    <th class="px-2.5 py-2.5">ग्राहक</th>
+                    <th class="px-2.5 py-2.5">मोबाइल</th>
+                    <th class="px-2.5 py-2.5">पता</th>
+                    <th class="px-2.5 py-2.5">कार्य</th>
+                    <th class="px-2.5 py-2.5 text-center">आर्डर</th>
+                    <th class="px-2.5 py-2.5 text-right">जमा</th>
+                    <th class="px-2.5 py-2.5 text-right">बकाया</th>
+                    <th class="px-2.5 py-2.5 text-right">कुल</th>
+                    <th class="px-2.5 py-2.5 text-right">खर्च</th>
+                    <th class="px-2.5 py-2.5 text-right">बचत</th>
+                    <th class="px-2.5 py-2.5">समय</th>
+                    <th class="px-2.5 py-2.5">DELIVERY</th>
+                    <th class="px-2.5 py-2.5 text-center">दिन</th>
+                    <th class="px-2.5 py-2.5">OPERATOR</th>
+                    <th class="px-2.5 py-2.5">REMARK</th>
+                    <th class="px-2.5 py-2.5 text-right">ACTION</th>
+                  </tr>
+                </thead>
+                <tbody id="ordersTableBody" class="divide-y divide-slate-200 text-xs"></tbody>
+              </table>
+            </div>
+            <div id="ordersEmptyState" class="hidden p-8 text-center text-slate-500">
+              <p class="font-bold text-navy mb-2">No orders found</p>
+              <button type="button" data-go-tab="add-order" class="px-4 py-1.5 rounded-lg bg-royal text-white text-xs font-bold">+ Add Order</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: STOCK AVAILABLE PAGE -->
+        <section id="view-stock" class="dash-view hidden space-y-3">
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="hindi-kpi-card kpi-blue">
+              <div class="text-[11px] font-semibold">📦 Total Stock Items</div>
+              <div id="stockKpiCount" class="font-display font-extrabold text-xl mt-0.5">0</div>
+            </div>
+            <div class="hindi-kpi-card kpi-green">
+              <div class="text-[11px] font-semibold">💰 Total Stock Value</div>
+              <div id="stockKpiValue" class="font-display font-extrabold text-xl mt-0.5">₹0</div>
+            </div>
+            <div class="hindi-kpi-card kpi-red">
+              <div class="text-[11px] font-semibold">⚠️ Low / Out Stock</div>
+              <div id="stockKpiLow" class="font-display font-extrabold text-xl mt-0.5">0</div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-white border border-slate-200 shadow-sm p-3.5">
+            <h2 class="font-display font-extrabold text-sm text-navy mb-2.5">+ Add / Update Stock Item</h2>
+            <form id="stockForm" class="grid grid-cols-2 md:grid-cols-6 gap-2 items-end">
+              <div class="col-span-2">
+                <label for="stkName" class="block text-[10px] font-bold text-slate-600 mb-0.5">Item Name *</label>
+                <input id="stkName" type="text" required placeholder="12×18 Frame Moulding / Glossy Paper" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label for="stkQty" class="block text-[10px] font-bold text-slate-600 mb-0.5">Qty *</label>
+                <input id="stkQty" type="number" min="0" required value="0" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />
+              </div>
+              <div>
+                <label for="stkMin" class="block text-[10px] font-bold text-slate-600 mb-0.5">Min Alert</label>
+                <input id="stkMin" type="number" min="0" value="5" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label for="stkUnit" class="block text-[10px] font-bold text-slate-600 mb-0.5">Unit / Rate (₹)</label>
+                <div class="flex gap-1">
+                  <input id="stkUnit" type="text" value="Pcs" placeholder="Pcs" class="w-1/2 px-2 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <input id="stkRate" type="number" min="0" value="0" placeholder="₹" class="w-1/2 px-2 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                </div>
+              </div>
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-bold">+ Save Stock</button>
+            </form>
+          </div>
+
+          <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between gap-2">
+              <h3 class="font-display font-extrabold text-sm text-navy">📦 Stock Available Table</h3>
+              <input id="stockSearch" type="search" placeholder="Search stock item..." class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs w-44" />
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[680px]">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-600">
+                    <th class="px-3 py-2">Item Name</th>
+                    <th class="px-3 py-2">Available Qty</th>
+                    <th class="px-3 py-2">Min Alert</th>
+                    <th class="px-3 py-2">Rate (₹)</th>
+                    <th class="px-3 py-2">Stock Value</th>
+                    <th class="px-3 py-2">Status</th>
+                    <th class="px-3 py-2 text-right">Adjust / Del</th>
+                  </tr>
+                </thead>
+                <tbody id="stockTableBody" class="divide-y divide-slate-200 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: SELLER / SUPPLIER PURCHASE & STOCK MAINTAIN PAGE -->
+        <section id="view-sellers" class="dash-view hidden space-y-3">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+            <div class="hindi-kpi-card kpi-blue">
+              <div class="text-[11px] font-semibold">🏪 कुल खरीदारी (Total)</div>
+              <div id="selKpiTotal" class="font-display font-extrabold text-xl mt-0.5">₹0</div>
+            </div>
+            <div class="hindi-kpi-card kpi-purple">
+              <div class="text-[11px] font-semibold">🚚 कुल अतिरिक्त खर्चा</div>
+              <div id="selKpiKharcha" class="font-display font-extrabold text-xl mt-0.5">₹0</div>
+            </div>
+            <div class="hindi-kpi-card kpi-green">
+              <div class="text-[11px] font-semibold">💰 पैसा जमा (Paid)</div>
+              <div id="selKpiPaid" class="font-display font-extrabold text-xl mt-0.5">₹0</div>
+            </div>
+            <div class="hindi-kpi-card kpi-red">
+              <div class="text-[11px] font-semibold">⚠️ बाकी राशि (Due)</div>
+              <div id="selKpiDue" class="font-display font-extrabold text-xl mt-0.5">₹0</div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-white border border-slate-200 shadow-sm p-3.5">
+            <h2 class="font-display font-extrabold text-sm text-navy mb-2.5">🏪 Add Seller / Supplier Purchase (Stock Auto-Maintain)</h2>
+            <form id="sellerForm" class="space-y-2.5">
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Date *</label>
+                  <input id="selDate" type="date" required class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Seller / Supplier Name *</label>
+                  <input id="selName" type="text" required placeholder="e.g. Lucknow Frame Mart" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Seller Phone (10 digits)</label>
+                  <input id="selPhone" type="tel" data-digits="10" maxlength="10" pattern="\d{10}" inputmode="numeric" placeholder="9876543210" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Saman / Item *</label>
+                  <input id="selItem" list="stockItemsDatalist" required placeholder="12×18 NT Sheet" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <datalist id="stockItemsDatalist"></datalist>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 md:grid-cols-6 gap-2.5 items-end">
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Qty Purchased *</label>
+                  <input id="selQty" type="number" min="1" value="1" required class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Item Price (₹) *</label>
+                  <input id="selPrice" type="number" min="0" value="0" required class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Extra Kharcha (₹)</label>
+                  <input id="selKharcha" type="number" min="0" value="0" placeholder="Transport/Labour" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Paid / Jama (₹)</label>
+                  <input id="selPaid" type="number" min="0" value="0" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-emerald-700" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Baki (Auto)</label>
+                  <div id="selDuePreview" class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-xs font-extrabold text-rose-600">₹0</div>
+                </div>
+                <button type="submit" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-bold">+ Save Purchase</button>
+              </div>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer">
+                <input id="selAutoStock" type="checkbox" checked class="accent-emerald-600" />
+                Auto-add purchased Qty into <strong>Stock Available</strong> table
+              </label>
+            </form>
+          </div>
+
+          <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between gap-2">
+              <h3 class="font-display font-extrabold text-sm text-navy">Seller Ledger (किसके पास से कौनसा सामान लिया)</h3>
+              <input id="sellerSearch" type="search" placeholder="Search seller / item..." class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs w-44" />
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[780px]">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-600">
+                    <th class="px-3 py-2">Date</th>
+                    <th class="px-3 py-2">Seller</th>
+                    <th class="px-3 py-2">Saman / Qty</th>
+                    <th class="px-3 py-2">Item ₹</th>
+                    <th class="px-3 py-2">Kharcha ₹</th>
+                    <th class="px-3 py-2">Total ₹</th>
+                    <th class="px-3 py-2">Jama ₹</th>
+                    <th class="px-3 py-2">Baki ₹</th>
+                    <th class="px-3 py-2 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="sellerTableBody" class="divide-y divide-slate-200 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between">
+              <h3 class="font-display font-extrabold text-sm text-navy">Registered Sellers (from Website)</h3>
+              <a href="seller-register.html" target="_blank" class="text-[11px] font-bold text-royal hover:underline">+ Seller Registration Page ↗</a>
+            </div>
+            <div id="registeredSellersList" class="divide-y divide-slate-200 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: SHOP RENT PAGE -->
+        <section id="view-rent" class="dash-view hidden space-y-3">
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="hindi-kpi-card kpi-teal">
+              <div class="text-[11px] font-semibold">🏠 कुल किराया + बिल</div>
+              <div id="rentKpiTotal" class="font-display font-extrabold text-xl mt-0.5">₹0</div>
+            </div>
+            <div class="hindi-kpi-card kpi-green">
+              <div class="text-[11px] font-semibold">💰 जमा किया (Paid)</div>
+              <div id="rentKpiPaid" class="font-display font-extrabold text-xl mt-0.5">₹0</div>
+            </div>
+            <div class="hindi-kpi-card kpi-amber">
+              <div class="text-[11px] font-semibold">⚠️ बाकी किराया (Due)</div>
+              <div id="rentKpiDue" class="font-display font-extrabold text-xl mt-0.5">₹0</div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-white border border-slate-200 shadow-sm p-3.5">
+            <h2 class="font-display font-extrabold text-sm text-navy mb-2.5">🏠 Add Monthly Shop Rent &amp; Electricity</h2>
+            <form id="rentForm" class="grid grid-cols-2 md:grid-cols-6 gap-2.5 items-end">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Month *</label>
+                <input id="rentMonth" type="month" required class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Branch *</label>
+                <select id="rentBranch" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                  <option value="Kamta, Gomti Nagar">Kamta, Gomti Nagar</option>
+                  <option value="Verma Market, Samesi-Nagram">Verma Market, Samesi-Nagram</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Rent (₹) *</label>
+                <input id="rentAmount" type="number" min="0" required placeholder="8000" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Electricity/Other ₹</label>
+                <input id="rentLight" type="number" min="0" value="0" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Paid (₹)</label>
+                <input id="rentPaid" type="number" min="0" value="0" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-emerald-700" />
+              </div>
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-teal-500 to-emerald-600 text-white text-xs font-bold">+ Save Rent</button>
+            </form>
+          </div>
+
+          <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[680px]">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-600">
+                    <th class="px-3 py-2">Month</th>
+                    <th class="px-3 py-2">Branch</th>
+                    <th class="px-3 py-2">Rent ₹</th>
+                    <th class="px-3 py-2">Electricity ₹</th>
+                    <th class="px-3 py-2">Total ₹</th>
+                    <th class="px-3 py-2">Paid ₹</th>
+                    <th class="px-3 py-2">Due ₹</th>
+                    <th class="px-3 py-2 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="rentTableBody" class="divide-y divide-slate-200 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 7: OPERATOR & DELIVERY BOY SUMMARY (Full Screenshot 1 Table!) -->
+        <section id="view-operators" class="dash-view hidden space-y-3">
+          <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-3.5 py-2.5 border-b border-slate-200">
+              <h2 class="font-display font-extrabold text-sm text-navy">🧑‍💼 Operator Summary (Complete Breakdown)</h2>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[920px]">
+                <thead>
+                  <tr class="bg-navy text-white text-[10px] font-extrabold uppercase tracking-wider">
+                    <th class="px-3 py-2.5">OPERATOR</th>
+                    <th class="px-3 py-2.5 text-center">TOTAL ENTRIES</th>
+                    <th class="px-3 py-2.5 text-center">ORDERS</th>
+                    <th class="px-3 py-2.5 text-right">TOTAL AMOUNT</th>
+                    <th class="px-3 py-2.5 text-right">DEPOSIT</th>
+                    <th class="px-3 py-2.5 text-right">DUE</th>
+                    <th class="px-3 py-2.5 text-right">KHARCH</th>
+                    <th class="px-3 py-2.5 text-right">BACHAT</th>
+                    <th class="px-3 py-2.5 text-center">DELIVERED</th>
+                    <th class="px-3 py-2.5 text-center">PENDING</th>
+                    <th class="px-3 py-2.5 text-right">PENDING AMT</th>
+                    <th class="px-3 py-2.5 text-center">ACTION</th>
+                  </tr>
+                </thead>
+                <tbody id="operatorSummaryBody" class="divide-y divide-slate-200 text-xs"></tbody>
+                <tfoot id="operatorSummaryFoot" class="bg-slate-200/80 font-extrabold text-navy text-xs"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-3.5 py-2.5 border-b border-slate-200">
+              <h2 class="font-display font-extrabold text-sm text-navy">🛵 Delivery Boy Assigned Orders Summary</h2>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[560px]">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-600">
+                    <th class="px-3 py-2">Delivery Boy (ID)</th>
+                    <th class="px-3 py-2">Assigned</th>
+                    <th class="px-3 py-2">Delivered</th>
+                    <th class="px-3 py-2">Pending</th>
+                    <th class="px-3 py-2">COD Due ₹</th>
+                  </tr>
+                </thead>
+                <tbody id="deliverySummaryBody" class="divide-y divide-slate-200 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 8: MONTHLY SUMMARY + EXPENSE TRACKER -->
+        <section id="view-monthly" class="dash-view hidden space-y-3">
+          <div class="rounded-xl bg-white border border-slate-200 shadow-sm p-3.5">
+            <h2 class="font-display font-extrabold text-sm text-navy mb-2">📉 Add Shop Expense / खर्चा जोड़ें</h2>
+            <form id="expenseForm" class="grid grid-cols-2 md:grid-cols-5 gap-2 items-end">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Date *</label>
+                <input id="expDate" type="date" required class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Expense Title *</label>
+                <input id="expTitle" type="text" required placeholder="Paper, Ink, Frame" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Branch</label>
+                <select id="expBranch" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                  <option value="Kamta, Gomti Nagar">Kamta, Gomti Nagar</option>
+                  <option value="Verma Market, Samesi-Nagram">Verma Market, Samesi-Nagram</option>
+                  <option value="Both / General">Both / General</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Amount (₹) *</label>
+                <input id="expAmount" type="number" min="1" required placeholder="500" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />
+              </div>
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white text-xs font-bold">+ Save Expense</button>
+            </form>
+          </div>
+
+          <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[680px]">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-600">
+                    <th class="px-3 py-2">Month</th>
+                    <th class="px-3 py-2">Orders</th>
+                    <th class="px-3 py-2">कुल जमा</th>
+                    <th class="px-3 py-2">कुल प्राप्त</th>
+                    <th class="px-3 py-2">लंबित</th>
+                    <th class="px-3 py-2">कुल खर्चा (Exp+Rent+Buy)</th>
+                    <th class="px-3 py-2">कुल बचत</th>
+                  </tr>
+                </thead>
+                <tbody id="monthlySummaryBody" class="divide-y divide-slate-200 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-3.5 py-2 border-b border-slate-200"><h3 class="font-display font-bold text-xs text-navy">Saved Expenses</h3></div>
+            <div id="expensesList" class="divide-y divide-slate-200 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 9: ADMIN PANEL (NO Reset/Clear Local Data option!) -->
+        <section id="view-admin" class="dash-view hidden space-y-3">
+          <!-- Sync Banner -->
+          <div class="rounded-xl bg-gradient-to-r from-royal via-indigo-600 to-purple-600 text-white p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-2.5 shadow-sm">
+            <div>
+              <h2 class="font-display font-extrabold text-sm">🔄 Admin Panel → CRM &amp; Website Live Sync</h2>
+              <p class="text-[11px] text-white/90">Category/Sub-service changes instantly sync in browser. For GitHub Pages live update, click <strong>Download data.js</strong>.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button type="button" id="downloadDataJsBtn" class="px-3 py-1.5 rounded-lg bg-white text-navy text-xs font-extrabold">📥 Download data.js</button>
+              <button type="button" id="exportJsonBtn" class="px-3 py-1.5 rounded-lg bg-white/15 border border-white/25 text-white text-xs font-bold">Backup JSON</button>
+              <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-white/15 border border-white/25 text-white text-xs font-bold">
+                Import JSON
+                <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Photo Product Catalog Manager (Upload Photo + Order Button + Add/Delete!) -->
+          <div class="grid lg:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+              <div class="h-1 bg-gradient-to-r from-fuchsia-500 to-pink-500"></div>
+              <div class="p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-display font-extrabold text-sm text-navy">🛍️ Website Photo Catalog (4 Photos / Add / Edit / Shift / Delete)</h3>
+                  <button type="button" id="catProdCancelEdit" class="hidden px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">Cancel Edit</button>
+                </div>
+                <form id="catalogForm" class="grid grid-cols-2 gap-2">
+                  <input id="catProdName" type="text" required placeholder="Product Name" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <input id="catProdCategory" type="text" placeholder="Category (e.g. Photo Frame)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <input id="catProdPrice" type="number" min="1" required placeholder="Selling Price (₹)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />
+                  <input id="catProdMrp" type="number" min="0" placeholder="MRP (₹ optional)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <input id="catProdDesc" type="text" placeholder="Short description" class="col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <div class="col-span-2 rounded-lg bg-slate-50 border border-slate-200 p-2 space-y-1.5">
+                    <label class="block text-[10px] font-bold text-slate-700">📸 Upload up to 4 Photos (Select 1–4 images at once)</label>
+                    <input id="catProdFile" type="file" accept="image/*" multiple class="w-full text-[11px]" />
+                    <div id="catProdPhotosPreview" class="flex flex-wrap gap-1.5"></div>
+                  </div>
+                  <button type="submit" id="catProdSubmitBtn" class="col-span-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-fuchsia-600 to-pink-500 text-white text-xs font-bold">+ Add Catalog Product</button>
+                </form>
+                <div id="adminCatalogList" class="divide-y divide-slate-200 max-h-64 overflow-y-auto border border-slate-200 rounded-lg text-xs"></div>
+              </div>
+            </div>
+
+            <!-- Live Website Content Editor (Hero Headline & Subheadline) -->
+            <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+              <div class="h-1 bg-gradient-to-r from-indigo-500 to-royal"></div>
+              <div class="p-3.5 space-y-2.5">
+                <h3 class="font-display font-extrabold text-sm text-navy">✏️ Edit Home Page Heading &amp; Subheadline</h3>
+                <form id="siteSettingsForm" class="space-y-2">
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Hero Headline</label>
+                    <input id="setHeadline" type="text" placeholder="A2Z Printing, Photography, Frames & Digital Solutions in Lucknow" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Hero Subheadline</label>
+                    <textarea id="setSubtext" rows="2" placeholder="Quality services under one roof..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs"></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Top Offer Banner Text</label>
+                    <input id="setOfferText" type="text" placeholder="FESTIVE DEAL: Flat 10% OFF on orders ₹499+ · Code: RPS10!" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Change Admin PIN (default: 1234)</label>
+                    <input id="setAdminPin" type="text" minlength="4" placeholder="Leave blank to keep current PIN" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  </div>
+                  <div class="rounded-lg bg-sky-50 border border-sky-200 p-2 flex items-center justify-between gap-2">
+                    <label class="text-[10px] font-bold text-sky-900 cursor-pointer">
+                      📲 Upload Payment QR Code (PhonePe / GPay / Paytm)
+                      <input id="setQrFile" type="file" accept="image/*" class="block mt-1 text-[10px]" />
+                    </label>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <img id="setQrPrev" src="" alt="QR" class="hidden w-12 h-12 rounded object-contain border border-sky-300 bg-white" />
+                      <button type="button" id="setQrClearBtn" class="hidden px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">×</button>
+                    </div>
+                  </div>
+                  <button type="submit" class="w-full px-3 py-2 rounded-lg bg-gradient-to-r from-royal to-indigo-600 text-white text-xs font-bold">💾 Save to Website</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Operator ID & Delivery Boy ID Creators -->
+          <div class="grid lg:grid-cols-2 gap-3">
+            <!-- Create Operator ID -->
+            <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+              <div class="h-1 bg-gradient-to-r from-amber-400 to-orange-500"></div>
+              <div class="p-3.5 space-y-2.5">
+                <h3 class="font-display font-extrabold text-sm text-navy">🧑‍💼 Create Operator ID (Login Entry Tracking)</h3>
+                <form id="createOperatorForm" class="grid grid-cols-2 gap-2">
+                  <input id="opNewId" type="text" required placeholder="ID (e.g. OP-101)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />
+                  <input id="opNewName" type="text" required placeholder="Operator Name" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <input id="opNewAadhaar" type="tel" data-digits="12" maxlength="12" minlength="12" pattern="\d{12}" inputmode="numeric" placeholder="Aadhaar (12 digits)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <input id="opNewPin" type="text" required placeholder="PIN / Password" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <select id="opNewBranch" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                    <option value="Kamta, Gomti Nagar">Kamta, Gomti Nagar</option>
+                    <option value="Verma Market, Samesi-Nagram">Verma Market, Samesi-Nagram</option>
+                  </select>
+                  <button type="submit" class="col-span-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 text-navy text-xs font-extrabold">+ Create Operator ID</button>
+                </form>
+                <div id="operatorsList" class="divide-y divide-slate-200 max-h-48 overflow-y-auto border border-slate-200 rounded-lg text-xs"></div>
+              </div>
+            </div>
+
+            <!-- Create Delivery Boy ID -->
+            <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+              <div class="h-1 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
+              <div class="p-3.5 space-y-2.5">
+                <h3 class="font-display font-extrabold text-sm text-navy">🛵 Create Delivery Boy ID (Order Assign)</h3>
+                <form id="createDeliveryForm" class="grid grid-cols-2 gap-2">
+                  <input id="dbNewId" type="text" required placeholder="ID (e.g. DB-201)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />
+                  <input id="dbNewName" type="text" required placeholder="Delivery Boy Name" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <input id="dbNewPhone" type="tel" data-digits="10" maxlength="10" minlength="10" pattern="\d{10}" inputmode="numeric" required placeholder="Mobile (10 digits)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <input id="dbNewAadhaar" type="tel" data-digits="12" maxlength="12" minlength="12" pattern="\d{12}" inputmode="numeric" placeholder="Aadhaar (12 digits)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <input id="dbNewPin" type="text" required placeholder="PIN / Password" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <button type="submit" class="col-span-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-extrabold">+ Create Delivery Boy ID</button>
+                </form>
+                <div id="deliveryBoysList" class="divide-y divide-slate-200 max-h-48 overflow-y-auto border border-slate-200 rounded-lg text-xs"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Service Category & Sub-Service Add / Delete -->
+          <div class="grid lg:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+              <div class="h-1 bg-gradient-to-r from-pink-500 to-rose-500"></div>
+              <div class="p-3.5 space-y-2.5">
+                <h3 class="font-display font-extrabold text-sm text-navy">📂 Service Category * (Add / Delete)</h3>
+                <form id="addCategoryForm" class="grid grid-cols-2 gap-2">
+                  <input id="catTitleEn" type="text" required placeholder="English Name" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <input id="catTitleHi" type="text" required placeholder="Hindi Name" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <input id="catEmoji" type="text" value="✨" maxlength="4" placeholder="Emoji" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <select id="catColor" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                    <option value="pink">Pink / Rose</option>
+                    <option value="cyan">Cyan / Sky</option>
+                    <option value="amber">Amber / Gold</option>
+                    <option value="purple">Purple / Fuchsia</option>
+                    <option value="emerald">Emerald / Teal</option>
+                    <option value="indigo">Royal / Indigo</option>
+                  </select>
+                  <button type="submit" class="col-span-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs font-bold">+ Add Category</button>
+                </form>
+                <div id="adminCategoriesList" class="divide-y divide-slate-200 max-h-48 overflow-y-auto border border-slate-200 rounded-lg"></div>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+              <div class="h-1 bg-gradient-to-r from-sky-500 to-cyan-500"></div>
+              <div class="p-3.5 space-y-2.5">
+                <h3 class="font-display font-extrabold text-sm text-navy">🧩 Sub-Service / Option * (Add / Delete)</h3>
+                <form id="addSubItemForm" class="grid grid-cols-2 gap-2">
+                  <select id="subCatSelect" class="col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-bold"></select>
+                  <input id="subNameEn" type="text" required placeholder="Option EN" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <input id="subNameHi" type="text" required placeholder="Option HI" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <input id="subPrice" type="text" value="Custom Quote" placeholder="Price" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <input id="subTag" type="text" value="New" placeholder="Tag" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <input id="subDesc" type="text" placeholder="Short description" class="col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <label class="col-span-2 inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700">
+                    <input id="subShowHome" type="checkbox" checked class="accent-emerald-600" /> Show on Home Page
+                  </label>
+                  <button type="submit" class="col-span-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-sky-500 to-cyan-600 text-white text-xs font-bold">+ Add Option</button>
+                </form>
+                <div id="adminSubItemsList" class="divide-y divide-slate-200 max-h-48 overflow-y-auto border border-slate-200 rounded-lg"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Role Login / Switch ID Modal -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-navy/70 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl overflow-hidden">
+      <div class="h-1 rainbow-bar"></div>
+      <div class="p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-display font-extrabold text-base text-navy">🔑 Switch / Login ID</h3>
+          <button type="button" id="closeLoginModalBtn" class="text-xl text-slate-500 hover:text-navy">&times;</button>
+        </div>
+        <p class="text-[11px] text-slate-500 mb-3">Admin, Operator ID, ya Delivery Boy ID se login karein taaki har entry track ho sake.</p>
+        <form id="loginIdForm" class="space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">Role</label>
+            <select id="loginRole" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white font-bold">
+              <option value="admin">Admin (Full Access)</option>
+              <option value="operator">Operator (Entry &amp; Orders)</option>
+              <option value="delivery">Delivery Boy (Assigned Orders)</option>
+            </select>
+          </div>
+          <div id="loginIdFields" class="hidden space-y-2">
+            <input id="loginUserId" type="text" placeholder="Enter ID (e.g. OP-101 / DB-201)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold" />
+            <input id="loginPin" type="password" placeholder="Enter PIN" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+          </div>
+          <button type="submit" class="w-full py-2 rounded-lg bg-gradient-to-r from-royal to-indigo-600 text-white text-xs font-extrabold">Login Now</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Slip Preview Modal -->
+  <div id="slipModal" class="hidden fixed inset-0 z-50 bg-navy/75 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
+      <div class="h-1 rainbow-bar"></div>
+      <div class="p-4 flex items-center justify-between border-b border-slate-200">
+        <h3 id="slipModalTitle" class="font-display font-extrabold text-sm text-navy">🧾 Payment Slip Screenshot</h3>
+        <button type="button" id="closeSlipModalBtn" class="text-xl text-slate-500 hover:text-navy">&times;</button>
+      </div>
+      <div class="p-4 text-center bg-slate-50">
+        <img id="slipModalImg" src="" alt="Payment Slip" class="max-h-[65vh] mx-auto rounded-xl border border-slate-200 shadow-sm" />
+      </div>
+    </div>
+  </div>
+
+  <div id="receiptPrintArea" class="hidden"></div>
+  <div id="toast" class="hidden fixed left-1/2 -translate-x-1/2 bottom-5 z-50 max-w-[calc(100vw-2rem)] text-center px-4 py-2 rounded-full bg-navy text-white text-xs font-semibold shadow-xl"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="google-sync.js"></script>
+  <script src="data.js"></script>
+  <script src="orders.js"></script>
+  <script src="admin-extras.js"></script>
+</body>
+</html>
