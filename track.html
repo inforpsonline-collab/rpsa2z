@@ -225,7 +225,7 @@
 
         let found = searchLocal();
         if (!found && allowPull && window.RPS_CLOUD?.pullAll) {
-          showMsg('⏳ Cloud server se aapka order check kar rahe hain...', 'info');
+          showMsg('⏳ Tracking your order... / आपका ऑर्डर ट्रैक किया जा रहा है...', 'info');
           $('trSubmitBtn').disabled = true;
           await window.RPS_CLOUD.pullAll();
           $('trSubmitBtn').disabled = false;

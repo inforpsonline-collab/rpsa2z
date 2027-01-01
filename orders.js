@@ -1713,13 +1713,13 @@
     const btn = $('refreshDataBtn');
     if (btn) btn.classList.add('animate-pulse');
     reloadLocal();
-    toast('⚡ Refreshed! Syncing cloud...');
+    toast('⚡ Refreshed! Updating latest orders...');
     setTimeout(() => { if (btn) btn.classList.remove('animate-pulse'); }, 300);
     if (window.RPS_CLOUD?.pullAll) {
       window.RPS_CLOUD.pullAll({ force: true, timeoutMs: 6000 }).then((r) => {
         if (r && r.ok && !r.cached) {
           reloadLocal();
-          toast('✅ Cloud synced!');
+          toast('✅ All data updated!');
         }
       }).catch(() => {});
     }

@@ -194,7 +194,7 @@
       } catch (err) {
         internalWrite = false;
         const aborted = err && err.name === 'AbortError';
-        return { ok: false, timeout: aborted, error: aborted ? 'Cloud sync timeout (local data shown)' : String(err) };
+        return { ok: false, timeout: aborted, error: aborted ? 'Request timeout (showing saved data)' : String(err) };
       } finally {
         if (tId) clearTimeout(tId);
         inFlightPull = null;
