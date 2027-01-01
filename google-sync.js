@@ -23,6 +23,16 @@
   const safeLoad = (k, fb) => {
     try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; }
   };
+  const safeSet = (k, v) => {
+    try {
+      localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+      return true;
+    } catch (e) {
+      if (k === 'rps_item_photos_v1' && v && typeof v === 'object') window.__RPS_MEM_ITEM_PHOTOS = v;
+      console.warn('RPS storage quota full for', k, e);
+      return false;
+    }
+  };
 
   // Global Order ID normalizer: ALWAYS starts with RPS-
   window.ensureRpsOrderId = function (rawId, existingOrders) {
@@ -66,7 +76,7 @@
       operators: safeLoad('rps_operator_ids_v1', []),
       deliveryBoys: safeLoad('rps_delivery_ids_v1', []),
       catalog: safeLoad('rps_photo_catalog_v1', []),
-      itemPhotos: safeLoad('rps_item_photos_v1', {}),
+      itemPhotos: (window.mergeItemPhotos ? window.mergeItemPhotos(safeLoad('rps_item_photos_v1', {})) : safeLoad('rps_item_photos_v1', {})),
       siteSettings: safeLoad('rps_site_settings_v1', {}),
       services: safeLoad('rps_services_override_v1', null),
       ads: safeLoad('rps_website_ads_v1', []),
@@ -155,14 +165,18 @@
         catalog: 'rps_photo_catalog_v1'
       };
       Object.keys(map).forEach((k) => {
-        if (Array.isArray(d[k])) localStorage.setItem(map[k], JSON.stringify(d[k]));
+        if (Array.isArray(d[k])) safeSet(map[k], d[k]);
       });
-      if (d.itemPhotos && typeof d.itemPhotos === 'object') localStorage.setItem('rps_item_photos_v1', JSON.stringify(d.itemPhotos));
-      if (d.siteSettings && typeof d.siteSettings === 'object') localStorage.setItem('rps_site_settings_v1', JSON.stringify(d.siteSettings));
-      if (Array.isArray(d.services) && d.services.length) localStorage.setItem('rps_services_override_v1', JSON.stringify(d.services));
-      if (Array.isArray(d.ads)) localStorage.setItem('rps_website_ads_v1', JSON.stringify(d.ads));
-      if (Array.isArray(d.studioSubscribers)) localStorage.setItem('rps_studio_subscribers_v1', JSON.stringify(d.studioSubscribers));
+      if (d.itemPhotos && typeof d.itemPhotos === 'object') {
+        window.__RPS_MEM_ITEM_PHOTOS = d.itemPhotos;
+        safeSet('rps_item_photos_v1', d.itemPhotos);
+      }
+      if (d.siteSettings && typeof d.siteSettings === 'object') safeSet('rps_site_settings_v1', d.siteSettings);
+      if (Array.isArray(d.services) && d.services.length) safeSet('rps_services_override_v1', d.services);
+      if (Array.isArray(d.ads)) safeSet('rps_website_ads_v1', d.ads);
+      if (Array.isArray(d.studioSubscribers)) safeSet('rps_studio_subscribers_v1', d.studioSubscribers);
       internalWrite = false;
+      window.dispatchEvent(new CustomEvent('rps-cloud-updated', { detail: { ordersCount: Array.isArray(d.orders) ? d.orders.length : 0 } }));
       return { ok: true, ordersCount: Array.isArray(d.orders) ? d.orders.length : 0 };
     } catch (err) {
       internalWrite = false;
@@ -207,6 +221,17 @@
     } catch (err) {
       return { ok: false, error: String(err) };
     }
+  }
+
+  // Auto-pull latest data silently on page load (never blocks UI; never crashes on quota!)
+  if (typeof window !== 'undefined' && window.top === window.self) {
+    setTimeout(() => {
+      const cfg = getSettings();
+      if (cfg.autoSync && cfg.sheetUrl && !sessionStorage.getItem('rps_auto_pulled_once')) {
+        sessionStorage.setItem('rps_auto_pulled_once', '1');
+        pullAll().catch(() => {});
+      }
+    }, 900);
   }
 
   window.RPS_CLOUD = {

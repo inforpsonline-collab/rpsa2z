@@ -58,7 +58,13 @@
   }
 
   function save(key, val) {
-    localStorage.setItem(key, JSON.stringify(val));
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (err) {
+      if (key === KEYS.itemPhotos && val && typeof val === 'object') window.__RPS_MEM_ITEM_PHOTOS = val;
+      toast('⚠️ Browser storage full! Purani badi photo hata kar upload karein.');
+      console.warn('Storage quota full for', key, err);
+    }
   }
 
   // Default seed records so Operator & Delivery Boy IDs are immediately ready
@@ -84,7 +90,7 @@
   }
   let regSellers = load(KEYS.regSellers, []);
   let photoCatalog = load(KEYS.catalog, []);
-  let itemPhotos = load(KEYS.itemPhotos, {});
+  let itemPhotos = window.mergeItemPhotos ? window.mergeItemPhotos(load(KEYS.itemPhotos, {})) : load(KEYS.itemPhotos, {});
   let siteSettings = load(KEYS.siteSettings, { headline: '', subtext: '', offerText: '' });
   let websiteAds = load(KEYS.ads, []);
   let editingOrderId = null;
@@ -1638,7 +1644,7 @@
       deliveryBoys = load(KEYS.delivery, deliveryBoys);
       regSellers = load(KEYS.regSellers, []);
       photoCatalog = load(KEYS.catalog, []);
-      itemPhotos = load(KEYS.itemPhotos, {});
+      itemPhotos = window.mergeItemPhotos ? window.mergeItemPhotos(load(KEYS.itemPhotos, {})) : load(KEYS.itemPhotos, {});
       SERVICES = window.loadSyncedServices();
       populateDropdowns();
       renderAll();
@@ -2215,7 +2221,7 @@
       const imgs = getImgs(itemPhotos[id]);
       const files = Array.from(subUp.files).slice(0, Math.max(0, 4 - imgs.length));
       for (const f of files) {
-        const img = await compressImageFile(f, 480, 0.72);
+        const img = await compressImageFile(f, 420, 0.65);
         if (img && imgs.length < 4) imgs.push(img);
       }
       itemPhotos[id] = imgs;
@@ -2232,7 +2238,7 @@
         const imgs = getProdImgs(p);
         const files = Array.from(catUp.files).slice(0, Math.max(0, 4 - imgs.length));
         for (const f of files) {
-          const img = await compressImageFile(f, 480, 0.72);
+          const img = await compressImageFile(f, 420, 0.65);
           if (img && imgs.length < 4) imgs.push(img);
         }
         p.images = imgs;
@@ -2518,5 +2524,20 @@
   } else if (tabParam && TAB_TITLES[tabParam]) {
     switchTab(tabParam);
   }
+  window.addEventListener('rps-cloud-updated', () => {
+    orders = load(KEYS.orders, orders);
+    expenses = load(KEYS.expenses, expenses);
+    stock = load(KEYS.stock, stock);
+    sellers = load(KEYS.sellers, sellers);
+    rentRecords = load(KEYS.rent, rentRecords);
+    operatorIds = load(KEYS.operators, operatorIds);
+    deliveryBoys = load(KEYS.delivery, deliveryBoys);
+    regSellers = load(KEYS.regSellers, regSellers);
+    photoCatalog = load(KEYS.catalog, photoCatalog);
+    itemPhotos = window.mergeItemPhotos ? window.mergeItemPhotos(load(KEYS.itemPhotos, {})) : load(KEYS.itemPhotos, itemPhotos);
+    SERVICES = window.loadSyncedServices();
+    populateDropdowns();
+    renderAll();
+  });
   renderAll();
 })();

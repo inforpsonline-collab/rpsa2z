@@ -562,6 +562,7 @@
   <!-- Floating WhatsApp Button -->
   <a href="https://wa.me/918765951002?text=Hello%20RPS%20A2Z%20SERVICES%2C%20I%20need%20help." target="_blank" rel="noopener" aria-label="WhatsApp Help" class="fixed bottom-4 right-4 z-40 w-12 h-12 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-xl flex items-center justify-center text-xl">💬</a>
 
+  <script src="default-photos.js"></script>
   <script src="google-sync.js"></script>
   <script src="data.js"></script>
   <script>
@@ -574,7 +575,12 @@
       const SERVICES = window.loadSyncedServices();
       const $ = (id) => document.getElementById(id);
       const load = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } };
-      const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+      const save = (k, v) => {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch (err) {
+          if (k === ITEM_PHOTOS_KEY && v && typeof v === 'object') window.__RPS_MEM_ITEM_PHOTOS = v;
+          console.warn('Storage full:', k, err);
+        }
+      };
       const inr = (n) => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
       const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       const normImgs = (val) => Array.isArray(val) ? val.filter(Boolean).slice(0, 4) : (val ? [val] : []);
@@ -918,7 +924,7 @@
       $('closeOfferBannerBtn').addEventListener('click', () => $('offerBannerBar').classList.add('hidden'));
 
       function getCatalog() {
-        const itemPhotos = load(ITEM_PHOTOS_KEY, {});
+        const itemPhotos = window.mergeItemPhotos ? window.mergeItemPhotos(load(ITEM_PHOTOS_KEY, {})) : load(ITEM_PHOTOS_KEY, {});
         const adminProds = load(CAT_KEY, []).map((p) => {
           const imgs = Array.isArray(p.images) && p.images.length ? p.images.filter(Boolean).slice(0, 4) : normImgs(p.image || itemPhotos[p.id]);
           return {
@@ -1135,6 +1141,10 @@
       window.addEventListener('storage', (e) => {
         if (e.key === CAT_KEY || e.key === ITEM_PHOTOS_KEY || e.key === 'rps_services_override_v1') render();
         if (e.key === 'rps_website_ads_v1') renderWebsiteAds();
+      });
+      window.addEventListener('rps-cloud-updated', () => {
+        renderWebsiteAds();
+        render();
       });
       // Single-URL query trigger (?open=login | ?open=shop | ?open=orders | ?open=admin | ?open=delivery)
       const _openQ = new URLSearchParams(window.location.search).get('open');

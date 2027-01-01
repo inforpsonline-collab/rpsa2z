@@ -575,6 +575,7 @@
 
   <div id="toast" class="hidden fixed left-1/2 -translate-x-1/2 bottom-5 z-50 px-5 py-2 rounded-full bg-navy text-white text-xs font-bold shadow-xl"></div>
 
+  <script src="default-photos.js"></script>
   <script src="google-sync.js"></script>
   <script src="data.js"></script>
   <script>
@@ -590,7 +591,12 @@
       const $ = (id) => document.getElementById(id);
 
       const load = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } };
-      const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+      const save = (k, v) => {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch (err) {
+          if (k === ITEM_PHOTOS_KEY && v && typeof v === 'object') window.__RPS_MEM_ITEM_PHOTOS = v;
+          console.warn('Storage full:', k, err);
+        }
+      };
       const inr = (n) => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
       const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -663,7 +669,7 @@
 
       // Build unified catalog from Admin Photo Catalog + Key Service items (+ up to 4 synced item photos!)
       function getCatalog() {
-        const itemPhotos = load(ITEM_PHOTOS_KEY, {});
+        const itemPhotos = window.mergeItemPhotos ? window.mergeItemPhotos(load(ITEM_PHOTOS_KEY, {})) : load(ITEM_PHOTOS_KEY, {});
         const adminCats = load(CAT_KEY, []).map((p) => {
           const imgs = Array.isArray(p.images) && p.images.length ? p.images.filter(Boolean).slice(0, 4) : normImgs(p.image || itemPhotos[p.id]);
           return {
@@ -1530,6 +1536,11 @@
         $('custLogoutBtn')?.classList.add('hidden');
         document.querySelector('header button[onclick*="history"]')?.classList.add('hidden');
       }
+
+      window.addEventListener('rps-cloud-updated', () => {
+        if (session && activeTab === 'shop') renderCatalog();
+        if (session && activeTab === 'orders' && typeof renderOrders === 'function') renderOrders();
+      });
 
       syncAuthUI();
       if (urlParams.get('cart') === '1') {
