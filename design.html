@@ -239,15 +239,48 @@
           <h2 class="font-display font-extrabold text-sm text-slate-900">🪪 Passport Photo Generator (A4 Sheet)</h2>
           <div><label class="block font-bold mb-1">Upload Portrait Photo *</label><input id="ppPhotoInput" type="file" accept="image/*" class="w-full" /></div>
           <div class="grid grid-cols-2 gap-2">
-            <label class="font-bold">Photo Size
+            <label class="font-bold">Photo Preset
               <select id="ppSize" class="w-full mt-0.5 px-2 py-1.5 rounded-lg border border-slate-300 bg-white font-bold">
                 <option value="35,45">India (35×45 mm)</option>
                 <option value="20,25">Stamp (20×25 mm)</option>
                 <option value="51,51">US / Visa (2×2 in)</option>
+                <option value="25,35">Mini ID (25×35 mm)</option>
+                <option value="custom">Custom Size (mm)</option>
               </select>
             </label>
             <label class="font-bold">Copy Count
               <input id="ppCount" type="number" min="1" max="60" value="12" class="w-full mt-0.5 px-2 py-1.5 rounded-lg border border-slate-300 font-bold" />
+            </label>
+          </div>
+          <!-- Photo Size Chhota / Bada Controls -->
+          <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-2.5 space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-extrabold text-indigo-900">
+              <span>📐 Photo Size (छोटा / बड़ा)</span>
+              <span id="ppSizeLbl" class="text-pink-700">35 × 45 mm</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="text-[10px] font-bold">Width (mm)
+                <input id="ppWidthMm" type="number" min="12" max="120" step="1" value="35" class="w-full mt-0.5 px-2 py-1 rounded border border-indigo-300 bg-white font-bold" />
+              </label>
+              <label class="text-[10px] font-bold">Height (mm)
+                <input id="ppHeightMm" type="number" min="12" max="150" step="1" value="45" class="w-full mt-0.5 px-2 py-1 rounded border border-indigo-300 bg-white font-bold" />
+              </label>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="ppSmallerBtn" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-300 text-indigo-800 font-extrabold hover:bg-indigo-100">− छोटा</button>
+              <input id="ppScale" type="range" min="50" max="200" step="5" value="100" class="flex-1 accent-indigo-600" />
+              <button type="button" id="ppBiggerBtn" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-300 text-indigo-800 font-extrabold hover:bg-indigo-100">+ बड़ा</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[10px] font-bold">
+              <label>Gap (px): <span id="ppGapLbl">8</span>
+                <input id="ppGap" type="range" min="0" max="24" value="8" class="w-full accent-pink-600" />
+              </label>
+              <label>Face Zoom: <span id="ppZoomLbl">100%</span>
+                <input id="ppZoom" type="range" min="80" max="220" step="5" value="100" class="w-full accent-emerald-600" />
+              </label>
+            </div>
+            <label class="block text-[10px] font-bold">Up / Down Position: <span id="ppPosYLbl">50%</span>
+              <input id="ppPosY" type="range" min="0" max="100" value="50" class="w-full accent-amber-500" />
             </label>
           </div>
           <div class="flex flex-wrap gap-1.5">
@@ -763,20 +796,58 @@
       $('cardPdfBtn').addEventListener('click', () => printEl($('designCanvas')));
       $('cardWaBtn').addEventListener('click', () => window.open(`https://wa.me/918765951002?text=${encodeURIComponent(`*RPS A2Z SERVICES — Card Print Order*\nType: ${curCat} (#${curIdx + 1})\nSize: ${$('cWidthIn').value}×${$('cHeightIn').value} in\nTitle: ${$('dTitle').value}`)}`, '_blank'));
 
-      // ==================== 2. PASSPORT PHOTO A4 ====================
+      // ==================== 2. PASSPORT PHOTO A4 (Live Size Chhota / Bada + Zoom + Gap) ====================
       let ppSrc = '', ppBg = 'transparent';
+      function getPpDims() {
+        const baseW = Math.max(12, Math.min(120, Number($('ppWidthMm').value) || 35));
+        const baseH = Math.max(12, Math.min(150, Number($('ppHeightMm').value) || 45));
+        const scale = (Number($('ppScale').value) || 100) / 100;
+        return { wMm: Math.round(baseW * scale), hMm: Math.round(baseH * scale) };
+      }
       function renderPassport() {
-        const [wMm, hMm] = $('ppSize').value.split(',').map(Number);
+        const { wMm, hMm } = getPpDims();
         const cnt = Math.max(1, Math.min(60, Number($('ppCount').value) || 12));
+        const gap = Math.max(0, Number($('ppGap').value) || 0);
+        const zoom = (Number($('ppZoom').value) || 100) / 100;
+        const posY = Number($('ppPosY').value);
+        const py = Number.isFinite(posY) ? posY : 50;
         const w = Math.round(wMm * 2.65), h = Math.round(hMm * 2.65);
         const bdr = $('ppBorder').checked ? 'border:1px solid #0F172A;' : '';
-        $('passportGrid').innerHTML = Array.from({ length: cnt }, () =>
-          `<div style="width:${w}px;height:${h}px;background:${ppBg};${bdr}overflow:hidden;display:flex;align-items:center;justify-content:center">${ppSrc ? `<img src="${ppSrc}" class="id-hd" style="width:100%;height:100%;object-fit:cover" alt="" />` : '<span style="font-size:10px;color:#94A3B8">Photo</span>'}</div>`
+        if ($('ppSizeLbl')) $('ppSizeLbl').textContent = `${wMm} × ${hMm} mm (${$('ppScale').value}%)`;
+        if ($('ppGapLbl')) $('ppGapLbl').textContent = String(gap);
+        if ($('ppZoomLbl')) $('ppZoomLbl').textContent = `${$('ppZoom').value}%`;
+        if ($('ppPosYLbl')) $('ppPosYLbl').textContent = `${py}%`;
+        const grid = $('passportGrid');
+        grid.style.gap = gap + 'px';
+        grid.innerHTML = Array.from({ length: cnt }, () =>
+          `<div style="width:${w}px;height:${h}px;background:${ppBg};${bdr}overflow:hidden;display:flex;align-items:center;justify-content:center">${ppSrc ? `<img src="${ppSrc}" class="id-hd" style="width:100%;height:100%;object-fit:cover;object-position:50% ${py}%;transform:scale(${zoom});transform-origin:50% ${py}%" alt="" />` : `<span style="font-size:10px;color:#94A3B8">${wMm}×${hMm}</span>`}</div>`
         ).join('');
       }
       $('ppPhotoInput').addEventListener('change', (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { ppSrc = String(r.result); renderPassport(); }; r.readAsDataURL(f); });
       document.querySelectorAll('[data-ppbg]').forEach((b) => b.addEventListener('click', () => { ppBg = b.dataset.ppbg; renderPassport(); }));
-      ['ppSize', 'ppCount', 'ppBorder'].forEach((id) => $(id).addEventListener('input', renderPassport));
+      $('ppSize').addEventListener('change', () => {
+        if ($('ppSize').value !== 'custom') {
+          const [wMm, hMm] = $('ppSize').value.split(',').map(Number);
+          $('ppWidthMm').value = wMm;
+          $('ppHeightMm').value = hMm;
+          $('ppScale').value = 100;
+        }
+        renderPassport();
+      });
+      ['ppWidthMm', 'ppHeightMm'].forEach((id) => $(id).addEventListener('input', () => {
+        $('ppSize').value = 'custom';
+        $('ppScale').value = 100;
+        renderPassport();
+      }));
+      $('ppSmallerBtn').addEventListener('click', () => {
+        $('ppScale').value = Math.max(50, (Number($('ppScale').value) || 100) - 10);
+        renderPassport();
+      });
+      $('ppBiggerBtn').addEventListener('click', () => {
+        $('ppScale').value = Math.min(200, (Number($('ppScale').value) || 100) + 10);
+        renderPassport();
+      });
+      ['ppCount', 'ppBorder', 'ppScale', 'ppGap', 'ppZoom', 'ppPosY'].forEach((id) => $(id).addEventListener('input', renderPassport));
       $('ppPngBtn').addEventListener('click', () => captureEl($('passportSheet'), `RPS_Passport_A4_${$('ppCount').value}pcs.png`, 'Passport Photo', true, false, 3));
       $('ppDriveBtn').addEventListener('click', () => captureEl($('passportSheet'), `RPS_Passport_A4_${$('ppCount').value}pcs.png`, 'Passport Photo', false, true, 2));
       $('ppPdfBtn').addEventListener('click', () => printEl($('passportSheet')));
