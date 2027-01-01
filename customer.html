@@ -678,9 +678,10 @@
             desc: p.desc || '', images: imgs, image: imgs[0] || '', emoji: '🛍️', colors: ['Black', 'Gold', 'Wooden', 'Transparent'], sizes: ['A4 (8×12)', '12×18', '18×24', 'Custom']
           };
         });
+        const liveServices = window.loadSyncedServices ? window.loadSyncedServices() : SERVICES;
         const fromServices = [];
-        SERVICES.forEach((s) => s.items.forEach((it) => {
-          const m = String(it.priceText).match(/₹\s*([0-9,]+)/);
+        liveServices.forEach((s) => s.items.forEach((it) => {
+          const m = String(it.priceText || '').match(/([0-9]+(?:,[0-9]+)*(?:\.[0-9]+)?)/);
           const pr = m ? Number(m[1].replace(/,/g, '')) : 299;
           const imgs = normImgs(itemPhotos[it.id]);
           fromServices.push({
@@ -1538,6 +1539,7 @@
       }
 
       window.addEventListener('rps-cloud-updated', () => {
+        if (window.loadSyncedServices) SERVICES = window.loadSyncedServices();
         if (session && activeTab === 'shop') renderCatalog();
         if (session && activeTab === 'orders' && typeof renderOrders === 'function') renderOrders();
       });

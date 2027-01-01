@@ -618,6 +618,7 @@
         $('appWorkspaceOverlay').classList.add('hidden');
         $('appWorkspaceFrame').src = 'about:blank';
         document.body.classList.remove('overflow-hidden');
+        if (window.loadSyncedServices) SERVICES = window.loadSyncedServices();
         render();
         renderHcList();
       }
@@ -807,7 +808,12 @@
                   ${imgs[0] ? `<img src="${esc(imgs[0])}" class="w-10 h-10 rounded-lg object-cover border shrink-0" alt="" />` : `<div class="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">🛍️</div>`}
                   <div class="min-w-0">
                     <div class="font-bold text-navy truncate">${esc(p.name)}</div>
-                    <div class="text-[10px] text-slate-500">${esc(p.category || 'Catalog')} · <strong>${inr(p.price)}</strong> · 📷 ${imgs.length}/4</div>
+                    <div class="text-[10px] text-slate-500 flex flex-wrap items-center gap-1 mt-0.5">
+                      <span>${esc(p.category || 'Catalog')} · ₹</span>
+                      <input type="number" min="0" step="1" data-hc-price-in="${esc(p.id)}" value="${Number(p.price) || 0}" class="w-16 px-1.5 py-0.5 rounded border border-emerald-300 bg-emerald-50/40 text-[10px] font-bold text-emerald-900" title="Edit Amount (₹)" />
+                      <button type="button" data-hc-saveprice="${esc(p.id)}" class="px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[9px] font-extrabold">₹ Save</button>
+                      <span>· 📷 ${imgs.length}/4</span>
+                    </div>
                   </div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
@@ -855,6 +861,22 @@
           render();
         });
         $('hcList')?.addEventListener('click', (e) => {
+          const sp = e.target.closest('[data-hc-saveprice]');
+          if (sp) {
+            const pid = sp.dataset.hcSaveprice;
+            const inp = $('hcList').querySelector(`[data-hc-price-in="${pid}"]`);
+            const list = load(CAT_KEY, []);
+            const item = list.find((x) => x.id === pid);
+            if (item && inp) {
+              item.price = Math.max(0, Number(inp.value) || 0);
+              save(CAT_KEY, list);
+              renderHcList();
+              render();
+              sp.textContent = '✓ Saved';
+              setTimeout(() => { if (sp) sp.textContent = '₹ Save'; }, 1200);
+            }
+            return;
+          }
           const del = e.target.closest('[data-hc-del]');
           if (del) {
             save(CAT_KEY, load(CAT_KEY, []).filter((x) => x.id !== del.dataset.hcDel));
@@ -937,9 +959,10 @@
             sizes: ['A4 (8×12)', '12×18', '18×24', 'Custom']
           };
         });
+        const liveServices = window.loadSyncedServices ? window.loadSyncedServices() : SERVICES;
         const fromSvcs = [];
-        SERVICES.forEach((s) => s.items.forEach((it) => {
-          const m = String(it.priceText).match(/₹\s*([0-9,]+)/);
+        liveServices.forEach((s) => s.items.forEach((it) => {
+          const m = String(it.priceText || '').match(/([0-9]+(?:,[0-9]+)*(?:\.[0-9]+)?)/);
           const pr = m ? Number(m[1].replace(/,/g, '')) : 299;
           const imgs = normImgs(itemPhotos[it.id]);
           fromSvcs.push({
@@ -1140,10 +1163,15 @@
       renderWebsiteAds();
 
       window.addEventListener('storage', (e) => {
-        if (e.key === CAT_KEY || e.key === ITEM_PHOTOS_KEY || e.key === 'rps_services_override_v1') render();
+        if (e.key === CAT_KEY || e.key === ITEM_PHOTOS_KEY || e.key === 'rps_services_override_v1') {
+          if (window.loadSyncedServices) SERVICES = window.loadSyncedServices();
+          if (typeof renderHcList === 'function') renderHcList();
+          render();
+        }
         if (e.key === 'rps_website_ads_v1') renderWebsiteAds();
       });
       window.addEventListener('rps-cloud-updated', () => {
+        if (window.loadSyncedServices) SERVICES = window.loadSyncedServices();
         renderWebsiteAds();
         render();
       });

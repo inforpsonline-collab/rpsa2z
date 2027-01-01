@@ -1489,7 +1489,9 @@
       const parent = SERVICES.find((s) => s.id === catId);
       const it = parent && parent.items.find((x) => x.id === itemId);
       if (it && inp) {
-        it.priceText = inp.value.trim() || 'Custom Quote';
+        let raw = inp.value.trim();
+        if (/^\d+(?:\.\d+)?$/.test(raw)) raw = `₹${raw}`;
+        it.priceText = raw || 'Custom Quote';
         window.saveSyncedServices(SERVICES);
         populateDropdowns(); renderAdminPanel();
         toast(`✅ Price updated: ${it.nameEn} → ${it.priceText}`);
@@ -2311,6 +2313,22 @@
     }
   });
 
+  // Press Enter inside inline catalog/sub-item price boxes to save immediately!
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const subIn = e.target.closest('[data-sub-price-in]');
+    if (subIn) {
+      e.preventDefault();
+      document.querySelector(`[data-save-subprice="${subIn.dataset.subPriceIn}"][data-parent-cat="${subIn.dataset.parentCat}"]`)?.click();
+      return;
+    }
+    const catIn = e.target.closest('[data-cat-price-in]');
+    if (catIn) {
+      e.preventDefault();
+      document.querySelector(`[data-save-catprice="${catIn.dataset.catPriceIn}"]`)?.click();
+    }
+  });
+
   // Upload / Clear Payment QR Code (shown on Customer Online Payment popup)
   $('setQrFile')?.addEventListener('change', async (e) => {
     const f = e.target.files && e.target.files[0];
@@ -2404,7 +2422,8 @@
     if (!parent) return;
     const nameEn = $('subNameEn').value.trim();
     const nameHi = $('subNameHi').value.trim();
-    const priceText = $('subPrice').value.trim() || 'Custom Quote';
+    let priceText = $('subPrice').value.trim() || 'Custom Quote';
+    if (/^\d+(?:\.\d+)?$/.test(priceText)) priceText = `₹${priceText}`;
     const tag = $('subTag').value.trim() || 'New';
     const desc = $('subDesc').value.trim() || `${nameEn} / ${nameHi} — RPS A2Z SERVICES.`;
     const showOnHome = $('subShowHome').checked;
