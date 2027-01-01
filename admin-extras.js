@@ -375,12 +375,13 @@
     if (type === 'returns') return { head: ['Order ID', 'Date', 'Customer', 'Type', 'Status'], rows: rets.map((r) => [r.orderId, r.date, r.customer, r.type, r.status]) };
     if (type === 'stock') return { head: ['Item', 'Qty', 'Min', 'Rate', 'Value'], rows: stk.map((s) => [s.name, `${s.qty} ${s.unit}`, s.min, inr(s.rate), inr((Number(s.qty) || 0) * (Number(s.rate) || 0))]) };
     const sales = ords.filter((o) => o.status !== 'Cancelled').reduce((s, o) => s + (Number(o.total) || 0), 0);
+    const e0 = ords.filter((o) => o.status !== 'Cancelled').reduce((s, o) => s + (Number(o.kharch) || 0), 0);
     const e1 = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
     const e2 = rnts.reduce((s, r) => s + (Number(r.rent) || 0) + (Number(r.light) || 0), 0);
     const e3 = sels.reduce((s, p) => s + (Number(p.price) || 0) + (Number(p.kharcha) || 0), 0);
     return {
       head: ['Metric', 'Amount'],
-      rows: [['Total Sales (Orders)', inr(sales)], ['Manual Expenses', inr(e1)], ['Shop Rent + Electricity', inr(e2)], ['Seller Purchases', inr(e3)], ['Net Profit / Savings', inr(sales - e1 - e2 - e3)]]
+      rows: [['Total Sales (Orders)', inr(sales)], ['Order Kharch (Cost)', inr(e0)], ['Manual Expenses', inr(e1)], ['Shop Rent + Electricity', inr(e2)], ['Seller Purchases', inr(e3)], ['Net Profit / Savings', inr(sales - e0 - e1 - e2 - e3)]]
     };
   }
 
