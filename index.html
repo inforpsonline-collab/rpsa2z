@@ -71,39 +71,39 @@
     <div class="h-[3px] rainbow-bar"></div>
   </div>
 
-  <!-- Clean Sticky Header -->
+  <!-- Clean Responsive Sticky Header (Perfect Fit on Mobile, Tablet & Desktop!) -->
   <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap md:flex-nowrap items-center justify-between gap-2 md:gap-3">
       <!-- Single Clean Color-Matched Brand Wordmark + Colorful Animated Dashboard Ring -->
-      <a href="index.html" class="flex items-center gap-2 shrink-0 leading-tight">
+      <a href="index.html" class="flex items-center gap-2 shrink-0 leading-tight min-w-0">
         <span class="hdr-ring-wrap shrink-0" aria-hidden="true">
           <span class="hdr-ring-outer"></span>
           <span class="hdr-ring-inner"></span>
           <span class="text-xs font-black" style="color:#AD1D6B">R</span>
         </span>
-        <span>
-          <span class="block font-display font-extrabold text-sm sm:text-lg tracking-tight whitespace-nowrap">
+        <span class="min-w-0">
+          <span class="block font-display font-extrabold text-[13px] sm:text-lg tracking-tight whitespace-nowrap">
             <span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span>
             <span style="color:#1D3B8B"> A2Z SERVICES</span>
           </span>
-          <span class="block text-[10px] font-semibold text-slate-500">Lucknow · All-in-One Online Store</span>
+          <span class="hidden sm:block text-[10px] font-semibold text-slate-500">Lucknow · All-in-One Online Store</span>
         </span>
       </a>
 
-      <!-- Search Bar -->
-      <div class="hidden md:block flex-1 max-w-md">
+      <!-- Search Bar (Desktop) -->
+      <div class="hidden md:block flex-1 max-w-md min-w-0">
         <input id="catSearch" type="search" placeholder="Search photo frames, wedding cards, mugs, MIS..." class="w-full px-4 py-2 rounded-full border border-slate-300 bg-slate-50 text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
       </div>
 
-      <!-- Clean Nav Actions: Highlighted Colorful Studio Pill + Helpdesk + Login -->
-      <nav class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Clean Nav Actions: Wraps neatly on mobile without overflowing! -->
+      <nav class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 w-full md:w-auto shrink-0">
         <button type="button" id="hdrStudioBtn" class="studio-hdr-pill px-2.5 sm:px-3 py-1.5 rounded-xl text-white text-[11px] sm:text-xs font-extrabold whitespace-nowrap flex items-center gap-1 shadow-md hover:brightness-110 transition">
           <span class="float-ico">👑</span><span>Studio · ₹75</span>
         </button>
         <a href="track.html" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-[11px] sm:text-xs font-bold whitespace-nowrap">📦 Track</a>
-        <button type="button" id="hdrRefreshBtn" title="Refresh / Live Sync" aria-label="Refresh" class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-slate-100 hover:bg-sky-100 border border-slate-200 hover:border-sky-300 text-slate-700 text-sm flex items-center justify-center transition">🔄</button>
-        <a href="#help" class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold whitespace-nowrap">💬 Helpdesk</a>
-        <button type="button" id="loginAccountBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:brightness-105 text-white text-xs font-bold whitespace-nowrap">👤 Login</button>
+        <button type="button" id="hdrRefreshBtn" title="Instant Refresh" aria-label="Refresh" class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-slate-100 hover:bg-sky-100 border border-slate-200 hover:border-sky-300 text-slate-700 text-sm flex items-center justify-center transition">🔄</button>
+        <a href="#help" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-[11px] sm:text-xs font-bold whitespace-nowrap">💬 <span class="hidden sm:inline">Helpdesk</span></a>
+        <button type="button" id="loginAccountBtn" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:brightness-105 text-white text-[11px] sm:text-xs font-bold whitespace-nowrap">👤 Login</button>
       </nav>
     </div>
 
@@ -1163,16 +1163,15 @@
       }
       renderWebsiteAds();
 
-      $('hdrRefreshBtn')?.addEventListener('click', async () => {
+      $('hdrRefreshBtn')?.addEventListener('click', () => {
         const btn = $('hdrRefreshBtn');
         btn.classList.add('animate-spin');
-        btn.disabled = true;
-        if (window.RPS_CLOUD?.pullAll) await window.RPS_CLOUD.pullAll().catch(() => {});
         if (window.loadSyncedServices) SERVICES = window.loadSyncedServices();
         renderWebsiteAds();
         renderHcList();
         render();
-        setTimeout(() => { btn.classList.remove('animate-spin'); btn.disabled = false; }, 350);
+        setTimeout(() => btn.classList.remove('animate-spin'), 320);
+        if (window.RPS_CLOUD?.pullAll) window.RPS_CLOUD.pullAll({ force: true, timeoutMs: 6000 }).catch(() => {});
       });
       window.addEventListener('storage', (e) => {
         if (e.key === CAT_KEY || e.key === ITEM_PHOTOS_KEY || e.key === 'rps_services_override_v1') {

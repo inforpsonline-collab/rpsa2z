@@ -142,46 +142,65 @@
     });
   }
 
-  async function pullAll() {
+  let inFlightPull = null;
+  let lastPullTs = 0;
+
+  async function pullAll(opts) {
+    const force = Boolean(opts && opts.force);
+    const timeoutMs = (opts && opts.timeoutMs) || 6000;
     const cfg = getSettings();
     if (!cfg.sheetUrl || !/^https:\/\/script\.google\.com\//i.test(cfg.sheetUrl)) {
       return { ok: false, error: 'Pehle Admin Panel → Security & Cloud mein Google Apps Script Web App URL save karein.' };
     }
-    try {
-      const sep = cfg.sheetUrl.includes('?') ? '&' : '?';
-      const resp = await fetch(`${cfg.sheetUrl}${sep}action=pull_all`);
-      const d = await resp.json();
-      if (!d || d.empty) return { ok: true, empty: true };
-      internalWrite = true;
-      const map = {
-        orders: 'rps_customer_orders_v1',
-        customers: 'rps_customers_auth_v1',
-        stock: 'rps_stock_items_v1',
-        sellers: 'rps_seller_purchases_v1',
-        rent: 'rps_shop_rent_v1',
-        expenses: 'rps_shop_expenses_v1',
-        operators: 'rps_operator_ids_v1',
-        deliveryBoys: 'rps_delivery_ids_v1',
-        catalog: 'rps_photo_catalog_v1'
-      };
-      Object.keys(map).forEach((k) => {
-        if (Array.isArray(d[k])) safeSet(map[k], d[k]);
-      });
-      if (d.itemPhotos && typeof d.itemPhotos === 'object') {
-        window.__RPS_MEM_ITEM_PHOTOS = d.itemPhotos;
-        safeSet('rps_item_photos_v1', d.itemPhotos);
-      }
-      if (d.siteSettings && typeof d.siteSettings === 'object') safeSet('rps_site_settings_v1', d.siteSettings);
-      if (Array.isArray(d.services) && d.services.length) safeSet('rps_services_override_v1', d.services);
-      if (Array.isArray(d.ads)) safeSet('rps_website_ads_v1', d.ads);
-      if (Array.isArray(d.studioSubscribers)) safeSet('rps_studio_subscribers_v1', d.studioSubscribers);
-      internalWrite = false;
-      window.dispatchEvent(new CustomEvent('rps-cloud-updated', { detail: { ordersCount: Array.isArray(d.orders) ? d.orders.length : 0 } }));
-      return { ok: true, ordersCount: Array.isArray(d.orders) ? d.orders.length : 0 };
-    } catch (err) {
-      internalWrite = false;
-      return { ok: false, error: String(err) };
+    if (inFlightPull) return inFlightPull;
+    if (!force && Date.now() - lastPullTs < 2000) {
+      return { ok: true, cached: true };
     }
+    inFlightPull = (async () => {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tId = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+      try {
+        const sep = cfg.sheetUrl.includes('?') ? '&' : '?';
+        const resp = await fetch(`${cfg.sheetUrl}${sep}action=pull_all`, ctrl ? { signal: ctrl.signal } : undefined);
+        const d = await resp.json();
+        lastPullTs = Date.now();
+        if (!d || d.empty) return { ok: true, empty: true };
+        internalWrite = true;
+        const map = {
+          orders: 'rps_customer_orders_v1',
+          customers: 'rps_customers_auth_v1',
+          stock: 'rps_stock_items_v1',
+          sellers: 'rps_seller_purchases_v1',
+          rent: 'rps_shop_rent_v1',
+          expenses: 'rps_shop_expenses_v1',
+          operators: 'rps_operator_ids_v1',
+          deliveryBoys: 'rps_delivery_ids_v1',
+          catalog: 'rps_photo_catalog_v1'
+        };
+        Object.keys(map).forEach((k) => {
+          if (Array.isArray(d[k])) safeSet(map[k], d[k]);
+        });
+        if (d.itemPhotos && typeof d.itemPhotos === 'object') {
+          window.__RPS_MEM_ITEM_PHOTOS = d.itemPhotos;
+          safeSet('rps_item_photos_v1', d.itemPhotos);
+        }
+        if (d.siteSettings && typeof d.siteSettings === 'object') safeSet('rps_site_settings_v1', d.siteSettings);
+        if (Array.isArray(d.services) && d.services.length) safeSet('rps_services_override_v1', d.services);
+        if (Array.isArray(d.ads)) safeSet('rps_website_ads_v1', d.ads);
+        if (Array.isArray(d.studioSubscribers)) safeSet('rps_studio_subscribers_v1', d.studioSubscribers);
+        internalWrite = false;
+        window.dispatchEvent(new CustomEvent('rps-cloud-updated', { detail: { ordersCount: Array.isArray(d.orders) ? d.orders.length : 0 } }));
+        return { ok: true, ordersCount: Array.isArray(d.orders) ? d.orders.length : 0 };
+      } catch (err) {
+        internalWrite = false;
+        const aborted = err && err.name === 'AbortError';
+        return { ok: false, timeout: aborted, error: aborted ? 'Cloud sync timeout (local data shown)' : String(err) };
+      } finally {
+        if (tId) clearTimeout(tId);
+        inFlightPull = null;
+      }
+    })();
+    return inFlightPull;
   }
 
   // Auto-sync hook: whenever ANY RPS data key is written, schedule a debounced Drive push
@@ -240,6 +259,10 @@
     getSettings,
     pushAll,
     pullAll,
+    fastRefresh() {
+      window.dispatchEvent(new CustomEvent('rps-cloud-updated', { detail: { instant: true } }));
+      pullAll({ force: true, timeoutMs: 6000 }).catch(() => {});
+    },
     uploadExcelFile,
     saveStudioAsset
   };

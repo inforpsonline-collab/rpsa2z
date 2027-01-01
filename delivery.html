@@ -320,13 +320,14 @@
         }
       });
 
-      $('dbRefreshBtn')?.addEventListener('click', async () => {
+      $('dbRefreshBtn')?.addEventListener('click', () => {
         const btn = $('dbRefreshBtn');
         btn.classList.add('animate-spin');
-        btn.disabled = true;
-        if (window.RPS_CLOUD?.pullAll) await window.RPS_CLOUD.pullAll().catch(() => {});
         render();
-        setTimeout(() => { btn.classList.remove('animate-spin'); btn.disabled = false; }, 350);
+        setTimeout(() => btn.classList.remove('animate-spin'), 320);
+        if (window.RPS_CLOUD?.pullAll) {
+          window.RPS_CLOUD.pullAll({ force: true, timeoutMs: 6000 }).then(() => render()).catch(() => {});
+        }
       });
 
       render();

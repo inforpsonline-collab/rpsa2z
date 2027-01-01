@@ -296,8 +296,8 @@
             <button type="button" id="ppDriveBtn" class="py-2 rounded-xl bg-sky-600 text-white">☁️ Drive</button>
           </div>
         </div>
-        <div class="lg:col-span-8 flex justify-center">
-          <div id="passportSheet" class="bg-white shadow-2xl border border-slate-300 p-4" style="width:595px;min-height:842px;max-width:100%">
+        <div class="lg:col-span-8 w-full overflow-x-auto pb-2">
+          <div id="passportSheet" class="bg-white shadow-2xl border border-slate-300 p-4 mx-auto shrink-0" style="width:595px;min-height:842px">
             <div id="passportGrid" class="flex flex-wrap gap-2 justify-start content-start"></div>
           </div>
         </div>
@@ -358,9 +358,9 @@
         </div>
 
         <!-- Draggable A4 Preview Sheet (595px = 210mm, 842px = 297mm) -->
-        <div class="lg:col-span-8 flex flex-col items-center gap-2">
+        <div class="lg:col-span-8 w-full overflow-x-auto pb-2 flex flex-col items-center gap-2">
           <p class="text-[11px] font-bold text-slate-500">🖱️ Front / Back card ko A4 page par kahin bhi <strong>drag</strong> karke set karein!</p>
-          <div id="idA4Sheet" class="relative bg-white shadow-2xl border border-slate-300 overflow-hidden" style="width:595px;height:842px;max-width:100%">
+          <div id="idA4Sheet" class="relative bg-white shadow-2xl border border-slate-300 overflow-hidden mx-auto shrink-0" style="width:595px;height:842px">
             <div id="idCardFrontBox" class="drag-item absolute border border-dashed border-slate-400 rounded-lg overflow-hidden bg-slate-50 flex items-center justify-center" style="left:32px;top:36px;width:242px;height:153px">
               <span class="text-[11px] text-slate-400 font-bold pointer-events-none">ID FRONT (85.6×54mm)</span>
             </div>

@@ -321,3 +321,23 @@ h1, h2, h3, h4, .font-display {
 .kpi-blue { background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%); }
 .kpi-purple { background: linear-gradient(135deg, #A855F7 0%, #7E22CE 100%); }
 .kpi-teal { background: linear-gradient(135deg, #14B8A6 0%, #0F766E 100%); }
+
+/* ===== Global Mobile & Tablet Responsive Safety ===== */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+img, svg, canvas, video {
+  max-width: 100%;
+}
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 640px) {
+  .hindi-kpi-card {
+    padding: 0.5rem 0.55rem;
+  }
+  .rps-arc-spinner {
+    transform: scale(0.82);
+  }
+}

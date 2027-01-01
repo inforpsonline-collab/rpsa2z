@@ -1693,11 +1693,8 @@
   $('closeSidebarBtn').addEventListener('click', closeSidebar);
   $('sidebarBackdrop').addEventListener('click', closeSidebar);
 
-  $('refreshDataBtn').addEventListener('click', async () => {
-    const btn = $('refreshDataBtn');
-    if (btn) btn.disabled = true;
-    showLoader('Refreshing & Syncing Data...', 200, async () => {
-      if (window.RPS_CLOUD?.pullAll) await window.RPS_CLOUD.pullAll().catch(() => {});
+  $('refreshDataBtn').addEventListener('click', () => {
+    const reloadLocal = () => {
       orders = load(KEYS.orders, []);
       expenses = load(KEYS.expenses, []);
       stock = load(KEYS.stock, stock);
@@ -1711,9 +1708,20 @@
       SERVICES = window.loadSyncedServices();
       populateDropdowns();
       renderAll();
-      if (btn) btn.disabled = false;
-      toast('✅ Live data refreshed!');
-    });
+    };
+    const btn = $('refreshDataBtn');
+    if (btn) btn.classList.add('animate-pulse');
+    reloadLocal();
+    toast('⚡ Refreshed! Syncing cloud...');
+    setTimeout(() => { if (btn) btn.classList.remove('animate-pulse'); }, 300);
+    if (window.RPS_CLOUD?.pullAll) {
+      window.RPS_CLOUD.pullAll({ force: true, timeoutMs: 6000 }).then((r) => {
+        if (r && r.ok && !r.cached) {
+          reloadLocal();
+          toast('✅ Cloud synced!');
+        }
+      }).catch(() => {});
+    }
   });
 
   $('kpiDueCardBtn').addEventListener('click', () => {

@@ -246,15 +246,20 @@
         renderOrder(found);
       }
 
-      $('trRefreshBtn')?.addEventListener('click', async () => {
+      $('trRefreshBtn')?.addEventListener('click', () => {
         const btn = $('trRefreshBtn');
         btn.classList.add('animate-spin');
-        btn.disabled = true;
-        if (window.RPS_CLOUD?.pullAll) await window.RPS_CLOUD.pullAll().catch(() => {});
         if ($('trOrderId').value.trim() && $('trOtp').value.trim()) {
           findOrder($('trOrderId').value, $('trOtp').value, false);
         }
-        setTimeout(() => { btn.classList.remove('animate-spin'); btn.disabled = false; }, 350);
+        setTimeout(() => btn.classList.remove('animate-spin'), 320);
+        if (window.RPS_CLOUD?.pullAll) {
+          window.RPS_CLOUD.pullAll({ force: true, timeoutMs: 6000 }).then(() => {
+            if ($('trOrderId').value.trim() && $('trOtp').value.trim()) {
+              findOrder($('trOrderId').value, $('trOtp').value, false);
+            }
+          }).catch(() => {});
+        }
       });
 
       $('trackForm').addEventListener('submit', (e) => {

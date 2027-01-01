@@ -108,33 +108,33 @@
 
     <!-- Main Right Workspace -->
     <div class="flex-1 min-w-0 flex flex-col">
-      <!-- Compact Top Bar -->
+      <!-- Compact Responsive Top Bar -->
       <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
-        <div class="px-3 sm:px-4 h-12 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <button type="button" id="openSidebarBtn" class="lg:hidden p-1.5 rounded-lg border border-slate-200 text-navy" aria-label="Open menu">
+        <div class="px-2.5 sm:px-4 py-1.5 min-h-[48px] flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+          <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <button type="button" id="openSidebarBtn" class="lg:hidden p-1.5 rounded-lg border border-slate-200 text-navy shrink-0" aria-label="Open menu">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
-            <button type="button" onclick="history.length > 1 ? history.back() : (location.href='index.html')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy text-[11px] font-bold shrink-0">← Back</button>
-            <h1 id="activeViewTitle" class="font-display font-extrabold text-sm sm:text-base text-navy truncate">📊 Dashboard</h1>
+            <button type="button" onclick="history.length > 1 ? history.back() : (location.href='index.html')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy text-[11px] font-bold shrink-0">←</button>
+            <h1 id="activeViewTitle" class="font-display font-extrabold text-xs sm:text-base text-navy truncate max-w-[140px] sm:max-w-none">📊 Dashboard</h1>
             <span id="activeSessionBadge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10px] font-bold">
               Admin
             </span>
           </div>
 
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="adminNotifBellBtn" class="relative inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-extrabold" title="Pending Online Orders">
+          <div class="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5 shrink-0">
+            <button type="button" id="adminNotifBellBtn" class="relative inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-extrabold" title="Pending Online Orders">
               🔔 <span id="adminNotifCount">0</span>
             </button>
             <span id="driveSyncPill" class="hidden md:inline-flex items-center gap-1 px-2 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold" title="Google Drive Sync Status">☁️ Drive</span>
-            <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 text-navy text-[11px] font-extrabold hover:brightness-105" title="Upload Excel (.xlsx/.xls/.csv) to Orders & Google Drive">
+            <label class="cursor-pointer inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 text-navy text-[11px] font-extrabold hover:brightness-105" title="Upload Excel (.xlsx/.xls/.csv) to Orders & Google Drive">
               📤 <span class="hidden sm:inline">Excel</span>
               <input id="uploadExcelInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
             </label>
-            <button type="button" id="refreshDataBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-royal to-indigo-600 text-white text-[11px] font-bold hover:brightness-105">
+            <button type="button" id="refreshDataBtn" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-gradient-to-r from-royal to-indigo-600 text-white text-[11px] font-bold hover:brightness-105" title="Instant Refresh">
               🔄 <span class="hidden sm:inline">Refresh</span>
             </button>
-            <button type="button" id="exportCsvBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-[11px] font-bold hover:brightness-105">
+            <button type="button" id="exportCsvBtn" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-[11px] font-bold hover:brightness-105">
               📥 <span class="hidden sm:inline">CSV</span>
             </button>
             <a href="index.html" id="ordersBackSiteBtn" class="hidden md:inline-flex items-center px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy text-[11px] font-bold">← Site</a>
