@@ -32,7 +32,10 @@
           <span style="color:#1D3B8B">A2Z SERVICES</span>
         </span>
       </a>
-      <a href="index.html" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold whitespace-nowrap">← Storefront</a>
+      <div class="flex items-center gap-2">
+        <button type="button" id="trRefreshBtn" title="Refresh Status" aria-label="Refresh" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white text-sm flex items-center justify-center transition">🔄</button>
+        <a href="index.html" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold whitespace-nowrap">← Storefront</a>
+      </div>
     </div>
   </header>
 
@@ -242,6 +245,17 @@
         showMsg(`✅ Order <strong>${esc(oid)}</strong> verified! Neeche live status dekhein.`, 'ok');
         renderOrder(found);
       }
+
+      $('trRefreshBtn')?.addEventListener('click', async () => {
+        const btn = $('trRefreshBtn');
+        btn.classList.add('animate-spin');
+        btn.disabled = true;
+        if (window.RPS_CLOUD?.pullAll) await window.RPS_CLOUD.pullAll().catch(() => {});
+        if ($('trOrderId').value.trim() && $('trOtp').value.trim()) {
+          findOrder($('trOrderId').value, $('trOtp').value, false);
+        }
+        setTimeout(() => { btn.classList.remove('animate-spin'); btn.disabled = false; }, 350);
+      });
 
       $('trackForm').addEventListener('submit', (e) => {
         e.preventDefault();

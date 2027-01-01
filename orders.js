@@ -1693,8 +1693,11 @@
   $('closeSidebarBtn').addEventListener('click', closeSidebar);
   $('sidebarBackdrop').addEventListener('click', closeSidebar);
 
-  $('refreshDataBtn').addEventListener('click', () => {
-    showLoader('Refreshing Data...', 600, () => {
+  $('refreshDataBtn').addEventListener('click', async () => {
+    const btn = $('refreshDataBtn');
+    if (btn) btn.disabled = true;
+    showLoader('Refreshing & Syncing Data...', 200, async () => {
+      if (window.RPS_CLOUD?.pullAll) await window.RPS_CLOUD.pullAll().catch(() => {});
       orders = load(KEYS.orders, []);
       expenses = load(KEYS.expenses, []);
       stock = load(KEYS.stock, stock);
@@ -1708,7 +1711,8 @@
       SERVICES = window.loadSyncedServices();
       populateDropdowns();
       renderAll();
-      toast('Data refreshed!');
+      if (btn) btn.disabled = false;
+      toast('✅ Live data refreshed!');
     });
   });
 

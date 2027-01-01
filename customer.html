@@ -72,6 +72,7 @@
         </div>
 
         <!-- Green Cart Button -->
+        <button type="button" id="custRefreshBtn" title="Refresh / Live Sync" aria-label="Refresh" class="w-10 h-10 shrink-0 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-base flex items-center justify-center transition">🔄</button>
         <button type="button" id="openCartBtn" class="relative w-10 h-10 shrink-0 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm transition">
           <span class="text-base">🛒</span>
           <span id="cartCountDot" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber text-navy text-[10px] font-extrabold flex items-center justify-center">0</span>
@@ -1537,6 +1538,19 @@
         $('custLogoutBtn')?.classList.add('hidden');
         document.querySelector('header button[onclick*="history"]')?.classList.add('hidden');
       }
+
+      $('custRefreshBtn')?.addEventListener('click', async () => {
+        const btn = $('custRefreshBtn');
+        btn.classList.add('animate-spin');
+        btn.disabled = true;
+        if (window.RPS_CLOUD?.pullAll) await window.RPS_CLOUD.pullAll().catch(() => {});
+        if (window.loadSyncedServices) SERVICES = window.loadSyncedServices();
+        if (session) {
+          if (activeTab === 'shop') renderCatalog();
+          if (activeTab === 'orders' && typeof renderOrders === 'function') renderOrders();
+        }
+        setTimeout(() => { btn.classList.remove('animate-spin'); btn.disabled = false; }, 350);
+      });
 
       window.addEventListener('rps-cloud-updated', () => {
         if (window.loadSyncedServices) SERVICES = window.loadSyncedServices();

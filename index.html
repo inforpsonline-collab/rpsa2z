@@ -101,6 +101,7 @@
           <span class="float-ico">👑</span><span>Studio · ₹75</span>
         </button>
         <a href="track.html" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-[11px] sm:text-xs font-bold whitespace-nowrap">📦 Track</a>
+        <button type="button" id="hdrRefreshBtn" title="Refresh / Live Sync" aria-label="Refresh" class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-slate-100 hover:bg-sky-100 border border-slate-200 hover:border-sky-300 text-slate-700 text-sm flex items-center justify-center transition">🔄</button>
         <a href="#help" class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold whitespace-nowrap">💬 Helpdesk</a>
         <button type="button" id="loginAccountBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:brightness-105 text-white text-xs font-bold whitespace-nowrap">👤 Login</button>
       </nav>
@@ -1162,6 +1163,17 @@
       }
       renderWebsiteAds();
 
+      $('hdrRefreshBtn')?.addEventListener('click', async () => {
+        const btn = $('hdrRefreshBtn');
+        btn.classList.add('animate-spin');
+        btn.disabled = true;
+        if (window.RPS_CLOUD?.pullAll) await window.RPS_CLOUD.pullAll().catch(() => {});
+        if (window.loadSyncedServices) SERVICES = window.loadSyncedServices();
+        renderWebsiteAds();
+        renderHcList();
+        render();
+        setTimeout(() => { btn.classList.remove('animate-spin'); btn.disabled = false; }, 350);
+      });
       window.addEventListener('storage', (e) => {
         if (e.key === CAT_KEY || e.key === ITEM_PHOTOS_KEY || e.key === 'rps_services_override_v1') {
           if (window.loadSyncedServices) SERVICES = window.loadSyncedServices();
