@@ -176,12 +176,13 @@
                   </div>
                 </div>
 
-                <!-- Call, WhatsApp, Google Maps Navigation -->
+                ${(o.deliveryStatus !== 'Delivered' && o.status !== 'Delivered') ? `
+                <!-- Call, WhatsApp, Google Maps Navigation (Auto-hidden once Delivered!) -->
                 <div class="grid grid-cols-3 gap-2">
                   <a href="tel:+91${phone}" class="py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold text-center">📞 Call</a>
                   <a href="https://wa.me/91${phone}?text=${encodeURIComponent(`Hello ${o.customer}, I am your RPS A2Z delivery executive for Order ${o.id}.`)}" target="_blank" rel="noopener" class="py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold text-center">💬 WhatsApp</a>
                   <a href="${mapUrl}" target="_blank" rel="noopener" class="py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold text-center">🗺️ Navigate</a>
-                </div>
+                </div>` : ''}
 
                 <!-- Action Buttons by Status -->
                 ${o.deliveryStatus === 'Assigned' ? `

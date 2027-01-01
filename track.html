@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Track Order — RPS A2Z SERVICES</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { navy: '#0F172A', royal: '#1D3B8B', magenta: '#AD1D6B', rpsgreen: '#068D3E', amber: '#F59E0B' },
+          fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Plus Jakarta Sans', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    .rainbow-bar { background: linear-gradient(90deg, #AD1D6B 0%, #1D3B8B 35%, #F59E0B 70%, #068D3E 100%); }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900 font-sans flex flex-col">
+  <div class="h-1.5 rainbow-bar"></div>
+  <header class="bg-navy text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <a href="index.html" class="flex items-center gap-2 min-w-0">
+        <span class="px-2.5 py-1 rounded-lg bg-white font-display font-extrabold text-sm whitespace-nowrap">
+          <span style="color:#AD1D6B">R</span><span style="color:#1D3B8B">P</span><span style="color:#068D3E">S</span>
+          <span style="color:#1D3B8B">A2Z SERVICES</span>
+        </span>
+      </a>
+      <a href="index.html" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold whitespace-nowrap">← Storefront</a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-6 sm:py-10 space-y-5">
+    <section class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-[#0F172A] via-[#1D3B8B] to-[#AD1D6B] text-white px-5 py-4 text-center">
+        <div class="text-3xl mb-1">📦</div>
+        <h1 class="font-display font-extrabold text-xl sm:text-2xl">Track Your Order (बिना लॉगिन के)</h1>
+        <p class="text-xs text-slate-200 mt-1">Apna <strong>Order ID (RPS-xxxx)</strong> aur <strong>4-digit OTP</strong> daal kar live order status dekhein</p>
+      </div>
+
+      <form id="trackForm" class="p-5 grid sm:grid-cols-12 gap-3 items-end">
+        <div class="sm:col-span-5">
+          <label for="trOrderId" class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">Order ID *</label>
+          <input id="trOrderId" type="text" required placeholder="RPS-1001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold uppercase focus:outline-none focus:ring-2 focus:ring-royal" />
+        </div>
+        <div class="sm:col-span-4">
+          <label for="trOtp" class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">4-Digit OTP *</label>
+          <input id="trOtp" type="tel" maxlength="6" minlength="4" inputmode="numeric" required placeholder="1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-royal" />
+        </div>
+        <div class="sm:col-span-3">
+          <button type="submit" id="trSubmitBtn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-royal to-indigo-600 hover:brightness-110 text-white font-extrabold text-sm shadow">
+            🔍 Check
+          </button>
+        </div>
+      </form>
+
+      <div id="trMsg" class="hidden px-5 pb-4 text-xs font-bold text-center"></div>
+    </section>
+
+    <section id="trResult" class="hidden space-y-4"></section>
+
+    <div class="text-center text-xs text-slate-500">
+      Helpdesk? Call / WhatsApp:
+      <a href="tel:+918765951002" class="font-extrabold text-royal hover:underline">8765951002</a> ·
+      <a href="https://wa.me/918765951002?text=Hello%20RPS%20A2Z%20SERVICES%2C%20I%20need%20help%20tracking%20my%20order." target="_blank" rel="noopener" class="font-extrabold text-emerald-700 hover:underline">💬 WhatsApp Help</a>
+    </div>
+  </main>
+
+  <footer class="bg-navy text-slate-400 text-[11px] text-center py-3">
+    © 2027 RPS A2Z SERVICES · Kamta (Gomti Nagar) &amp; Verma Market (Samesi-Nagram), Lucknow
+  </footer>
+
+  <script src="default-photos.js"></script>
+  <script src="google-sync.js"></script>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const load = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } };
+      const inr = (n) => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+      const STEPS = [
+        { key: 'Pending', label: 'Order Placed', hi: 'ऑर्डर प्राप्त' },
+        { key: 'Confirmed', label: 'Confirmed', hi: 'कन्फर्म' },
+        { key: 'Processing', label: 'Processing', hi: 'तैयार हो रहा है' },
+        { key: 'Shipped', label: 'Out for Delivery', hi: 'डिलीवरी हेतु रवाना' },
+        { key: 'Delivered', label: 'Delivered', hi: 'डिलीवर हो गया' }
+      ];
+
+      function stepIndex(o) {
+        const st = String(o.status || 'Pending');
+        const dst = String(o.deliveryStatus || '');
+        if (st === 'Delivered' || dst === 'Delivered') return 4;
+        if (st === 'Shipped' || dst === 'Out for Delivery') return 3;
+        if (st === 'Processing' || dst === 'Accepted' || dst === 'Picked Up') return 2;
+        if (st === 'Confirmed') return 1;
+        return 0;
+      }
+
+      function normalizeId(raw) {
+        const s = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+        if (/^RPS-\d+$/i.test(s)) return s;
+        if (/^RPS\d+$/i.test(s)) return 'RPS-' + s.slice(3);
+        if (/^\d+$/.test(s)) return 'RPS-' + s;
+        return s;
+      }
+
+      function showMsg(html, tone) {
+        const el = $('trMsg');
+        el.innerHTML = html;
+        el.className = `px-5 pb-4 text-xs font-bold text-center ${tone === 'err' ? 'text-rose-600' : tone === 'ok' ? 'text-emerald-700' : 'text-royal'}`;
+      }
+
+      function renderOrder(o) {
+        const total = Number(o.total) || 0;
+        const paid = Number(o.paid) || 0;
+        const due = Math.max(0, total - paid);
+        const curIdx = stepIndex(o);
+        const isCancelled = o.status === 'Cancelled' || o.status === 'Returned';
+        const isDelivered = curIdx === 4 && !isCancelled;
+        const dbList = load('rps_delivery_ids_v1', []);
+        const db = o.deliveryBoyId ? dbList.find((d) => d.id === o.deliveryBoyId) : null;
+        const hist = Array.isArray(o.statusHistory) ? o.statusHistory.slice().reverse() : [];
+
+        const timelineHtml = isCancelled
+          ? `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-extrabold text-center">❌ Order Status: ${esc(o.status)}</div>`
+          : `<div class="grid grid-cols-5 gap-1.5 pt-2">
+              ${STEPS.map((s, i) => {
+                const done = i <= curIdx;
+                const active = i === curIdx;
+                return `<div class="text-center">
+                  <div class="w-8 h-8 mx-auto rounded-full flex items-center justify-center text-xs font-extrabold border-2 ${done ? (active ? 'bg-emerald-600 border-emerald-600 text-white shadow-md scale-110' : 'bg-navy border-navy text-white') : 'bg-slate-100 border-slate-300 text-slate-400'}">${done ? '✓' : i + 1}</div>
+                  <div class="text-[10px] font-extrabold mt-1 leading-tight ${done ? 'text-navy' : 'text-slate-400'}">${s.label}</div>
+                  <div class="text-[9px] text-slate-500 hidden sm:block">${s.hi}</div>
+                </div>`;
+              }).join('')}
+            </div>`;
+
+        $('trResult').innerHTML = `
+          <article class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+            <div class="h-1.5 ${isDelivered ? 'bg-emerald-500' : isCancelled ? 'bg-rose-500' : 'bg-gradient-to-r from-sky-500 via-royal to-magenta'}"></div>
+            <div class="p-5 space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-slate-200">
+                <div>
+                  <div class="text-[10px] font-bold text-slate-500 uppercase">Order ID</div>
+                  <div class="font-display font-extrabold text-2xl text-magenta">${esc(o.id)}</div>
+                  <div class="text-xs text-slate-600 mt-0.5">👤 <strong>${esc(o.customer || 'Customer')}</strong> · ${esc(o.date || '')}</div>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold ${isDelivered ? 'bg-emerald-100 text-emerald-800' : isCancelled ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-900'}">
+                  ${isDelivered ? '✅ Delivered' : esc(o.deliveryStatus && o.deliveryStatus !== 'Assigned' ? o.deliveryStatus : (o.status || 'Pending'))}
+                </span>
+              </div>
+
+              ${timelineHtml}
+
+              <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex items-center gap-3">
+                ${o.orderPhoto ? `<img src="${esc(o.orderPhoto)}" class="w-16 h-16 rounded-xl object-cover border border-slate-300 shrink-0" alt="Order" />` : `<div class="w-14 h-14 rounded-xl bg-indigo-100 flex items-center justify-center text-2xl shrink-0">📦</div>`}
+                <div class="min-w-0 flex-1 text-xs">
+                  <div class="font-extrabold text-navy text-sm">${esc(o.details || o.subItemName || o.categoryName || 'Order Item')}</div>
+                  <div class="text-slate-600 mt-0.5">Quantity: <strong>${o.qty || 1}</strong> · Branch: ${esc(o.branch || 'Lucknow')}</div>
+                  ${o.deliveryDate ? `<div class="text-emerald-700 font-bold mt-0.5">Est. Delivery: ${esc(o.deliveryDate)}</div>` : ''}
+                  ${o.address ? `<div class="text-slate-500 mt-0.5 truncate">📍 ${esc(o.address)}</div>` : ''}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-xl bg-slate-100 p-2.5">
+                  <div class="text-[10px] font-bold text-slate-500 uppercase">Total</div>
+                  <div class="font-display font-extrabold text-base text-navy">${inr(total)}</div>
+                </div>
+                <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5">
+                  <div class="text-[10px] font-bold text-emerald-700 uppercase">Paid / जमा</div>
+                  <div class="font-display font-extrabold text-base text-emerald-700">${inr(paid)}</div>
+                </div>
+                <div class="rounded-xl ${due > 0 ? 'bg-rose-50 border border-rose-200' : 'bg-emerald-50 border border-emerald-200'} p-2.5">
+                  <div class="text-[10px] font-bold ${due > 0 ? 'text-rose-700' : 'text-emerald-700'} uppercase">${due > 0 ? 'Pending Due' : 'Status'}</div>
+                  <div class="font-display font-extrabold text-base ${due > 0 ? 'text-rose-700' : 'text-emerald-700'}">${due > 0 ? inr(due) : 'PAID ✓'}</div>
+                </div>
+              </div>
+
+              ${db && !isDelivered ? `
+                <div class="rounded-xl bg-sky-50 border border-sky-200 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div class="font-extrabold text-sky-900">🛵 Delivery Partner: ${esc(db.name)}</div>
+                    <div class="text-sky-700">OTP delivery par partner ko dein: <strong>${esc(o.deliveryOtp || '')}</strong></div>
+                  </div>
+                  ${db.phone ? `<a href="tel:+91${String(db.phone).replace(/\D/g, '').slice(-10)}" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white font-bold">📞 Call</a>` : ''}
+                </div>` : ''}
+
+              ${isDelivered ? `<div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-center text-xs font-extrabold text-emerald-800">🎉 Aapka order successfully deliver ho chuka hai! Thank you for shopping with RPS A2Z SERVICES.</div>` : ''}
+
+              ${hist.length ? `
+                <div class="pt-2 border-t border-slate-200">
+                  <h3 class="text-[11px] font-extrabold text-slate-600 uppercase mb-2">Updates History</h3>
+                  <div class="space-y-1.5 text-xs">
+                    ${hist.map((h) => `<div class="flex items-center justify-between gap-2 bg-slate-50 px-3 py-1.5 rounded-lg"><span class="font-bold text-navy">• ${esc(h.status)}</span><span class="text-[10px] text-slate-500">${esc(h.at || '')}</span></div>`).join('')}
+                  </div>
+                </div>` : ''}
+            </div>
+          </article>`;
+        $('trResult').classList.remove('hidden');
+      }
+
+      async function findOrder(rawId, rawOtp, allowPull) {
+        const oid = normalizeId(rawId);
+        const otp = String(rawOtp || '').trim();
+        if (!oid || !otp) {
+          showMsg('Kripya Order ID aur OTP dono dalein.', 'err');
+          return;
+        }
+        const searchLocal = () => {
+          const all = load('rps_customer_orders_v1', []);
+          const o = all.find((x) => normalizeId(x.id) === oid);
+          return o || null;
+        };
+
+        let found = searchLocal();
+        if (!found && allowPull && window.RPS_CLOUD?.pullAll) {
+          showMsg('⏳ Cloud server se aapka order check kar rahe hain...', 'info');
+          $('trSubmitBtn').disabled = true;
+          await window.RPS_CLOUD.pullAll();
+          $('trSubmitBtn').disabled = false;
+          found = searchLocal();
+        }
+        if (!found) {
+          $('trResult').classList.add('hidden');
+          showMsg(`❌ Order <strong>${esc(oid)}</strong> nahi mila. Order ID dubara check karein ya Helpdesk (8765951002) par sampark karein.`, 'err');
+          return;
+        }
+        const savedOtp = String(found.deliveryOtp || '').trim();
+        if (!savedOtp || savedOtp !== otp) {
+          $('trResult').classList.add('hidden');
+          showMsg(`🔐 Order <strong>${esc(oid)}</strong> ke liye galat OTP! Kripya apne Bill Snap par diya 4-digit OTP dalein.`, 'err');
+          return;
+        }
+        showMsg(`✅ Order <strong>${esc(oid)}</strong> verified! Neeche live status dekhein.`, 'ok');
+        renderOrder(found);
+      }
+
+      $('trackForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        findOrder($('trOrderId').value, $('trOtp').value, true);
+      });
+
+      const qp = new URLSearchParams(window.location.search);
+      const qId = qp.get('id') || qp.get('order') || '';
+      const qOtp = qp.get('otp') || '';
+      if (qId) $('trOrderId').value = normalizeId(qId);
+      if (qOtp) $('trOtp').value = qOtp;
+      if (qId && qOtp) {
+        findOrder(qId, qOtp, true);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1018,7 +1018,11 @@
               ${imgs[0] ? `<img src="${esc(imgs[0])}" class="w-9 h-9 rounded-lg object-cover shrink-0 border border-indigo-200" alt="" />` : `<div class="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center shrink-0 text-sm">${esc(activeSvc.emoji)}</div>`}
               <div class="min-w-0">
                 <div class="text-xs font-bold text-navy truncate">${esc(it.nameEn)} / <span class="text-slate-500">${esc(it.nameHi)}</span></div>
-                <div class="text-[10px] text-slate-500">${esc(it.priceText)} · <strong>${imgs.length}/4 photos</strong></div>
+                <div class="text-[10px] text-slate-500 flex flex-wrap items-center gap-1 mt-0.5">
+                  <input type="text" data-sub-price-in="${esc(it.id)}" data-parent-cat="${esc(activeSvc.id)}" value="${esc(it.priceText)}" class="w-24 px-1.5 py-0.5 rounded border border-emerald-300 bg-emerald-50/40 text-[10px] font-bold text-emerald-900" title="Edit Price / Amount" />
+                  <button type="button" data-save-subprice="${esc(it.id)}" data-parent-cat="${esc(activeSvc.id)}" class="px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[9px] font-extrabold">₹ Save</button>
+                  <span>· ${imgs.length}/4 photos</span>
+                </div>
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
@@ -1058,7 +1062,12 @@
               ${imgs[0] ? `<img src="${esc(imgs[0])}" class="w-9 h-9 rounded-lg object-cover shrink-0 border border-slate-200" alt="" />` : `<div class="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">🛍️</div>`}
               <div class="min-w-0">
                 <div class="font-bold text-navy truncate">${esc(p.name)}</div>
-                <div class="text-[10px] text-slate-500">${esc(p.category)} · <strong>${inr(p.price)}</strong> · ${imgs.length}/4 photos</div>
+                <div class="text-[10px] text-slate-500 flex flex-wrap items-center gap-1 mt-0.5">
+                  <span>${esc(p.category)} · ₹</span>
+                  <input type="number" min="0" step="1" data-cat-price-in="${esc(p.id)}" value="${Number(p.price) || 0}" class="w-16 px-1.5 py-0.5 rounded border border-emerald-300 bg-emerald-50/40 text-[10px] font-bold text-emerald-900" title="Edit Amount (₹)" />
+                  <button type="button" data-save-catprice="${esc(p.id)}" class="px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[9px] font-extrabold">₹ Save</button>
+                  <span>· ${imgs.length}/4 photos</span>
+                </div>
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
@@ -1141,8 +1150,26 @@
     renderAdminPanel();
   }
 
+  function ensureOrderOtp(o) {
+    if (!o) return '';
+    if (!o.deliveryOtp) {
+      o.deliveryOtp = String(1000 + Math.floor(Math.random() * 9000));
+      save(KEYS.orders, orders);
+    }
+    return o.deliveryOtp;
+  }
+  function getOrderTrackUrl(o) {
+    const otp = ensureOrderOtp(o);
+    const base = /^https?:/i.test(window.location.protocol) && !/localhost|127\.0\.0\.1/i.test(window.location.hostname)
+      ? window.location.href.replace(/[^/]*(\?.*)?$/, 'track.html')
+      : 'https://inforpsonline-collab.github.io/rpsa2z/track.html';
+    return `${base}?id=${encodeURIComponent(o.id)}&otp=${encodeURIComponent(otp)}`;
+  }
+
   // Full-Color Customer Bill / Invoice HTML (STRICTLY NO Kharch & NO Bachat shown to Customer!)
   function buildCustomerInvoiceHTML(o) {
+    const otp = ensureOrderOtp(o);
+    const trackUrl = getOrderTrackUrl(o);
     const total = Number(o.total) || 0;
     const paid = Number(o.paid) || 0;
     const due = Math.max(0, total - paid);
@@ -1187,7 +1214,10 @@
             <div style="display:flex;justify-content:space-between;margin-bottom:4px;color:#059669"><span>Paid / Jama (${esc(o.payMode || 'UPI')})</span><strong>${inr(paid)}</strong></div>
             <div style="display:flex;justify-content:space-between;padding-top:6px;border-top:1px dashed #CBD5E1;font-size:15px;font-weight:900;color:${due > 0 ? '#E11D48' : '#059669'}"><span>${due > 0 ? 'Pending / Due' : 'Payment Status'}</span><span>${due > 0 ? inr(due) : 'PAID ✓'}</span></div>
           </div>
-          ${o.deliveryOtp ? `<div style="margin-top:8px;text-align:center;background:#FEF3C7;border:1px solid #F59E0B;border-radius:8px;padding:5px;font-size:11px;font-weight:800;color:#78350F">Delivery OTP: ${esc(o.deliveryOtp)}</div>` : ''}
+          <div style="margin-top:8px;text-align:center;background:#FEF3C7;border:1px solid #F59E0B;border-radius:8px;padding:6px 8px;font-size:11px;font-weight:800;color:#78350F">
+            🔐 Order Tracking OTP: ${esc(otp)}
+            <div style="margin-top:3px;font-size:9.5px;font-weight:700;color:#1D3B8B;word-break:break-all">Track Status: <a href="${esc(trackUrl)}" style="color:#1D3B8B;text-decoration:underline">${esc(trackUrl)}</a></div>
+          </div>
           <div style="margin-top:10px;text-align:center;font-size:10px;color:#64748B">Thank you for shopping with <strong>RPS A2Z SERVICES</strong>! · Any help? Call Helpdesk: 8765951002</div>
         </div>
       </div>`;
@@ -1448,6 +1478,34 @@
         save(KEYS.catalog, photoCatalog);
         renderAdminPanel();
         toast('Product shifted!');
+      }
+      return;
+    }
+    const saveSubPr = e.target.closest('[data-save-subprice]');
+    if (saveSubPr) {
+      const catId = saveSubPr.dataset.parentCat;
+      const itemId = saveSubPr.dataset.saveSubprice;
+      const inp = document.querySelector(`[data-sub-price-in="${itemId}"][data-parent-cat="${catId}"]`);
+      const parent = SERVICES.find((s) => s.id === catId);
+      const it = parent && parent.items.find((x) => x.id === itemId);
+      if (it && inp) {
+        it.priceText = inp.value.trim() || 'Custom Quote';
+        window.saveSyncedServices(SERVICES);
+        populateDropdowns(); renderAdminPanel();
+        toast(`✅ Price updated: ${it.nameEn} → ${it.priceText}`);
+      }
+      return;
+    }
+    const saveCatPr = e.target.closest('[data-save-catprice]');
+    if (saveCatPr) {
+      const pid = saveCatPr.dataset.saveCatprice;
+      const inp = document.querySelector(`[data-cat-price-in="${pid}"]`);
+      const p = photoCatalog.find((x) => x.id === pid);
+      if (p && inp) {
+        p.price = Math.max(0, Number(inp.value) || 0);
+        save(KEYS.catalog, photoCatalog);
+        renderAdminPanel();
+        toast(`✅ Amount updated: ${p.name} → ${inr(p.price)}`);
       }
       return;
     }
@@ -1769,6 +1827,7 @@
       payMode: $('ordPayMode').value,
       status: $('ordStatus').value || 'Pending',
       notes: $('ordNotes').value.trim(),
+      deliveryOtp: (prev && prev.deliveryOtp) || String(1000 + Math.floor(Math.random() * 9000)),
       orderPhoto: pendingOrderPhoto
     };
 
@@ -2121,7 +2180,9 @@
     const paid = Number(o.paid) || 0;
     const due = Math.max(0, total - paid);
     const phone = String(o.phone || '').replace(/\D/g, '').slice(-10);
-    const text = `*RPS A2Z SERVICES — Bill Receipt*\nOrder ID: ${o.id}\nDate: ${o.date}\nCustomer: ${o.customer}\nItem: ${o.details} (Qty ${o.qty || 1})\nTotal: ${inr(total)}\nPaid: ${inr(paid)}\n*Pending Due: ${inr(due)}*\nStatus: ${o.status}\n${o.deliveryOtp ? `OTP: ${o.deliveryOtp}\n` : ''}Thank you! Helpdesk: 8765951002`;
+    const otp = ensureOrderOtp(o);
+    const trackUrl = getOrderTrackUrl(o);
+    const text = `*RPS A2Z SERVICES — Bill Receipt*\nOrder ID: ${o.id}\nDate: ${o.date}\nCustomer: ${o.customer}\nItem: ${o.details} (Qty ${o.qty || 1})\nTotal: ${inr(total)}\nPaid: ${inr(paid)}\n*Pending Due: ${inr(due)}*\nStatus: ${o.status}\n🔐 Tracking OTP: *${otp}*\n📦 Order Status Check Karein (No Login):\n${trackUrl}\n\nThank you! Helpdesk: 8765951002`;
     // Download colorful PNG first (or direct Web Share with image on mobile!)
     const ok = await loadHtml2CanvasLazy();
     if (ok) {
