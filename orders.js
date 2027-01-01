@@ -580,6 +580,7 @@
               ${deliveryBoys.map((d) => `<option value="${esc(d.id)}" ${o.deliveryBoyId === d.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}
             </select>
             ${o.deliveryDate ? `<div class="text-slate-500 mt-0.5">${esc(o.deliveryDate)}</div>` : ''}
+            ${o.receivedBy ? `<div class="text-[9px] font-bold text-emerald-800 mt-0.5">👤 ${esc(o.receivedBy)}</div>` : ''}
           </td>
           <td class="px-2.5 py-2.5 text-center text-[11px] font-semibold text-slate-700 whitespace-nowrap">${daysText}</td>
           <td class="px-2.5 py-2.5 text-[11px] text-slate-700 max-w-[115px] leading-tight">${esc(opText)}</td>

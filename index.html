@@ -556,7 +556,7 @@
         <span id="wsTitleLabel" class="font-display font-extrabold text-xs sm:text-sm truncate text-amber-300">RPS A2Z Workspace</span>
       </div>
       <div id="wsQuickPills" class="hidden md:flex items-center gap-1.5 text-[11px] font-bold"></div>
-      <button type="button" id="wsLogoutBtn" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold whitespace-nowrap">Logout</button>
+      <button type="button" id="wsLogoutBtn" class="hidden px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold whitespace-nowrap">Logout</button>
     </div>
     <iframe id="appWorkspaceFrame" src="about:blank" title="RPS A2Z App Workspace" class="flex-1 w-full border-0 bg-white"></iframe>
   </div>
@@ -600,6 +600,10 @@
         }
         $('wsTitleLabel').textContent = label || 'RPS A2Z Workspace';
         const curAdmin = load(ASESS_KEY, null);
+        const curCust = load(CSESS_KEY, null);
+        const curSeller = load('rps_seller_session_v1', null);
+        const isLoggedIn = Boolean((curAdmin && curAdmin.role) || (curCust && curCust.id) || (curSeller && curSeller.id));
+        if ($('wsLogoutBtn')) $('wsLogoutBtn').classList.toggle('hidden', !isLoggedIn);
         // Only show workspace switcher pills for Admin (switching between separate modules);
         // Customer dashboard already has its own single Shop|My Orders|Custom|Profile|Helpdesk bar!
         if (curAdmin && curAdmin.role === 'admin') {

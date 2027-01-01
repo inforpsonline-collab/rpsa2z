@@ -43,22 +43,22 @@
     <section class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
       <div class="bg-gradient-to-r from-[#0F172A] via-[#1D3B8B] to-[#AD1D6B] text-white px-5 py-4 text-center">
         <div class="text-3xl mb-1">📦</div>
-        <h1 class="font-display font-extrabold text-xl sm:text-2xl">Track Your Order (बिना लॉगिन के)</h1>
-        <p class="text-xs text-slate-200 mt-1">Apna <strong>Order ID (RPS-xxxx)</strong> aur <strong>4-digit OTP</strong> daal kar live order status dekhein</p>
+        <h1 class="font-display font-extrabold text-xl sm:text-2xl">Track Your Order / अपना ऑर्डर ट्रैक करें</h1>
+        <p class="text-xs text-slate-200 mt-1">Enter <strong>Order ID (RPS-xxxx)</strong> &amp; <strong>4-digit OTP</strong> · अपना ऑर्डर आईडी और 4 अंकों का OTP डालें</p>
       </div>
 
       <form id="trackForm" class="p-5 grid sm:grid-cols-12 gap-3 items-end">
         <div class="sm:col-span-5">
-          <label for="trOrderId" class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">Order ID *</label>
+          <label for="trOrderId" class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">Order ID / ऑर्डर आईडी *</label>
           <input id="trOrderId" type="text" required placeholder="RPS-1001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold uppercase focus:outline-none focus:ring-2 focus:ring-royal" />
         </div>
         <div class="sm:col-span-4">
-          <label for="trOtp" class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">4-Digit OTP *</label>
+          <label for="trOtp" class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">4-Digit OTP / ओटीपी *</label>
           <input id="trOtp" type="tel" maxlength="6" minlength="4" inputmode="numeric" required placeholder="1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-royal" />
         </div>
         <div class="sm:col-span-3">
-          <button type="submit" id="trSubmitBtn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-royal to-indigo-600 hover:brightness-110 text-white font-extrabold text-sm shadow">
-            🔍 Check
+          <button type="submit" id="trSubmitBtn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-royal to-indigo-600 hover:brightness-110 text-white font-extrabold text-xs sm:text-sm shadow whitespace-nowrap">
+            🔍 Track / ट्रैक करें
           </button>
         </div>
       </form>
@@ -196,7 +196,7 @@
                   ${db.phone ? `<a href="tel:+91${String(db.phone).replace(/\D/g, '').slice(-10)}" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white font-bold">📞 Call</a>` : ''}
                 </div>` : ''}
 
-              ${isDelivered ? `<div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-center text-xs font-extrabold text-emerald-800">🎉 Aapka order successfully deliver ho chuka hai! Thank you for shopping with RPS A2Z SERVICES.</div>` : ''}
+              ${isDelivered ? `<div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-center text-xs font-extrabold text-emerald-800">🎉 Aapka order successfully deliver ho chuka hai!${o.receivedBy ? `<div class="mt-1 text-emerald-950">👤 Received By / प्राप्तकर्ता: <strong>${esc(o.receivedBy)}</strong></div>` : ''}<div class="mt-0.5 text-[11px] font-semibold">Thank you for shopping with RPS A2Z SERVICES.</div></div>` : ''}
 
               ${hist.length ? `
                 <div class="pt-2 border-t border-slate-200">

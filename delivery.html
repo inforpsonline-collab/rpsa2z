@@ -197,8 +197,12 @@
                 ${o.deliveryStatus === 'Picked Up' ? `<button type="button" data-act="Out for Delivery" data-id="${o.id}" class="w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">🛵 Start Out for Delivery</button>` : ''}
                 ${o.deliveryStatus === 'Out for Delivery' ? `
                   <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div>
+                      <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Delivery Lene Wale Vyakti ka Naam (Received By) <span class="text-rose-600">*</span></label>
+                      <input type="text" required data-recv-in="${o.id}" placeholder="e.g. Ramesh Kumar (Self / Family)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold" />
+                    </div>
                     <div class="flex flex-wrap gap-2">
-                      <input type="tel" maxlength="4" data-otp-in="${o.id}" placeholder="Enter 4-digit OTP" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />
+                      <input type="tel" maxlength="4" data-otp-in="${o.id}" placeholder="Enter 4-digit OTP *" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
                       <button type="button" data-verify-del="${o.id}" class="px-4 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">✓ Verify OTP &amp; Deliver</button>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -214,6 +218,7 @@
                       <button type="button" data-mark-fail="${o.id}" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold">Mark Failed</button>
                     </div>
                   </div>` : ''}
+                ${o.receivedBy ? `<div class="text-xs font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">👤 Received By / प्राप्तकर्ता: ${o.receivedBy}</div>` : ''}
                 ${o.deliveryProof ? `<div class="flex items-center gap-2 text-xs text-emerald-700 font-bold"><img src="${o.deliveryProof}" class="w-12 h-12 rounded-lg object-cover border" alt="Proof" /> Delivery Proof Uploaded</div>` : ''}
                 ${o.failReason ? `<div class="text-xs font-bold text-rose-600">Failed Reason: ${o.failReason}</div>` : ''}
               </div>
@@ -285,6 +290,13 @@
         const ver = e.target.closest('[data-verify-del]');
         if (ver) {
           const id = ver.dataset.verifyDel;
+          const recvInp = document.querySelector(`[data-recv-in="${id}"]`);
+          const receiverName = (recvInp ? recvInp.value : '').trim();
+          if (!receiverName) {
+            alert('⚠️ Kripya pehle Delivery lene wale vyakti ka naam (Received By Name) bharein!');
+            recvInp?.focus();
+            return;
+          }
           const inp = document.querySelector(`[data-otp-in="${id}"]`);
           const all = load(ORD_KEY, []);
           const o = all.find((x) => x.id === id);
@@ -293,14 +305,15 @@
             alert(`Wrong OTP! Demo OTP for ${id} is ${o.deliveryOtp}`);
             return;
           }
+          o.receivedBy = receiverName;
           o.deliveryStatus = 'Delivered';
           o.status = 'Delivered';
           o.deliveredDate = new Date().toISOString().slice(0, 10);
           o.statusHistory = Array.isArray(o.statusHistory) ? o.statusHistory : [];
-          o.statusHistory.push({ status: 'Delivered (OTP Verified)', by: session.id, at: new Date().toLocaleString('en-IN') });
+          o.statusHistory.push({ status: `Delivered to ${receiverName} (OTP Verified)`, by: session.id, at: new Date().toLocaleString('en-IN') });
           save(ORD_KEY, all);
           render();
-          alert(`Order ${id} Verified & Delivered!`);
+          alert(`Order ${id} Verified & Delivered to ${receiverName}!`);
           return;
         }
         const fail = e.target.closest('[data-mark-fail]');
