@@ -292,14 +292,31 @@
   }
 
   function updateBalancePreview() {
-    const total = Number($('ordTotal').value) || 0;
-    const paid = Number($('ordPaid').value) || 0;
-    const due = Math.max(0, total - paid);
+    const total = Math.max(0, Number($('ordTotal').value) || 0);
+    const paid = Math.max(0, Number($('ordPaid').value) || 0);
+    const kharch = Math.max(0, Number($('ordKharch')?.value) || 0);
+    const due = total - paid;
+    const bachat = total - kharch;
     const el = $('ordBalancePreview');
-    el.textContent = due === 0 && total > 0 ? '₹0 (Paid)' : inr(due);
-    el.className = due === 0 && total > 0
-      ? 'w-full px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-extrabold text-emerald-700'
-      : 'w-full px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-xs font-extrabold text-rose-600';
+    if (el) {
+      if (due <= 0 && total > 0) {
+        el.textContent = due < 0 ? `Adv: ${inr(Math.abs(due))}` : '₹0 (Paid)';
+        el.className = 'w-full px-2 py-1 rounded-lg border border-emerald-200 bg-emerald-50 text-[11px] font-extrabold text-emerald-700 leading-tight';
+      } else {
+        el.textContent = `Due: ${inr(Math.max(0, due))}`;
+        el.className = 'w-full px-2 py-1 rounded-lg border border-rose-200 bg-rose-50 text-[11px] font-extrabold text-rose-600 leading-tight';
+      }
+    }
+    const pEl = $('ordProfitPreview');
+    if (pEl) {
+      if (bachat < 0) {
+        pEl.textContent = `नुकसान: -${inr(Math.abs(bachat))}`;
+        pEl.className = 'w-full px-2 py-1 rounded-lg border border-rose-300 bg-rose-100 text-[11px] font-extrabold text-rose-700 leading-tight';
+      } else {
+        pEl.textContent = `बचत: ${inr(bachat)}`;
+        pEl.className = 'w-full px-2 py-1 rounded-lg border border-teal-200 bg-teal-50 text-[11px] font-extrabold text-teal-700 leading-tight';
+      }
+    }
   }
 
   function updateSellerDuePreview() {
@@ -324,8 +341,10 @@
     $('manualOrderForm').reset();
     $('ordDate').value = todayISO();
     $('ordQty').value = 1;
+    if ($('ordRate')) $('ordRate').value = '';
     $('ordTotal').value = 0;
     $('ordPaid').value = 0;
+    if ($('ordKharch')) $('ordKharch').value = 0;
     syncOrderPhotoPreview('');
     populateDropdowns();
     $('orderFormTitle').textContent = '+ Add New Customer Order';
@@ -349,19 +368,21 @@
     const uniqueCust = new Set();
     let totalBilling = 0;
     let totalPaid = 0;
+    let orderKharch = 0;
     orders.forEach((o) => {
       const k = (String(o.phone || '').replace(/\D/g, '').slice(-10) || o.customer || '').toLowerCase();
       if (k) uniqueCust.add(k);
       if (o.status !== 'Cancelled') {
         totalBilling += Number(o.total) || 0;
         totalPaid += Number(o.paid) || 0;
+        orderKharch += Number(o.kharch) || 0;
       }
     });
     const totalDue = Math.max(0, totalBilling - totalPaid);
     const manualExp = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
     const rentExp = rentRecords.reduce((s, r) => s + (Number(r.rent) || 0) + (Number(r.light) || 0), 0);
     const sellerExp = sellers.reduce((s, p) => s + (Number(p.price) || 0) + (Number(p.kharcha) || 0), 0);
-    const totalExpense = manualExp + rentExp + sellerExp;
+    const totalExpense = orderKharch + manualExp + rentExp + sellerExp;
     const totalSavings = totalBilling - totalExpense;
 
     $('kpiCustomers').textContent = uniqueCust.size;
@@ -369,7 +390,9 @@
     $('kpiDue').textContent = inr(totalDue);
     $('kpiTotalBilling').textContent = inr(totalBilling);
     $('kpiExpenses').textContent = inr(totalExpense);
-    $('kpiSavings').textContent = inr(totalSavings);
+    $('kpiSavings').textContent = totalSavings < 0 ? `-${inr(Math.abs(totalSavings))}` : inr(totalSavings);
+    if ($('kpiExpensesSub')) $('kpiExpensesSub').textContent = `Order: ${inr(orderKharch)} · Other: ${inr(manualExp + rentExp + sellerExp)}`;
+    if ($('kpiSavingsSub')) $('kpiSavingsSub').textContent = `Order Bachat: ${inr(totalBilling - orderKharch)}`;
     // Live Admin Notification Bell Count (Pending Orders)
     const pendCnt = orders.filter((o) => o.status === 'Pending').length;
     if ($('adminNotifCount')) $('adminNotifCount').textContent = pendCnt;
@@ -416,7 +439,7 @@
               <td class="px-3 py-2 text-right font-bold text-emerald-600">${inr(v.paid)}</td>
               <td class="px-3 py-2 text-right font-bold ${due > 0 ? 'text-rose-600' : 'text-slate-500'}">${inr(due)}</td>
               <td class="px-3 py-2 text-right font-semibold text-purple-700">${inr(v.kharch)}</td>
-              <td class="px-3 py-2 text-right font-bold text-teal-700">${inr(bachat)}</td>
+              <td class="px-3 py-2 text-right font-bold ${bachat < 0 ? 'text-rose-600' : 'text-teal-700'}">${bachat < 0 ? '-' + inr(Math.abs(bachat)) : inr(bachat)}</td>
               <td class="px-3 py-2 text-center font-bold text-emerald-600">${v.delivered}</td>
               <td class="px-3 py-2 text-center font-bold text-rose-600">${v.pending}</td>
             </tr>`;
@@ -542,7 +565,7 @@
           </td>
           <td class="px-2.5 py-2.5 text-right font-extrabold text-navy whitespace-nowrap">${inr(total)}</td>
           <td class="px-2.5 py-2.5 text-right font-semibold text-purple-600 whitespace-nowrap">${inr(kharch)}</td>
-          <td class="px-2.5 py-2.5 text-right font-semibold text-teal-600 whitespace-nowrap">${inr(bachat)}</td>
+          <td class="px-2.5 py-2.5 text-right font-semibold ${bachat < 0 ? 'text-rose-600' : 'text-teal-600'} whitespace-nowrap">${bachat < 0 ? '-' + inr(Math.abs(bachat)) : inr(bachat)}</td>
           <td class="px-2.5 py-2.5 text-[10px] text-slate-600 whitespace-nowrap leading-tight">${esc(o.date || '')}<br/><span class="text-slate-400">${esc(o.orderTime || '—')}</span></td>
           <td class="px-2.5 py-2.5 whitespace-nowrap text-[10px] leading-tight">
             ${o.status === 'Delivered' ? `<span class="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold mb-0.5">✅ Delivered</span><br/>` : ''}
@@ -815,6 +838,7 @@
       c.count += 1;
       c.total += Number(o.total) || 0;
       c.paid += Number(o.paid) || 0;
+      c.expense += Number(o.kharch) || 0;
     });
     expenses.forEach((e) => { ensure(String(e.date || todayISO()).slice(0, 7)).expense += Number(e.amount) || 0; });
     rentRecords.forEach((r) => { ensure(String(r.month || monthISO())).expense += (Number(r.rent) || 0) + (Number(r.light) || 0); });
@@ -1666,10 +1690,31 @@
     window.location.href = 'index.html';
   });
 
-  // Order Form Events
+  // Order Form Events (Qty × Rate auto-Total, direct Total override, Live Due & Bachat!)
   $('ordCategory').addEventListener('change', () => populateSubItems());
-  $('ordTotal').addEventListener('input', updateBalancePreview);
+  $('ordRate')?.addEventListener('input', () => {
+    const qty = Math.max(1, Number($('ordQty').value) || 1);
+    const rateVal = $('ordRate').value.trim();
+    if (rateVal !== '') {
+      const rate = Math.max(0, Number(rateVal) || 0);
+      $('ordTotal').value = Math.round(qty * rate * 100) / 100;
+    }
+    updateBalancePreview();
+  });
+  $('ordQty').addEventListener('input', () => {
+    const rateVal = ($('ordRate')?.value || '').trim();
+    if (rateVal !== '' && Number(rateVal) > 0) {
+      const qty = Math.max(1, Number($('ordQty').value) || 1);
+      $('ordTotal').value = Math.round(qty * Number(rateVal) * 100) / 100;
+    }
+    updateBalancePreview();
+  });
+  $('ordTotal').addEventListener('input', () => {
+    if ($('ordRate')) $('ordRate').value = '';
+    updateBalancePreview();
+  });
   $('ordPaid').addEventListener('input', updateBalancePreview);
+  $('ordKharch')?.addEventListener('input', updateBalancePreview);
   $('cancelEditBtn').addEventListener('click', resetOrderForm);
 
   $('ordPhotoInput')?.addEventListener('change', async (e) => {
@@ -1711,6 +1756,7 @@
       address: $('ordAddress').value.trim(),
       details: $('ordDetails').value.trim(),
       qty: Math.max(1, Number($('ordQty').value) || 1),
+      rate: Math.max(0, Number($('ordRate')?.value) || 0),
       total: Math.max(0, Number($('ordTotal').value) || 0),
       paid: Math.max(0, Number($('ordPaid').value) || 0),
       kharch: Math.max(0, Number($('ordKharch')?.value) || 0),
@@ -1791,6 +1837,7 @@
       $('ordAddress').value = o.address || '';
       $('ordDetails').value = o.details || '';
       $('ordQty').value = o.qty || 1;
+      if ($('ordRate')) $('ordRate').value = o.rate > 0 ? o.rate : '';
       $('ordTotal').value = o.total || 0;
       $('ordPaid').value = o.paid || 0;
       if ($('ordKharch')) $('ordKharch').value = o.kharch || 0;
